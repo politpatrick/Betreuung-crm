@@ -1,0 +1,20 @@
+{
+    "fields": {
+        "vorgangsart": "Vorgangsart",
+        "betreuter": "Betreute Person"
+    },
+    "options": {
+        "vorgangsart": {
+            "": "",
+            "Antrag": "Antrag",
+            "Widerspruch": "Widerspruch",
+            "Klage": "Klage",
+            "Genehmigung Betreuungsgericht": "Genehmigung Betreuungsgericht",
+            "Schriftverkehr": "Schriftverkehr",
+            "Sonstiges": "Sonstiges"
+        }
+    },
+    "links": {
+        "betreuter": "Betreute Person"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "scopeNames": {
+        "Account": "Institution",
+        "Case": "Vorgang",
+        "Betreuter": "Betreute Person"
+    },
+    "scopeNamesPlural": {
+        "Account": "Institutionen",
+        "Case": "Vorgänge",
+        "Betreuter": "Betreute Personen"
+    }
+}

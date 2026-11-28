@@ -1,0 +1,21 @@
+{
+    "fields": {
+        "rolle": "Rolle",
+        "betreute": "Betreute Personen"
+    },
+    "options": {
+        "rolle": {
+            "": "",
+            "Angehörige/r": "Angehörige/r",
+            "Arzt/Ärztin": "Arzt/Ärztin",
+            "Sachbearbeiter/in": "Sachbearbeiter/in",
+            "Pflegekraft": "Pflegekraft",
+            "Bevollmächtigte/r": "Bevollmächtigte/r",
+            "Rechtsanwalt/-anwältin": "Rechtsanwalt/-anwältin",
+            "Sonstige": "Sonstige"
+        }
+    },
+    "links": {
+        "betreute": "Betreute Personen"
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "fields": {
+        "institutionsart": {
+            "type": "enum",
+            "options": [
+                "",
+                "Betreuungsgericht",
+                "Betreuungsbehörde",
+                "Jobcenter",
+                "Sozialamt",
+                "Krankenkasse",
+                "Pflegekasse",
+                "Rentenversicherung",
+                "Bank/Sparkasse",
+                "Einrichtung/Heim",
+                "Pflegedienst",
+                "Arztpraxis/Klinik",
+                "Vermieter",
+                "Sonstige"
+            ],
+            "maxLength": 100
+        }
+    },
+    "links": {
+        "betreuteAmGericht": {
+            "type": "hasMany",
+            "foreign": "betreuungsgericht",
+            "entity": "Betreuter",
+            "audited": false
+        },
+        "betreute": {
+            "type": "hasMany",
+            "relationName": "betreuterInstitution",
+            "foreign": "institutionen",
+            "entity": "Betreuter",
+            "audited": false
+        }
+    }
+}

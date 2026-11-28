@@ -1,0 +1,89 @@
+[
+    {
+        "label": "Person",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "geburtsdatum"
+                }
+            ],
+            [
+                {
+                    "name": "status"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "emailAddress"
+                },
+                {
+                    "name": "phoneNumber"
+                }
+            ],
+            [
+                {
+                    "name": "address"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "label": "Betreuung",
+        "rows": [
+            [
+                {
+                    "name": "aktenzeichen"
+                },
+                {
+                    "name": "betreuungsgericht"
+                }
+            ],
+            [
+                {
+                    "name": "bestellungsdatum"
+                },
+                {
+                    "name": "ueberpruefungBis"
+                }
+            ],
+            [
+                {
+                    "name": "aufgabenkreise",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "einwilligungsvorbehalt"
+                },
+                {
+                    "name": "einwilligungsvorbehaltUmfang"
+                }
+            ],
+            [
+                {
+                    "name": "wohnform"
+                },
+                {
+                    "name": "verguetung"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Notizen",
+        "rows": [
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

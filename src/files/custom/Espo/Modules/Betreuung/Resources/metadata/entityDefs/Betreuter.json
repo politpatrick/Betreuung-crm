@@ -1,0 +1,292 @@
+{
+    "fields": {
+        "name": {
+            "type": "personName",
+            "isPersonalData": true
+        },
+        "salutationName": {
+            "type": "enum",
+            "options": [
+                "",
+                "Mr.",
+                "Ms.",
+                "Mrs.",
+                "Dr."
+            ]
+        },
+        "firstName": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "lastName": {
+            "type": "varchar",
+            "maxLength": 100,
+            "required": true
+        },
+        "description": {
+            "type": "text"
+        },
+        "emailAddress": {
+            "type": "email",
+            "isPersonalData": true
+        },
+        "phoneNumber": {
+            "type": "phone",
+            "typeList": [
+                "Mobile",
+                "Office",
+                "Home",
+                "Fax",
+                "Other"
+            ],
+            "defaultType": "Mobile",
+            "isPersonalData": true
+        },
+        "address": {
+            "type": "address",
+            "isPersonalData": true
+        },
+        "addressStreet": {
+            "type": "text",
+            "maxLength": 255,
+            "dbType": "varchar"
+        },
+        "addressCity": {
+            "type": "varchar"
+        },
+        "addressState": {
+            "type": "varchar"
+        },
+        "addressCountry": {
+            "type": "varchar"
+        },
+        "addressPostalCode": {
+            "type": "varchar"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "assignedUser": {
+            "type": "link",
+            "required": false,
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        },
+        "geburtsdatum": {
+            "notNull": false,
+            "type": "date"
+        },
+        "aktenzeichen": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "status": {
+            "type": "enum",
+            "options": [
+                "Aktiv",
+                "Beendet",
+                "Abgegeben",
+                "Verstorben"
+            ],
+            "default": "Aktiv",
+            "style": {
+                "Aktiv": "success",
+                "Beendet": "default",
+                "Abgegeben": "default",
+                "Verstorben": "default"
+            },
+            "audited": true,
+            "maxLength": 100
+        },
+        "bestellungsdatum": {
+            "notNull": false,
+            "type": "date",
+            "audited": true
+        },
+        "ueberpruefungBis": {
+            "notNull": false,
+            "type": "date",
+            "audited": true
+        },
+        "aufgabenkreise": {
+            "type": "multiEnum",
+            "storeArrayValues": true,
+            "audited": true,
+            "options": [
+                "Vermögenssorge",
+                "Gesundheitssorge",
+                "Aufenthaltsbestimmung",
+                "Wohnungsangelegenheiten",
+                "Behörden-/Ämterangelegenheiten",
+                "Vertretung gegenüber Sozialleistungsträgern",
+                "Entgegennahme/Öffnen der Post",
+                "Fernmeldeverkehr",
+                "Heimangelegenheiten",
+                "Rechtsangelegenheiten"
+            ]
+        },
+        "einwilligungsvorbehalt": {
+            "notNull": true,
+            "type": "bool",
+            "audited": true
+        },
+        "einwilligungsvorbehaltUmfang": {
+            "type": "varchar",
+            "maxLength": 255
+        },
+        "wohnform": {
+            "type": "enum",
+            "options": [
+                "",
+                "Eigene Wohnung",
+                "Stationäre Einrichtung",
+                "Gleichgestellte ambulante Wohnform",
+                "Sonstige"
+            ],
+            "maxLength": 100
+        },
+        "verguetung": {
+            "type": "enum",
+            "options": [
+                "",
+                "Mittellos (Staatskasse)",
+                "Nicht mittellos (Betreute Person)"
+            ],
+            "maxLength": 100
+        },
+        "fristenAngelegt": {
+            "notNull": true,
+            "type": "bool",
+            "readOnly": true
+        },
+        "betreuungsgericht": {
+            "type": "link"
+        }
+    },
+    "links": {
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        },
+        "meetings": {
+            "type": "hasMany",
+            "entity": "Meeting",
+            "foreign": "parent"
+        },
+        "calls": {
+            "type": "hasMany",
+            "entity": "Call",
+            "foreign": "parent"
+        },
+        "tasks": {
+            "type": "hasChildren",
+            "entity": "Task",
+            "foreign": "parent"
+        },
+        "betreuungsgericht": {
+            "type": "belongsTo",
+            "foreign": "betreuteAmGericht",
+            "entity": "Account",
+            "audited": false
+        },
+        "institutionen": {
+            "type": "hasMany",
+            "relationName": "betreuterInstitution",
+            "foreign": "betreute",
+            "entity": "Account",
+            "audited": false
+        },
+        "kontakte": {
+            "type": "hasMany",
+            "relationName": "betreuterKontakt",
+            "foreign": "betreute",
+            "entity": "Contact",
+            "audited": false
+        },
+        "vorgaenge": {
+            "type": "hasMany",
+            "foreign": "betreuter",
+            "entity": "Case",
+            "audited": false
+        },
+        "dokumente": {
+            "type": "hasMany",
+            "relationName": "betreuterDokument",
+            "foreign": "betreute",
+            "entity": "Document",
+            "audited": false
+        }
+    },
+    "collection": {
+        "orderBy": "lastName",
+        "order": "asc",
+        "textFilterFields": [
+            "name",
+            "aktenzeichen"
+        ]
+    },
+    "indexes": {
+        "firstName": {
+            "columns": [
+                "firstName",
+                "deleted"
+            ]
+        },
+        "name": {
+            "columns": [
+                "firstName",
+                "lastName"
+            ]
+        },
+        "assignedUser": {
+            "columns": [
+                "assignedUserId",
+                "deleted"
+            ]
+        },
+        "createdAt": {
+            "columns": [
+                "createdAt"
+            ]
+        },
+        "createdAtId": {
+            "unique": true,
+            "columns": [
+                "createdAt",
+                "id"
+            ]
+        }
+    }
+}

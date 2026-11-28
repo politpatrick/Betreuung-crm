@@ -1,2 +1,76 @@
-# Betreuung-crm
-Erweiterung für EspoCRM für die rechtliche Betreuung
+# Betreuung – EspoCRM-Erweiterung
+
+Akten und Fristen für die rechtliche Betreuung, für Büros mit mehreren Mitarbeitenden.
+
+Getestet mit EspoCRM 9.3.11. Die genutzten APIs sind mit dem Quellcode von 10.1.4 abgeglichen.
+
+## Installieren
+
+Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
+`bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
+
+1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.0.1.zip` auswählen und auf **Installieren** klicken.
+   Alternativ über die Kommandozeile im EspoCRM-Ordner:
+   `php command.php extension --file=/pfad/zu/betreuung-1.0.1.zip`
+3. Den Browser mit Cmd+Shift+R neu laden.
+
+**Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
+
+## Inhalt
+
+| Bereich | Was |
+|---|---|
+| **Betreute Personen** (neu) | Geburtsdatum, Aktenzeichen, Status, Bestellt am, Überprüfung spätestens bis, Aufgabenkreise, Einwilligungsvorbehalt (+ Umfang), Wohnform, Vergütung |
+| Verknüpfungen | Betreuungsgericht, Institutionen, Kontaktpersonen, Vorgänge, Dokumente; Aufgaben, Termine, Anrufe und E-Mails können der Person zugeordnet werden |
+| Institution (= Firma) | Feld *Art der Institution* (Gericht, Jobcenter, Krankenkasse …) |
+| Kontakt | Feld *Rolle* (Angehörige/r, Arzt/Ärztin, Sachbearbeiter/in …) |
+| Vorgang (= Fall) | Feld *Vorgangsart* (Antrag, Widerspruch, Klage …) |
+| Aufgabe | Feld *Fristart* |
+| Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
+| Team | *Vertretungsgruppe A* als Beispiel |
+| Navigation | Auf Betreuung zugeschnitten. Wird nur bei der Erstinstallation gesetzt. Steht die Zeitzone dabei noch auf UTC, wird Europe/Berlin eingestellt, und der Wochenbeginn wird Montag. |
+
+### Fristen-Automatik
+
+- **Erstes Eintragen von „Bestellt am“:** Es entstehen vier Aufgaben: Vermögensverzeichnis (+1 Monat), Anfangsbericht (+3 Monate), Jahresbericht (+12 Monate) und Rechnungslegung (+12 Monate).
+- **„Überprüfung spätestens bis“:** Es entsteht eine Aufgabe drei Monate vor diesem Datum.
+- **Jahresbericht oder Rechnungslegung erledigt:** Die Aufgabe fürs Folgejahr wird automatisch angelegt.
+
+Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt. Anpassen kannst du sie unter
+**Administration → Entity Manager → Betreute Person → Formel**. Deine Änderung überschreibt dann die
+Formel aus der Erweiterung, auch bei späteren Updates. Dasselbe gilt für die Formel von *Aufgabe*.
+
+## Benutzer einrichten
+
+1. Lege unter **Administration → Teams** pro Vertretungsgruppe ein Team an.
+2. Weise unter **Administration → Benutzer** jedem Mitarbeitenden eine Rolle und ein Team zu, und **setze dieses Team als Standard-Team.** Ohne Standard-Team lehnt EspoCRM das Anlegen ab („Assignment failure“).
+3. Betreuer/in und Vertretung kommen ins selbe Team. Betreute Personen ordnest du diesem Team zu.
+
+Die Rollen regeln die Bereiche der Erweiterung. Für den Echtbetrieb solltest du unter
+Administration → Einstellungen den **strengen ACL-Modus** einschalten und die Rollen um die übrigen
+Bereiche ergänzen. Sonst haben nicht geregelte Bereiche (z. B. Leads) vollen Zugriff.
+
+## Deinstallieren
+
+Unter **Administration → Erweiterungen → Betreuung → Deinstallieren**. Dabei verschwinden Felder, Formeln und Layouts aus der Oberfläche.
+
+**Erhalten bleiben bewusst** die Datenbanktabellen, die Rollen und das Team. Nach einer erneuten Installation sind alle Datensätze samt Team-Zuordnung wieder da.
+
+## Entwickeln
+
+```
+src/manifest.json                      Name, Version, Voraussetzungen
+src/files/custom/Espo/Modules/Betreuung/
+    Controllers/Betreuter.php
+    Resources/metadata/…               Entität, Felder, Beziehungen, Formeln
+    Resources/layouts/…                Detail- und Listenansichten
+    Resources/i18n/de_DE, en_US        Bezeichnungen
+src/scripts/AfterInstall.php           Rollen, Team, Navigation (idempotent)
+src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
+build.sh                               erzeugt dist/betreuung-<version>.zip
+tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
+```
+
+Vor jeder neuen Version die Versionsnummer in `src/manifest.json` erhöhen und `./build.sh` ausführen.
+Installiert wird über die vorhandene Version (Upgrade). Dabei bleiben die Daten erhalten.

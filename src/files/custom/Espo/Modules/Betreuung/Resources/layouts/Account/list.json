@@ -1,0 +1,23 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "institutionsart",
+        "width": 16
+    },
+    {
+        "name": "website",
+        "notSortable": true,
+        "width": 25
+    },
+    {
+        "name": "type",
+        "width": 16
+    },
+    {
+        "name": "billingAddressCountry",
+        "width": 18
+    }
+]

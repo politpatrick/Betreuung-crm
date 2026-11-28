@@ -1,0 +1,26 @@
+{
+    "fields": {
+        "parent": {
+            "entityList": [
+                "__APPEND__",
+                "Betreuter"
+            ]
+        },
+        "fristart": {
+            "type": "enum",
+            "options": [
+                "",
+                "Anfangsbericht",
+                "Vermögensverzeichnis",
+                "Jahresbericht",
+                "Rechnungslegung",
+                "Überprüfung/Verlängerung",
+                "Antrag",
+                "Widerspruchsfrist",
+                "Klagefrist",
+                "Sonstiges"
+            ],
+            "maxLength": 100
+        }
+    }
+}

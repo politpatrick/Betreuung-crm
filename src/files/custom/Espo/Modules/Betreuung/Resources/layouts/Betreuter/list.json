@@ -1,0 +1,26 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "aktenzeichen",
+        "width": 16
+    },
+    {
+        "name": "status",
+        "width": 10
+    },
+    {
+        "name": "betreuungsgericht",
+        "width": 18
+    },
+    {
+        "name": "ueberpruefungBis",
+        "width": 14
+    },
+    {
+        "name": "assignedUser",
+        "width": 16
+    }
+]

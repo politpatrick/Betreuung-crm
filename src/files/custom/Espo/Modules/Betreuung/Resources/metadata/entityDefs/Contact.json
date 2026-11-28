@@ -1,0 +1,27 @@
+{
+    "fields": {
+        "rolle": {
+            "type": "enum",
+            "options": [
+                "",
+                "Angehörige/r",
+                "Arzt/Ärztin",
+                "Sachbearbeiter/in",
+                "Pflegekraft",
+                "Bevollmächtigte/r",
+                "Rechtsanwalt/-anwältin",
+                "Sonstige"
+            ],
+            "maxLength": 100
+        }
+    },
+    "links": {
+        "betreute": {
+            "type": "hasMany",
+            "relationName": "betreuterKontakt",
+            "foreign": "kontakte",
+            "entity": "Betreuter",
+            "audited": false
+        }
+    }
+}

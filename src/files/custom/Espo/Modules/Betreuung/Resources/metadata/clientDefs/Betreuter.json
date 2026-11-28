@@ -1,0 +1,60 @@
+{
+    "controller": "controllers/record",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "sidePanels": {
+        "detail": [
+            {
+                "name": "activities",
+                "reference": "activities"
+            },
+            {
+                "name": "history",
+                "reference": "history"
+            },
+            {
+                "name": "tasks",
+                "reference": "tasks"
+            }
+        ]
+    },
+    "bottomPanels": {
+        "detail": [
+            {
+                "name": "activities",
+                "reference": "activities",
+                "disabled": true
+            },
+            {
+                "name": "history",
+                "reference": "history",
+                "disabled": true
+            }
+        ]
+    },
+    "color": "#4a7ab5",
+    "iconClass": "fas fa-user-shield",
+    "relationshipPanels": {
+        "betreuungsgericht": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "institutionen": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "kontakte": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "vorgaenge": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "dokumente": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        }
+    }
+}

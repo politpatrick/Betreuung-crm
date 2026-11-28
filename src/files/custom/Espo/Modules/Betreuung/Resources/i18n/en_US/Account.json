@@ -1,0 +1,29 @@
+{
+    "fields": {
+        "institutionsart": "Art der Institution",
+        "betreuteAmGericht": "Betreute (Gericht)",
+        "betreute": "Betreute Personen"
+    },
+    "options": {
+        "institutionsart": {
+            "": "",
+            "Betreuungsgericht": "Betreuungsgericht",
+            "Betreuungsbehörde": "Betreuungsbehörde",
+            "Jobcenter": "Jobcenter",
+            "Sozialamt": "Sozialamt",
+            "Krankenkasse": "Krankenkasse",
+            "Pflegekasse": "Pflegekasse",
+            "Rentenversicherung": "Rentenversicherung",
+            "Bank/Sparkasse": "Bank/Sparkasse",
+            "Einrichtung/Heim": "Einrichtung/Heim",
+            "Pflegedienst": "Pflegedienst",
+            "Arztpraxis/Klinik": "Arztpraxis/Klinik",
+            "Vermieter": "Vermieter",
+            "Sonstige": "Sonstige"
+        }
+    },
+    "links": {
+        "betreuteAmGericht": "Betreute (Gericht)",
+        "betreute": "Betreute Personen"
+    }
+}

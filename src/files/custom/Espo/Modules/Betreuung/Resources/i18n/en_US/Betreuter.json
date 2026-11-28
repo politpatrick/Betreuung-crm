@@ -1,0 +1,72 @@
+{
+    "fields": {
+        "address": "Address",
+        "geburtsdatum": "Geburtsdatum",
+        "aktenzeichen": "Aktenzeichen (Gericht)",
+        "status": "Status",
+        "bestellungsdatum": "Bestellt am",
+        "ueberpruefungBis": "Überprüfung spätestens bis",
+        "aufgabenkreise": "Aufgabenkreise",
+        "einwilligungsvorbehalt": "Einwilligungsvorbehalt",
+        "einwilligungsvorbehaltUmfang": "Einwilligungsvorbehalt für",
+        "wohnform": "Wohnform",
+        "verguetung": "Vergütung",
+        "fristenAngelegt": "Fristen angelegt",
+        "betreuungsgericht": "Betreuungsgericht",
+        "institutionen": "Institutionen",
+        "kontakte": "Kontaktpersonen",
+        "vorgaenge": "Vorgänge",
+        "dokumente": "Dokumente"
+    },
+    "links": {
+        "meetings": "Meetings",
+        "calls": "Calls",
+        "tasks": "Tasks",
+        "betreuungsgericht": "Betreuungsgericht",
+        "institutionen": "Institutionen",
+        "kontakte": "Kontaktpersonen",
+        "vorgaenge": "Vorgänge",
+        "dokumente": "Dokumente"
+    },
+    "labels": {
+        "Create Betreuter": "Erstellen Betreute Person"
+    },
+    "options": {
+        "status": {
+            "Aktiv": "Aktiv",
+            "Beendet": "Beendet",
+            "Abgegeben": "Abgegeben",
+            "Verstorben": "Verstorben",
+            "": ""
+        },
+        "aufgabenkreise": {
+            "Vermögenssorge": "Vermögenssorge",
+            "Gesundheitssorge": "Gesundheitssorge",
+            "Aufenthaltsbestimmung": "Aufenthaltsbestimmung",
+            "Wohnungsangelegenheiten": "Wohnungsangelegenheiten",
+            "Behörden-/Ämterangelegenheiten": "Behörden-/Ämterangelegenheiten",
+            "Vertretung gegenüber Sozialleistungsträgern": "Vertretung gegenüber Sozialleistungsträgern",
+            "Entgegennahme/Öffnen der Post": "Entgegennahme/Öffnen der Post",
+            "Fernmeldeverkehr": "Fernmeldeverkehr",
+            "Heimangelegenheiten": "Heimangelegenheiten",
+            "Rechtsangelegenheiten": "Rechtsangelegenheiten",
+            "": ""
+        },
+        "wohnform": {
+            "": "",
+            "Eigene Wohnung": "Eigene Wohnung",
+            "Stationäre Einrichtung": "Stationäre Einrichtung",
+            "Gleichgestellte ambulante Wohnform": "Gleichgestellte ambulante Wohnform",
+            "Sonstige": "Sonstige"
+        },
+        "verguetung": {
+            "": "",
+            "Mittellos (Staatskasse)": "Mittellos (Staatskasse)",
+            "Nicht mittellos (Betreute Person)": "Nicht mittellos (Betreute Person)"
+        }
+    },
+    "tooltips": {
+        "bestellungsdatum": "Beim ersten Eintragen werden die Fristen als Aufgaben angelegt.",
+        "ueberpruefungBis": "Laut Beschluss. Eine Aufgabe wird 3 Monate vorher angelegt."
+    }
+}

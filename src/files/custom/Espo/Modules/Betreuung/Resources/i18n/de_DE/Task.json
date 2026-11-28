@@ -1,0 +1,19 @@
+{
+    "fields": {
+        "fristart": "Fristart"
+    },
+    "options": {
+        "fristart": {
+            "": "",
+            "Anfangsbericht": "Anfangsbericht",
+            "Vermögensverzeichnis": "Vermögensverzeichnis",
+            "Jahresbericht": "Jahresbericht",
+            "Rechnungslegung": "Rechnungslegung",
+            "Überprüfung/Verlängerung": "Überprüfung/Verlängerung",
+            "Antrag": "Antrag",
+            "Widerspruchsfrist": "Widerspruchsfrist",
+            "Klagefrist": "Klagefrist",
+            "Sonstiges": "Sonstiges"
+        }
+    }
+}

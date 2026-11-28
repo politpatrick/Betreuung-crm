@@ -1,0 +1,9 @@
+{
+    "name": "Betreuung",
+    "version": "1.0.1",
+    "acceptableVersions": [">=9.0.0"],
+    "php": [">=8.3.0"],
+    "releaseDate": "2026-11-28",
+    "author": "betreuung-crm",
+    "description": "Akten und Fristen für die rechtliche Betreuung: Betreute Personen, Aufgabenkreise, Fristen-Automatik, Rollen für das Betreuungsbüro."
+}

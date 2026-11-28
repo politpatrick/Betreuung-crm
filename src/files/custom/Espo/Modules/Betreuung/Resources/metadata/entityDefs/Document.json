@@ -1,0 +1,11 @@
+{
+    "links": {
+        "betreute": {
+            "type": "hasMany",
+            "relationName": "betreuterDokument",
+            "foreign": "dokumente",
+            "entity": "Betreuter",
+            "audited": false
+        }
+    }
+}

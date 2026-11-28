@@ -1,0 +1,12 @@
+{
+    "relationshipPanels": {
+        "betreuteAmGericht": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        },
+        "betreute": {
+            "layout": null,
+            "selectPrimaryFilterName": null
+        }
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "fields": {
+        "vorgangsart": {
+            "type": "enum",
+            "options": [
+                "",
+                "Antrag",
+                "Widerspruch",
+                "Klage",
+                "Genehmigung Betreuungsgericht",
+                "Schriftverkehr",
+                "Sonstiges"
+            ],
+            "maxLength": 100
+        },
+        "betreuter": {
+            "type": "link"
+        }
+    },
+    "links": {
+        "betreuter": {
+            "type": "belongsTo",
+            "foreign": "vorgaenge",
+            "entity": "Betreuter",
+            "audited": false
+        }
+    }
+}
