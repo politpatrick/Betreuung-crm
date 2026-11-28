@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.0.1.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.0.2.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.0.1.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.0.2.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -74,3 +74,17 @@ tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
 
 Vor jeder neuen Version die Versionsnummer in `src/manifest.json` erhöhen und `./build.sh` ausführen.
 Installiert wird über die vorhandene Version (Upgrade). Dabei bleiben die Daten erhalten.
+
+## Lizenz
+
+Copyright (c) 2026 Patrick
+
+Diese Erweiterung ist freie Software: Sie können sie unter den Bedingungen der
+GNU Affero General Public License, wie von der Free Software Foundation veröffentlicht,
+weitergeben und/oder verändern, entweder gemäß Version 3 der Lizenz oder (nach Ihrer Wahl)
+jeder späteren Version. Den vollständigen Lizenztext finden Sie in [LICENSE](LICENSE).
+
+Wenn Sie eine veränderte Fassung über ein Netzwerk für andere bereitstellen, müssen Sie
+diesen Nutzern den Quellcode Ihrer Fassung zugänglich machen (§ 13 AGPLv3).
+
+SPDX-License-Identifier: AGPL-3.0-or-later

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # EspoCRM-Testinstallation auf macOS (Homebrew: php@8.4 + MariaDB + nginx)
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Aufruf:
 #   bash install-espocrm.sh              # installieren
