@@ -13,6 +13,8 @@ use Espo\Core\Exceptions\Error;
 use Espo\Core\Exceptions\Forbidden;
 use Espo\Core\Exceptions\NotFound;
 use Espo\Entities\User;
+use Espo\Modules\Betreuung\Tools\Fristen\FristRechner;
+use Espo\Modules\Betreuung\Tools\Fristen\WebhookService;
 use Espo\Modules\Betreuung\Tools\Paperless\Client;
 use Espo\Modules\Betreuung\Tools\Paperless\TagSync;
 use Espo\ORM\Entity;
@@ -34,6 +36,8 @@ class Service
         private EntityManager $entityManager,
         private Acl $acl,
         private User $user,
+        private WebhookService $webhookService,
+        private FristRechner $fristRechner,
     ) {}
 
     /**
@@ -64,8 +68,11 @@ class Service
                 || !array_intersect_key($anyPersonMap, array_flip($tags));
         }));
 
+        $fristen = $this->getAutoFristen(array_column($list, 'id'));
+
         foreach ($list as &$doc) {
             $doc['betreute'] = $this->pickPersons($doc['tags'] ?? [], $personMap);
+            $doc['frist'] = $fristen[$doc['id']] ?? null;
         }
 
         return (object) [
@@ -102,6 +109,15 @@ class Service
             'correspondentId' => $doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null),
             'documentTypeId' => $doc['document_type'] ?? ($suggestions['document_types'][0] ?? null),
             'dates' => $suggestions['dates'] ?? [],
+            // Gleiche Berechnung wie beim automatischen Webhook (§ 37 SGB X, §§ 84, 64 SGG).
+            'fristVorschlaege' => array_map(
+                fn (string $d) => ['datum' => $d] + $this->fristRechner->widerspruchsfrist($d),
+                array_values(array_unique(array_merge(
+                    $suggestions['dates'] ?? [],
+                    !empty($doc['created']) ? [substr((string) $doc['created'], 0, 10)] : []
+                )))
+            ),
+            'autoFrist' => $this->autoFristData($id),
             'paperlessUrl' => $this->client->getPublicUrl(),
         ];
     }
@@ -219,7 +235,10 @@ class Service
 
         $result->caseId = $case?->getId();
 
-        // 3. EspoCRM: Frist als Aufgabe (optional).
+        // 3. EspoCRM: Frist als Aufgabe (optional). Eine beim Einlesen automatisch
+        //    angelegte Frist wird übernommen statt doppelt angelegt.
+        $autoTask = $this->getOpenAutoTask($id);
+
         if (!empty($task->enabled)) {
             $date = (string) ($task->date ?? '');
 
@@ -227,19 +246,48 @@ class Service
                 throw new BadRequest('Bitte ein gültiges Fristdatum angeben.');
             }
 
-            $taskEntity = $this->entityManager->createEntity('Task', [
+            $values = [
                 'name' => mb_substr(trim((string) ($task->name ?? '')) ?: "Frist: $title", 0, 255),
-                'status' => 'Not Started',
                 'dateEndDate' => $date,
                 'fristart' => $task->fristart ?? null,
                 'parentType' => $case ? 'Case' : 'Betreuter',
                 'parentId' => $case ? $case->getId() : $betreuter->getId(),
                 'assignedUserId' => $this->user->getId(),
                 'teamsIds' => $teamsIds,
-                'description' => "Schriftstück: $title\n$docUrl",
-            ]);
+            ];
 
-            $result->taskId = $taskEntity->getId();
+            if ($autoTask) {
+                if ($autoTask->get('dateStartDate') && $autoTask->get('dateStartDate') > $date) {
+                    $values['dateStartDate'] = $date; // Vorfrist darf nicht nach dem Fristende liegen
+                }
+
+                $autoTask->set($values + [
+                    'description' => $autoTask->get('description') . "\n\nIm Posteingang geprüft von "
+                        . $this->user->get('name') . ' am ' . date('d.m.Y') . '.',
+                ]);
+                $this->entityManager->saveEntity($autoTask);
+                $result->taskId = $autoTask->getId();
+            } else {
+                $taskEntity = $this->entityManager->createEntity('Task', $values + [
+                    'status' => 'Not Started',
+                    'paperlessDokumentId' => $id,
+                    'description' => "Schriftstück: $title\n$docUrl",
+                ]);
+
+                $result->taskId = $taskEntity->getId();
+            }
+        } elseif ($autoTask) {
+            // Bewusst „keine Frist“ gewählt: automatische Frist nachvollziehbar abbrechen.
+            $autoTask->set([
+                'status' => 'Canceled',
+                'parentType' => 'Betreuter',
+                'parentId' => $betreuter->getId(),
+                'teamsIds' => $teamsIds,
+                'description' => $autoTask->get('description') . "\n\nIm Posteingang als nicht fristrelevant "
+                    . 'markiert von ' . $this->user->get('name') . ' am ' . date('d.m.Y') . '.',
+            ]);
+            $this->entityManager->saveEntity($autoTask);
+            $result->canceledTaskId = $autoTask->getId();
         }
 
         // 4. Verlauf der Person.
@@ -251,6 +299,8 @@ class Service
 
         if (!empty($task->enabled)) {
             $post .= "\nFrist: " . date('d.m.Y', strtotime((string) $task->date));
+        } elseif ($autoTask) {
+            $post .= "\nAutomatisch berechnete Widerspruchsfrist verworfen (nicht fristrelevant).";
         }
 
         $this->entityManager->createEntity('Note', [
@@ -291,6 +341,55 @@ class Service
         }
 
         return (object) ['count' => $count, 'errors' => $errors];
+    }
+
+    private function getOpenAutoTask(int $docId): ?Entity
+    {
+        $task = $this->webhookService->findTask($docId);
+
+        return $task && !in_array($task->get('status'), ['Completed', 'Canceled'], true) ? $task : null;
+    }
+
+    /**
+     * @return ?array{id: string, name: string, dateEndDate: ?string, dateStartDate: ?string, fristart: ?string}
+     */
+    private function autoFristData(int $docId): ?array
+    {
+        $task = $this->getOpenAutoTask($docId);
+
+        return $task ? [
+            'id' => $task->getId(),
+            'name' => $task->get('name'),
+            'dateEndDate' => $task->get('dateEndDate'),
+            'dateStartDate' => $task->get('dateStartDate'),
+            'fristart' => $task->get('fristart'),
+        ] : null;
+    }
+
+    /**
+     * @param int[] $docIds
+     * @return array<int, string> docId → Fristende
+     */
+    private function getAutoFristen(array $docIds): array
+    {
+        if (!$docIds) {
+            return [];
+        }
+
+        $map = [];
+        $tasks = $this->entityManager->getRDBRepository('Task')
+            ->where([
+                'paperlessDokumentId' => $docIds,
+                'fristart' => WebhookService::FRISTART,
+                'status!=' => ['Completed', 'Canceled'],
+            ])
+            ->find();
+
+        foreach ($tasks as $t) {
+            $map[(int) $t->get('paperlessDokumentId')] = $t->get('dateEndDate');
+        }
+
+        return $map;
     }
 
     /**

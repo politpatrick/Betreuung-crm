@@ -17,6 +17,16 @@
             "type": "varchar",
             "maxLength": 255,
             "tooltip": true
+        },
+        "espoUrl": {
+            "type": "varchar",
+            "maxLength": 255,
+            "tooltip": true
+        },
+        "webhookSecret": {
+            "type": "password",
+            "maxLength": 255,
+            "tooltip": true
         }
     },
     "allowUserAccounts": false,

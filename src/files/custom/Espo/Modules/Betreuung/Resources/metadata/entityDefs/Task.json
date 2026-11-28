@@ -21,6 +21,12 @@
                 "Sonstiges"
             ],
             "maxLength": 100
+        },
+        "paperlessDokumentId": {
+            "type": "int",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "customizationDisabled": true
         }
     }
 }

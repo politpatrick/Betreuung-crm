@@ -2,12 +2,16 @@
     "fields": {
         "url": "Adresse (vom Server aus)",
         "token": "API-Token",
-        "publicUrl": "Adresse für Links im Browser"
+        "publicUrl": "Adresse für Links im Browser",
+        "espoUrl": "EspoCRM-Adresse für paperless",
+        "webhookSecret": "Webhook-Geheimnis"
     },
     "tooltips": {
         "url": "Unter dieser Adresse erreicht EspoCRM paperless-ngx, z. B. http://127.0.0.1:8000",
         "token": "In paperless-ngx: Profil (oben rechts) → API-Auth-Token → erzeugen. Der Token bleibt auf dem Server.",
-        "publicUrl": "Optional. Adresse, unter der Mitarbeitende paperless im Browser öffnen, z. B. http://localhost:8000. Leer = wie oben."
+        "publicUrl": "Optional. Adresse, unter der Mitarbeitende paperless im Browser öffnen, z. B. http://localhost:8000. Leer = wie oben.",
+        "espoUrl": "Unter dieser Adresse erreicht paperless-ngx EspoCRM für den Fristen-Webhook, z. B. http://localhost:8090. Leer = Site-URL von EspoCRM.",
+        "webhookSecret": "Wird beim Einrichten des Fristen-Webhooks automatisch erzeugt. Nur ändern, wenn es kompromittiert ist – danach den Webhook neu einrichten."
     },
     "titles": {
         "Paperless": "paperless-ngx"

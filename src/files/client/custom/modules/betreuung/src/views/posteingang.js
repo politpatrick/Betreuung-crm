@@ -19,18 +19,6 @@ define('betreuung:views/posteingang', ['view'], function (View) {
         return `${d}.${m}.${y}`;
     };
 
-    const addMonth = iso => {
-        const d = new Date(iso + 'T12:00:00');
-        const day = d.getDate();
-        d.setMonth(d.getMonth() + 1);
-
-        if (d.getDate() < day) {
-            d.setDate(0); // 31.01. + 1 Monat → 28./29.02.
-        }
-
-        return d.toISOString().substring(0, 10);
-    };
-
     // HTTP headers arrive as Latin-1; EspoCRM sends UTF-8 (umlauts, arrows) – decode properly.
     const reason = xhr => {
         const raw = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Status-Reason') : null;
@@ -56,7 +44,10 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                         <span class="fas fa-sync-alt"></span> Aktualisieren</button>
                     {{#if isAdmin}}<button class="btn btn-default btn-sm" data-action="syncTags"
                         title="paperless-Tags für alle betreuten Personen anlegen/aktualisieren">
-                        <span class="fas fa-tags"></span> Personen-Tags abgleichen</button>{{/if}}
+                        <span class="fas fa-tags"></span> Personen-Tags abgleichen</button>
+                    <button class="btn btn-default btn-sm" data-action="setupWebhook"
+                        title="Legt in paperless einen Workflow an, der für Bescheide mit Rechtsbehelfsbelehrung sofort eine Widerspruchsfrist erzeugt">
+                        <span class="fas fa-bolt"></span> Fristen-Webhook einrichten</button>{{/if}}
                     <a class="btn btn-default btn-sm bt-paperless-link hidden" target="_blank" rel="noopener">
                         <span class="fas fa-external-link-alt"></span> paperless</a>
                 </div>
@@ -121,6 +112,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             this.addActionHandler('reload', () => this.loadList());
             this.addActionHandler('syncTags', () => this.syncTags());
+            this.addActionHandler('setupWebhook', () => this.setupWebhook());
 
             this.wait(
                 Promise.all([
@@ -204,7 +196,9 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 <a class="list-group-item ${d.id === this.currentId ? 'active' : ''}" data-id="${d.id}">
                     <div class="bt-item-title">${esc(d.title)}</div>
                     <div class="bt-item-meta">${fmtDate(d.created)} · ${d.page_count || '?'} S.
-                        ${d.betreute.length ? ' · ' + esc(d.betreute.map(p => p.name).join(', ')) : ''}</div>
+                        ${d.betreute.length ? ' · ' + esc(d.betreute.map(p => p.name).join(', ')) : ''}
+                        ${d.frist ? `<div class="text-danger" title="Automatisch berechnete Widerspruchsfrist">
+                            <span class="far fa-clock"></span> Frist ${fmtDate(d.frist)}</div>` : ''}</div>
                 </a>`).join(''));
 
             this.$list.find('.list-group-item').on('click', e => {
@@ -262,10 +256,13 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 (this.getMetadata().get(['entityDefs', scope, 'fields', field, 'options']) || [])
                     .filter(v => v !== '').map(v => `<option>${esc(v)}</option>`).join('');
 
-            const letterDate = r.dates.length ? r.dates[r.dates.length - 1] : (doc.created || '').substring(0, 10);
-            const dateChips = [...new Set(r.dates.concat(doc.created ? [doc.created.substring(0, 10)] : []))]
-                .map(d => `<span class="bt-chip" data-frist="${addMonth(d)}"
-                    title="Frist = Datum + 1 Monat">${fmtDate(d)} + 1 Monat</span>`).join('');
+            // Fristvorschläge vom Server: Bekanntgabe am 4. Tag + 1 Monat, Wochenende/Feiertag beachtet.
+            const vorschlaege = r.fristVorschlaege || [];
+            const created = (doc.created || '').substring(0, 10);
+            const standard = vorschlaege.find(v => v.datum === created) || vorschlaege[vorschlaege.length - 1];
+            const dateChips = vorschlaege.map(v => `<span class="bt-chip" data-frist="${v.fristende}"
+                    title="Bekanntgabe ${fmtDate(v.bekanntgabe)} (4. Tag) + 1 Monat${v.verschoben ? ', verschoben wegen ' + esc(v.verschoben) : ''}"
+                    >${fmtDate(v.datum)} → ${fmtDate(v.fristende)}</span>`).join('');
 
             this.$form.find('.panel-body').html(`
                 <div class="form-group">
@@ -307,11 +304,12 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                         <input class="form-control input-sm" name="taskName" placeholder="z. B. Widerspruch einlegen">
                         <div class="row" style="margin-top:6px">
                             <div class="col-xs-6"><input type="date" class="form-control input-sm" name="taskDate"
-                                value="${letterDate ? addMonth(letterDate) : ''}"></div>
+                                value="${standard ? standard.fristende : ''}"></div>
                             <div class="col-xs-6"><select class="form-control input-sm" name="fristart">
                                 ${enumOptions('Task', 'fristart')}</select></div>
                         </div>
-                        ${dateChips ? `<div class="bt-hint" style="margin-top:4px">Datum im Schreiben: ${dateChips}</div>` : ''}
+                        ${dateChips ? `<div class="bt-hint" style="margin-top:4px">Widerspruchsfrist bei Datum im Schreiben: ${dateChips}</div>` : ''}
+                        <div class="bt-hint bt-auto-frist hidden" style="margin-top:6px"></div>
                     </div>
                 </div>
                 <div class="bt-buttons">
@@ -327,6 +325,19 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             const $f = this.$form;
             $f.find('[name="fristart"]').val('Widerspruchsfrist');
+
+            if (r.autoFrist) {
+                // Beim Einlesen berechnete Frist übernehmen: prüfen, ggf. korrigieren, bestätigen.
+                $f.find('[name="taskEnabled"]').prop('checked', true);
+                $f.find('.bt-task').removeClass('hidden');
+                $f.find('[name="taskName"]').val(r.autoFrist.name);
+                $f.find('[name="taskDate"]').val(r.autoFrist.dateEndDate);
+                $f.find('[name="fristart"]').val(r.autoFrist.fristart || 'Widerspruchsfrist');
+                $f.find('.bt-auto-frist').removeClass('hidden').html(
+                    '<span class="far fa-clock"></span> <strong>Beim Einlesen automatisch berechnet</strong> ' +
+                    '(Bekanntgabe am 4. Tag + 1 Monat). Bitte prüfen. Häkchen entfernen = keine Frist, ' +
+                    'die automatische Aufgabe wird dann abgebrochen.');
+            }
 
             $f.find('[name="vorgangMode"]').on('change', () => this.toggleVorgang());
             $f.find('[name="betreuterId"]').on('change', () => this.toggleVorgang());
@@ -461,6 +472,14 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 } else {
                     Espo.Ui.success(`${r.count} Personen-Tags abgeglichen`);
                 }
+            }).catch(xhr => this.handleError(xhr));
+        }
+
+        setupWebhook() {
+            Espo.Ui.notify('Richte Webhook ein …');
+
+            Espo.Ajax.postRequest('Betreuung/paperless/fristenWebhookEinrichten').then(r => {
+                Espo.Ui.success(`Workflow in paperless angelegt. Ziel: ${r.url}`, true);
             }).catch(xhr => this.handleError(xhr));
         }
 

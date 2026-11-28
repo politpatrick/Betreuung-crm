@@ -1,6 +1,7 @@
 {
     "fields": {
-        "fristart": "Fristart"
+        "fristart": "Fristart",
+        "paperlessDokumentId": "paperless-Dokument (ID)"
     },
     "options": {
         "fristart": {

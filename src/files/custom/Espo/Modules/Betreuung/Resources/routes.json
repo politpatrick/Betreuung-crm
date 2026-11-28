@@ -28,5 +28,16 @@
         "route": "/Betreuung/betreuter/:id/schriftstuecke",
         "method": "get",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBetreuterSchriftstuecke"
+    },
+    {
+        "route": "/Betreuung/paperless/webhook",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPaperlessWebhook",
+        "noAuth": true
+    },
+    {
+        "route": "/Betreuung/paperless/fristenWebhookEinrichten",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostFristenWebhookEinrichten"
     }
 ]

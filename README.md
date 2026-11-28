@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.2.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.3.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.2.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.3.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -29,6 +29,7 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Fristen beim Einlesen** (neu in 1.3) | Bescheide mit Rechtsbehelfsbelehrung erzeugen sofort eine Widerspruchsfrist als Aufgabe (paperless-Webhook) |
 | **Schriftstücke** (neu in 1.2) | Panel an der betreuten Person: alle ihr zugeordneten paperless-Dokumente, Volltextsuche, PDF-Vorschau |
 | **Posteingang** (neu in 1.1) | Scans aus paperless-ngx nacheinander einer Person zuordnen, mit Vorgang und Frist (siehe unten) |
 | Navigation | Auf Betreuung zugeschnitten. Wird nur bei der Erstinstallation gesetzt. Steht die Zeitzone dabei noch auf UTC, wird Europe/Berlin eingestellt, und der Wochenbeginn wird Montag. |
@@ -75,7 +76,9 @@ src/files/client/custom/modules/betreuung/src/
                                        Posteingang-Seite, Panel Schriftstücke (JavaScript)
 src/scripts/AfterInstall.php           Rollen, Team, Navigation (idempotent)
 src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
+    Tools/Fristen/                     Fristrechner, Webhook
 build.sh                               erzeugt dist/betreuung-<version>.zip
+tests/fristrechner-test.php            Tests der Fristberechnung: php tests/fristrechner-test.php
 tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
 tools/install-paperless-macos.sh       paperless-ngx ohne Docker auf macOS (Apple Silicon)
 tools/trennblatt-patcht.pdf            Trennblatt für Massenscans (Barcode PATCHT)
@@ -101,6 +104,44 @@ in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, u
 3. **Verbindung herstellen:** In EspoCRM unter **Administration → Integrationen → paperless-ngx** auf *Aktiv* setzen. Als Adresse `http://127.0.0.1:8000` eintragen, dazu den Token. Als Adresse für Links im Browser `http://localhost:8000` eintragen.
 4. **Personen-Tags anlegen:** Im **Posteingang** als Admin einmal auf **Personen-Tags abgleichen** klicken. Neue oder geänderte Personen werden danach automatisch abgeglichen.
 5. **Rechte:** Die Rollen *Betreuer/in* und *Büro/Verwaltung* sehen den Posteingang, *Nur lesen* nicht. Gesteuert wird das über den Schalter *Posteingang* in der Rolle.
+
+### Widerspruchsfristen automatisch beim Einlesen
+
+Bescheide sollen nicht erst dann eine Frist bekommen, wenn jemand den Posteingang abarbeitet. Deshalb gilt ab Version 1.3:
+Sobald paperless ein Dokument mit **Rechtsbehelfsbelehrung** einliest, ruft ein paperless-Workflow EspoCRM auf. EspoCRM legt dann sofort eine Aufgabe **„Widerspruchsfrist prüfen“** an.
+
+**So wird die Frist berechnet:**
+
+| Schritt | Regel |
+|---|---|
+| Bekanntgabe | 4. Tag nach dem Bescheiddatum (§ 37 Abs. 2 SGB X). Als Tag der Aufgabe zur Post wird das Bescheiddatum angenommen. |
+| Fristende | 1 Monat ab Bekanntgabe (§ 84 Abs. 1 SGG). Ende am Tag gleicher Zahl, fehlt dieser Tag im Monat, am Monatsende (§ 64 Abs. 2 SGG). |
+| Wochenende/Feiertag | Fällt das Ende auf Samstag, Sonntag oder einen bundesweiten Feiertag, verschiebt es sich auf den nächsten Werktag (§ 64 Abs. 3 SGG). |
+| Vorfrist | 7 Tage vor Fristende. Im Kalender ist sie als Beginn der Aufgabe eingetragen. |
+
+**Grenzen der Berechnung, deshalb heißt die Aufgabe „prüfen“:**
+- **Landesfeiertage** werden nicht berücksichtigt. Die berechnete Frist liegt dadurch höchstens früher als die echte, nie später.
+- **Bekanntgabe am Wochenende:** Fällt der vierte Tag auf ein Wochenende, wird er nicht verschoben. Auch das ergibt im Zweifel die frühere, also sicherere Frist.
+- Ein **abweichender Zugang**, eine **Zustellung** oder eine **Bekanntgabe im Ausland** (dort beträgt die Frist drei Monate) erkennt die Berechnung nicht. Dasselbe gilt für Belehrungen, die etwas anderes verlangen, etwa **Klage statt Widerspruch**.
+- Die Berechnung passt zum Sozialrecht (SGG, SGB X). Für andere Verfahren, etwa nach VwGO, im Einzelfall prüfen.
+
+**Zuständigkeit:**
+- Ordnet paperless den Bescheid eindeutig einer betreuten Person zu (über deren Tag), hängt die Aufgabe an der Person. Sie liegt dann bei deren Betreuer/in, im Team der Person.
+- Erkennt paperless keine Person, entsteht die Aufgabe ohne Team. Dann sehen sie nur **Büro/Verwaltung** und Admins. Mindestens eine Person mit dieser Rolle muss solche Aufgaben im Blick haben.
+
+**Im Posteingang:**
+- Dokumente mit automatischer Frist tragen in der Liste ein Uhr-Symbol.
+- Beim Öffnen ist die Frist vorbefüllt. **Zuordnen** bestätigt sie, gegebenenfalls korrigiert, und hängt sie an Person und Vorgang. Dabei entsteht keine zweite Aufgabe.
+- Entfernst du das Häkchen bei **Frist anlegen**, wird die automatische Aufgabe *abgebrochen* und mit einem Vermerk versehen.
+- Die Datumsvorschläge im Formular nutzen dieselbe Berechnung.
+
+**Einrichten**, einmalig als Admin:
+1. Unter Administration → Integrationen → paperless-ngx die **EspoCRM-Adresse für paperless** prüfen, zum Beispiel `http://localhost:8090`. Ist sie leer, gilt die Site-URL.
+2. Im **Posteingang** auf **Fristen-Webhook einrichten** klicken. Das legt in paperless den Workflow *EspoCRM: Widerspruchsfristen* samt geheimem Schlüssel an.
+   Erneutes Klicken ersetzt den Workflow. Die Erkennungsregel lässt sich in paperless unter *Workflows* anpassen.
+
+Der Webhook überträgt nur die Dokumentnummer. Alles Weitere liest EspoCRM selbst über die paperless-API.
+Ohne den geheimen Schlüssel lehnt EspoCRM jeden Aufruf ab, und ein doppelter Aufruf erzeugt keine zweite Aufgabe.
 
 ### Schriftstücke an der betreuten Person
 
