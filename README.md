@@ -70,10 +70,22 @@ src/scripts/AfterInstall.php           Rollen, Team, Navigation (idempotent)
 src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
 build.sh                               erzeugt dist/betreuung-<version>.zip
 tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
+tools/install-paperless-macos.sh       paperless-ngx ohne Docker auf macOS (Apple Silicon)
+tools/trennblatt-patcht.pdf            Trennblatt für Massenscans (Barcode PATCHT)
 ```
 
 Vor jeder neuen Version die Versionsnummer in `src/manifest.json` erhöhen und `./build.sh` ausführen.
 Installiert wird über die vorhandene Version (Upgrade). Dabei bleiben die Daten erhalten.
+
+## paperless-ngx (Dokumentenarchiv)
+
+Die Anbindung an paperless-ngx ist in Arbeit. Testinstallation auf dem Mac (Apple Silicon, macOS 14+):
+`bash tools/install-paperless-macos.sh`. Danach http://localhost:8000 öffnen und das Admin-Konto anlegen.
+
+- **Massenscans:** Lege alle Scans in `~/Paperless/consume` ab, auch in Unterordnern. paperless liest sie ein, erkennt den Text und versieht jedes Dokument mit dem Tag „Posteingang“.
+- **Stapel trennen:** Druck `tools/trennblatt-patcht.pdf` aus und leg es zwischen die Schreiben. paperless teilt den Stapel an dieser Stelle und entfernt das Trennblatt.
+
+Ohne Docker ist paperless-ngx auf macOS nicht offiziell unterstützt. Bei Problemen helfen zuerst die Logs in `~/Paperless/logs` weiter.
 
 ## Lizenz
 
