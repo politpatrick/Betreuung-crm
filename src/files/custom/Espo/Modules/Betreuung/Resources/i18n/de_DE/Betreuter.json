@@ -16,7 +16,8 @@
         "institutionen": "Institutionen",
         "kontakte": "Kontaktpersonen",
         "vorgaenge": "Vorgänge",
-        "dokumente": "Dokumente"
+        "dokumente": "Dokumente",
+        "paperlessTagId": "paperless-Tag (ID)"
     },
     "links": {
         "calls": "Anrufe",

@@ -1,0 +1,27 @@
+[
+    {
+        "route": "/Betreuung/posteingang",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetPosteingang"
+    },
+    {
+        "route": "/Betreuung/posteingang/:id",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetPosteingangDokument"
+    },
+    {
+        "route": "/Betreuung/posteingang/:id/zuordnen",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPosteingangZuordnen"
+    },
+    {
+        "route": "/Betreuung/paperless/optionen",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetPaperlessOptionen"
+    },
+    {
+        "route": "/Betreuung/paperless/tagsAbgleichen",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPaperlessTagsAbgleichen"
+    }
+]

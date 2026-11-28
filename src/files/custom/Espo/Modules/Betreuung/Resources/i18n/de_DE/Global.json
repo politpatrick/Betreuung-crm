@@ -2,11 +2,13 @@
     "scopeNames": {
         "Account": "Institution",
         "Case": "Vorgang",
-        "Betreuter": "Betreute Person"
+        "Betreuter": "Betreute Person",
+        "BetreuungPosteingang": "Posteingang"
     },
     "scopeNamesPlural": {
         "Account": "Institutionen",
         "Case": "Vorgänge",
-        "Betreuter": "Betreute Personen"
+        "Betreuter": "Betreute Personen",
+        "BetreuungPosteingang": "Posteingang"
     }
 }

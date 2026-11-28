@@ -1,0 +1,24 @@
+{
+    "fields": {
+        "url": {
+            "type": "varchar",
+            "maxLength": 255,
+            "required": true,
+            "default": "http://127.0.0.1:8000",
+            "tooltip": true
+        },
+        "token": {
+            "type": "password",
+            "maxLength": 255,
+            "required": true,
+            "tooltip": true
+        },
+        "publicUrl": {
+            "type": "varchar",
+            "maxLength": 255,
+            "tooltip": true
+        }
+    },
+    "allowUserAccounts": false,
+    "view": "views/admin/integrations/edit"
+}

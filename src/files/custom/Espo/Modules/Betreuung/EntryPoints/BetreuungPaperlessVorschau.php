@@ -1,0 +1,53 @@
+<?php
+/*
+ * Betreuung – EspoCRM-Erweiterung für die rechtliche Betreuung
+ * Copyright (c) 2026 Patrick
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace Espo\Modules\Betreuung\EntryPoints;
+
+use Espo\Core\Acl;
+use Espo\Core\Api\Request;
+use Espo\Core\Api\Response;
+use Espo\Core\EntryPoint\EntryPoint;
+use Espo\Core\Exceptions\BadRequest;
+use Espo\Core\Exceptions\Forbidden;
+use Espo\Modules\Betreuung\Tools\Paperless\Client;
+use Espo\Modules\Betreuung\Tools\Posteingang\Service;
+
+/**
+ * Streams the PDF preview (or thumbnail) of a paperless document through EspoCRM,
+ * so the browser never needs the paperless token.
+ * ?entryPoint=betreuungPaperlessVorschau&id=123[&art=thumb]
+ */
+class BetreuungPaperlessVorschau implements EntryPoint
+{
+    public function __construct(
+        private Client $client,
+        private Acl $acl,
+    ) {}
+
+    public function run(Request $request, Response $response): void
+    {
+        if (!$this->acl->checkScope(Service::SCOPE) || !$this->acl->checkScope('Betreuter', Acl\Table::ACTION_READ)) {
+            throw new Forbidden();
+        }
+
+        $id = (int) $request->getQueryParam('id');
+
+        if ($id <= 0) {
+            throw new BadRequest();
+        }
+
+        $art = $request->getQueryParam('art') === 'thumb' ? 'thumb' : 'preview';
+
+        [$contentType, $body] = $this->client->binary("documents/$id/$art/");
+
+        $response
+            ->setHeader('Content-Type', $contentType ?: 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline')
+            ->setHeader('Cache-Control', 'private, max-age=300')
+            ->writeBody($body);
+    }
+}

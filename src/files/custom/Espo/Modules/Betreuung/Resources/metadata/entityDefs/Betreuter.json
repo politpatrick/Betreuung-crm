@@ -179,6 +179,12 @@
         },
         "betreuungsgericht": {
             "type": "link"
+        },
+        "paperlessTagId": {
+            "type": "int",
+            "readOnly": true,
+            "layoutAvailabilityList": [],
+            "customizationDisabled": true
         }
     },
     "links": {

@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.0.2.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.1.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.0.2.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.1.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -29,6 +29,7 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Posteingang** (neu in 1.1) | Scans aus paperless-ngx nacheinander einer Person zuordnen, mit Vorgang und Frist (siehe unten) |
 | Navigation | Auf Betreuung zugeschnitten. Wird nur bei der Erstinstallation gesetzt. Steht die Zeitzone dabei noch auf UTC, wird Europe/Berlin eingestellt, und der Wochenbeginn wird Montag. |
 
 ### Fristen-Automatik
@@ -66,6 +67,11 @@ src/files/custom/Espo/Modules/Betreuung/
     Resources/metadata/…               Entität, Felder, Beziehungen, Formeln
     Resources/layouts/…                Detail- und Listenansichten
     Resources/i18n/de_DE, en_US        Bezeichnungen
+    Tools/Paperless/                   API-Client, Personen-Tags
+    Tools/Posteingang/Service.php      Liste, Vorschläge, Zuordnen
+    Api/, EntryPoints/, Hooks/         Endpunkte, PDF-Vorschau, Tag-Abgleich
+src/files/client/custom/modules/betreuung/src/
+                                       Posteingang-Seite (JavaScript)
 src/scripts/AfterInstall.php           Rollen, Team, Navigation (idempotent)
 src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
 build.sh                               erzeugt dist/betreuung-<version>.zip
@@ -77,10 +83,30 @@ tools/trennblatt-patcht.pdf            Trennblatt für Massenscans (Barcode PATC
 Vor jeder neuen Version die Versionsnummer in `src/manifest.json` erhöhen und `./build.sh` ausführen.
 Installiert wird über die vorhandene Version (Upgrade). Dabei bleiben die Daten erhalten.
 
-## paperless-ngx (Dokumentenarchiv)
+## Posteingang mit paperless-ngx
 
-Die Anbindung an paperless-ngx ist in Arbeit. Testinstallation auf dem Mac (Apple Silicon, macOS 14+):
-`bash tools/install-paperless-macos.sh`. Danach http://localhost:8000 öffnen und das Admin-Konto anlegen.
+paperless-ngx bleibt das Dokumentenarchiv mit Texterkennung, EspoCRM bleibt die Akte. Der **Posteingang**
+in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, und lässt sie dich nacheinander abarbeiten:
+
+- **Vorschau:** Links steht die Liste, in der Mitte die PDF und rechts das Formular.
+- **Personenvorschlag:** paperless schlägt die Person vor, erkennbar an ★. Die Erkennung läuft über Aktenzeichen oder Namen im Text.
+- **Formular:** Titel, Absender und Dokumenttyp. Optional legst du einen **neuen Vorgang** an oder wählst einen **bestehenden**, und optional eine **Frist** als Aufgabe. Für die Frist gibt es Vorschläge aus dem Datum im Schreiben plus einen Monat.
+- **Zuordnen & weiter** (Strg/Cmd + Enter) setzt in paperless das Tag der Person und nimmt das Dokument aus dem Posteingang. In EspoCRM entstehen dabei Vorgang und Frist im Team der Person, dazu ein Eintrag im Verlauf mit Link zum Dokument. Danach öffnet sich das nächste Dokument.
+
+### Einrichten
+
+1. **paperless-ngx installieren** auf dem Mac (Apple Silicon, macOS 14+) mit `bash tools/install-paperless-macos.sh`. Danach http://localhost:8000 öffnen und das Admin-Konto anlegen.
+2. **API-Token erzeugen:** In paperless oben rechts auf das Profil, dann *API-Auth-Token*, dann erzeugen und kopieren.
+3. **Verbindung herstellen:** In EspoCRM unter **Administration → Integrationen → paperless-ngx** auf *Aktiv* setzen. Als Adresse `http://127.0.0.1:8000` eintragen, dazu den Token. Als Adresse für Links im Browser `http://localhost:8000` eintragen.
+4. **Personen-Tags anlegen:** Im **Posteingang** als Admin einmal auf **Personen-Tags abgleichen** klicken. Neue oder geänderte Personen werden danach automatisch abgeglichen.
+5. **Rechte:** Die Rollen *Betreuer/in* und *Büro/Verwaltung* sehen den Posteingang, *Nur lesen* nicht. Gesteuert wird das über den Schalter *Posteingang* in der Rolle.
+
+**Datenschutz:** Die Team-Rechte gelten nur in EspoCRM. In paperless sieht jedes Konto alle Dokumente ohne Besitzer.
+Gib deshalb paperless-Konten nur an Personen, die alle Schriftstücke sehen dürfen, oder richte dort Besitzer und Berechtigungen ein.
+
+Die PDF-Vorschau braucht einen Browser mit PDF-Anzeige. Safari, Chrome und Firefox können das.
+
+### Massenscans
 
 - **Massenscans:** Lege alle Scans in `~/Paperless/consume` ab, auch in Unterordnern. paperless liest sie ein, erkennt den Text und versieht jedes Dokument mit dem Tag „Posteingang“.
 - **Stapel trennen:** Druck `tools/trennblatt-patcht.pdf` aus und leg es zwischen die Schreiben. paperless teilt den Stapel an dieser Stelle und entfernt das Trennblatt.

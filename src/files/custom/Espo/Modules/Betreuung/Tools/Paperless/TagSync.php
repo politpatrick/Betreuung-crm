@@ -1,0 +1,126 @@
+<?php
+/*
+ * Betreuung – EspoCRM-Erweiterung für die rechtliche Betreuung
+ * Copyright (c) 2026 Patrick
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace Espo\Modules\Betreuung\Tools\Paperless;
+
+use Espo\Core\Exceptions\Error;
+use Espo\ORM\Entity;
+use Espo\ORM\EntityManager;
+
+/**
+ * Keeps one paperless-ngx tag per betreute Person. The tag carries a matching
+ * rule (Aktenzeichen or name), so paperless suggests – or assigns on intake –
+ * the right person by itself.
+ */
+class TagSync
+{
+    private const MATCH_REGEX = 4;
+
+    public function __construct(
+        private Client $client,
+        private EntityManager $entityManager,
+    ) {}
+
+    /**
+     * Returns the paperless tag id, creating or updating the tag as needed.
+     *
+     * @throws Error
+     */
+    public function sync(Entity $betreuter): ?int
+    {
+        if (!$this->client->isEnabled()) {
+            return null;
+        }
+
+        $data = [
+            'name' => $this->buildName($betreuter),
+            'matching_algorithm' => self::MATCH_REGEX,
+            'match' => $this->buildMatch($betreuter),
+            'is_insensitive' => true,
+        ];
+
+        if ($data['match'] === '') {
+            $data['matching_algorithm'] = 0;
+        }
+
+        $tagId = $betreuter->get('paperlessTagId');
+
+        if ($tagId) {
+            try {
+                $this->client->json('PATCH', "tags/$tagId/", [], $data);
+
+                return (int) $tagId;
+            } catch (Error $e) {
+                if (!str_contains($e->getMessage(), 'nicht gefunden')) {
+                    throw $e;
+                }
+                // Tag was deleted in paperless: fall through and recreate.
+            }
+        }
+
+        $existing = $this->client->json('GET', 'tags/', ['name__iexact' => $data['name'], 'page_size' => 1]);
+        $tag = $existing['results'][0] ?? null;
+
+        if ($tag) {
+            $this->client->json('PATCH', "tags/{$tag['id']}/", [], $data);
+        } else {
+            // owner null: visible to every paperless user
+            $tag = $this->client->json('POST', 'tags/', [], $data + ['color' => '#4a7ab5', 'owner' => null]);
+        }
+
+        $tagId = (int) $tag['id'];
+
+        $betreuter->set('paperlessTagId', $tagId);
+        $this->entityManager->saveEntity($betreuter, ['skipHooks' => true, 'silent' => true]);
+
+        return $tagId;
+    }
+
+    private function buildName(Entity $betreuter): string
+    {
+        $name = trim(($betreuter->get('lastName') ?? '') . ', ' . ($betreuter->get('firstName') ?? ''), ', ');
+        $az = trim((string) $betreuter->get('aktenzeichen'));
+
+        $name = $name !== '' ? $name : (string) $betreuter->get('name');
+
+        return mb_substr($az !== '' ? "$name ($az)" : $name, 0, 128);
+    }
+
+    private function buildMatch(Entity $betreuter): string
+    {
+        $first = trim((string) $betreuter->get('firstName'));
+        $last = trim((string) $betreuter->get('lastName'));
+        $az = trim((string) $betreuter->get('aktenzeichen'));
+
+        $parts = [];
+
+        if ($az !== '') {
+            // Aktenzeichen: tolerate different spacing ("XVII 123/26", "XVII123/26")
+            $parts[] = preg_replace('/\\\\ /', '\\s*', $this->escape($az));
+        }
+
+        if ($first !== '' && $last !== '') {
+            $parts[] = $this->escape($first) . '\\s+' . $this->escape($last);
+            $parts[] = $this->escape($last) . ',\\s*' . $this->escape($first);
+        }
+
+        if (!$parts) {
+            return '';
+        }
+
+        // Whole words only: "Erika Muster" must not match "Erika Mustermann".
+        return '(?<!\\w)(?:' . implode('|', $parts) . ')(?!\\w)';
+    }
+
+    /**
+     * Escapes for Python's re module (paperless evaluates the rule with Python).
+     */
+    private function escape(string $value): string
+    {
+        return preg_replace('/([\\\\.^$|?*+()\\[\\]{}\\/ ])/', '\\\\$1', $value);
+    }
+}

@@ -1,8 +1,10 @@
 {
     "scopeNames": {
-        "Betreuter": "Betreute Person"
+        "Betreuter": "Betreute Person",
+        "BetreuungPosteingang": "Posteingang"
     },
     "scopeNamesPlural": {
-        "Betreuter": "Betreute Personen"
+        "Betreuter": "Betreute Personen",
+        "BetreuungPosteingang": "Posteingang"
     }
 }

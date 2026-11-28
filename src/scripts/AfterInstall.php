@@ -31,7 +31,7 @@ class AfterInstall
         if ($isFirstInstall) {
             // Navigation tailored to a guardianship office; leads, opportunities, campaigns hidden.
             $configWriter->set('tabList', [
-                'Betreuter', 'Case', 'Task', 'Calendar', 'Meeting', 'Call', 'Email',
+                'BetreuungPosteingang', 'Betreuter', 'Case', 'Task', 'Calendar', 'Meeting', 'Call', 'Email',
                 (object) ['type' => 'divider', 'text' => 'Adressbuch', 'id' => 'btAdr'],
                 'Account', 'Contact', 'Document',
                 (object) ['type' => 'divider', 'text' => 'Büro', 'id' => 'btBuero'],
@@ -47,12 +47,27 @@ class AfterInstall
             }
 
             $configWriter->save();
+        } elseif (!in_array('BetreuungPosteingang', $tabList, true)) {
+            // Upgrade from 1.0.x: add the Posteingang tab right before Betreute Personen.
+            $pos = array_search('Betreuter', $tabList, true);
+            array_splice($tabList, $pos === false ? 0 : $pos, 0, ['BetreuungPosteingang']);
+            $configWriter->set('tabList', $tabList);
+            $configWriter->save();
         }
 
         foreach ($this->getRoles() as $name => $data) {
             $exists = $entityManager->getRDBRepository('Role')->where(['name' => $name])->findOne();
 
             if ($exists) {
+                // Upgrade: add permissions for new scopes, never overwrite existing ones.
+                $current = (array) ($exists->get('data') ?? []);
+                $missing = array_diff_key($data, $current);
+
+                if ($missing) {
+                    $exists->set('data', (object) array_merge($current, $missing));
+                    $entityManager->saveEntity($exists);
+                }
+
                 continue;
             }
 
@@ -76,7 +91,7 @@ class AfterInstall
     }
 
     /**
-     * @return array<string, array<string, array<string, string>>>
+     * @return array<string, array<string, array<string, string>|bool>>
      */
     private function getRoles(): array
     {
@@ -89,6 +104,7 @@ class AfterInstall
 
         return [
             'Betreuer/in' => [
+                'BetreuungPosteingang' => true,
                 'Betreuter' => $full('team', 'no'),
                 'Case' => $full('team'),
                 'Task' => $full('team'),
@@ -100,6 +116,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Büro/Verwaltung' => [
+                'BetreuungPosteingang' => true,
                 'Betreuter' => $full('all', 'no'),
                 'Case' => $full('all', 'no'),
                 'Task' => $full('all'),
@@ -111,6 +128,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Nur lesen (Vertretung/Praktikum)' => [
+                'BetreuungPosteingang' => false,
                 'Betreuter' => $read('team'),
                 'Case' => $read('team'),
                 'Task' => $read('team'),

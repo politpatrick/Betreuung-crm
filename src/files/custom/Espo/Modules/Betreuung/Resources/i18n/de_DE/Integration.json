@@ -1,0 +1,18 @@
+{
+    "fields": {
+        "url": "Adresse (vom Server aus)",
+        "token": "API-Token",
+        "publicUrl": "Adresse für Links im Browser"
+    },
+    "tooltips": {
+        "url": "Unter dieser Adresse erreicht EspoCRM paperless-ngx, z. B. http://127.0.0.1:8000",
+        "token": "In paperless-ngx: Profil (oben rechts) → API-Auth-Token → erzeugen. Der Token bleibt auf dem Server.",
+        "publicUrl": "Optional. Adresse, unter der Mitarbeitende paperless im Browser öffnen, z. B. http://localhost:8000. Leer = wie oben."
+    },
+    "titles": {
+        "Paperless": "paperless-ngx"
+    },
+    "help": {
+        "Paperless": "Verbindet den Posteingang und die Schriftstücke der betreuten Personen mit paperless-ngx. Die Personen-Tags legt EspoCRM in paperless selbst an."
+    }
+}
