@@ -1,0 +1,6 @@
+{
+    "BetreuungFristenNachholen": {
+        "name": "Betreuung: Widerspruchsfristen nachholen",
+        "jobClassName": "Espo\\Modules\\Betreuung\\Jobs\\FristenNachholen"
+    }
+}

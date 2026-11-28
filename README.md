@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.3.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.3.1.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.3.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.3.1.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -140,6 +140,10 @@ Sobald paperless ein Dokument mit **Rechtsbehelfsbelehrung** einliest, ruft ein 
 2. Im **Posteingang** auf **Fristen-Webhook einrichten** klicken. Das legt in paperless den Workflow *EspoCRM: Widerspruchsfristen* samt geheimem Schlüssel an.
    Erneutes Klicken ersetzt den Workflow. Die Erkennungsregel lässt sich in paperless unter *Workflows* anpassen.
 
+**Sicherheitsnetz:** paperless wiederholt einen Webhook nur, wenn EspoCRM mit einem Fehler antwortet. War EspoCRM gar nicht erreichbar, etwa direkt nach einem Neustart, versucht paperless es nicht erneut.
+Deshalb prüft der geplante Job **„Betreuung: Widerspruchsfristen nachholen“** alle 15 Minuten die Posteingangs-Dokumente der letzten 60 Tage mit derselben Regel und legt fehlende Fristen nach. Solche Fristen tragen in der Beschreibung den Vermerk „Abgleich, Webhook war nicht angekommen“.
+Voraussetzung ist der **Cron** von EspoCRM. Läuft er nicht, fehlt das Sicherheitsnetz.
+
 Der Webhook überträgt nur die Dokumentnummer. Alles Weitere liest EspoCRM selbst über die paperless-API.
 Ohne den geheimen Schlüssel lehnt EspoCRM jeden Aufruf ab, und ein doppelter Aufruf erzeugt keine zweite Aufgabe.
 
@@ -164,6 +168,17 @@ Die PDF-Vorschau braucht einen Browser mit PDF-Anzeige. Safari, Chrome und Firef
 - **Stapel trennen:** Druck `tools/trennblatt-patcht.pdf` aus und leg es zwischen die Schreiben. paperless teilt den Stapel an dieser Stelle und entfernt das Trennblatt.
 
 Ohne Docker ist paperless-ngx auf macOS nicht offiziell unterstützt. Bei Problemen helfen zuerst die Logs in `~/Paperless/logs` weiter.
+
+**Meldung „Python wurde unerwartet beendet“ bzw. `WorkerLostError` im `worker.log`:** Der Hintergrund-Worker kann auf macOS keine
+Prozesse per `fork()` starten. Das Skript startet ihn deshalb mit `--pool solo`, ab dieser Version.
+Eine ältere Installation stellst du so um, ohne neu zu installieren:
+
+```bash
+plutil -replace ProgramArguments -json "[\"$HOME/Paperless/app/.venv/bin/celery\",\"--app\",\"paperless\",\"worker\",\"--loglevel\",\"INFO\",\"--pool\",\"solo\"]" ~/Library/LaunchAgents/de.betreuung.paperless.worker.plist
+bash tools/install-paperless-macos.sh --start
+```
+
+Der Hinweis im `web.log`, dass `data/index` fehlt, verschwindet mit dem ersten eingelesenen Dokument.
 
 ## Lizenz
 

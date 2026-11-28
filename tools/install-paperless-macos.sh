@@ -184,7 +184,7 @@ $args    </array>
 $env_extra    </dict>
     <key>RunAtLoad</key><true/>
     <key>KeepAlive</key><true/>
-    <key>ThrottleInterval</key><integer>10</integer>
+    <key>ThrottleInterval</key><integer>60</integer>
     <key>StandardOutPath</key><string>$LOGS/$name.log</string>
     <key>StandardErrorPath</key><string>$LOGS/$name.log</string>
 </dict>
@@ -198,7 +198,9 @@ WEB_ENV="        <key>GRANIAN_HOST</key><string>127.0.0.1</string>
 "
 write_plist web       "$WEB_ENV" "$BIN/granian" --interface asginl --ws --loop uvloop paperless.asgi:application
 write_plist consumer  ""         "$PY" manage.py document_consumer
-write_plist worker    ""         "$BIN/celery" --app paperless worker --loglevel INFO
+# --pool solo: kein fork() – Celerys Standard-Pool forkt nach dem Laden von torch/numpy,
+# was auf macOS zu Abstürzen („Python wurde unerwartet beendet“) führen kann.
+write_plist worker    ""         "$BIN/celery" --app paperless worker --loglevel INFO --pool solo
 write_plist scheduler ""         "$BIN/celery" --app paperless beat --loglevel INFO
 for s in "${SERVICES[@]}"; do plutil -lint -s "$AGENTS/$PREFIX.$s.plist" || die "plist $s fehlerhaft"; done
 start_services

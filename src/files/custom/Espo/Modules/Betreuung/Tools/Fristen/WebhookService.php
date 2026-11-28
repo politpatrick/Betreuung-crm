@@ -65,6 +65,16 @@ class WebhookService
             throw new BadRequest('doc_id fehlt.');
         }
 
+        return $this->createForDocument($docId);
+    }
+
+    /**
+     * Legt die Frist für ein paperless-Dokument an, falls noch keine existiert.
+     *
+     * @throws Error
+     */
+    public function createForDocument(int $docId, string $quelle = 'paperless-Workflow'): stdClass
+    {
         $existing = $this->findTask($docId);
 
         if ($existing) {
@@ -97,7 +107,7 @@ class WebhookService
             'dateEndDate' => $frist['fristende'],
             'fristart' => self::FRISTART,
             'paperlessDokumentId' => $docId,
-            'description' => $this->describe($frist, $url),
+            'description' => $this->describe($frist, $url, $quelle),
             'createdById' => 'system',
         ];
 
@@ -179,6 +189,51 @@ class WebhookService
         return (object) ['workflowId' => $workflow['id'] ?? null, 'url' => $url];
     }
 
+    /**
+     * Sicherheitsnetz: paperless wiederholt einen Webhook nicht, wenn EspoCRM gar nicht
+     * erreichbar war. Dieser Abgleich (geplanter Job) prüft die Posteingangs-Dokumente der
+     * letzten Tage mit derselben Regel und legt fehlende Fristen nach.
+     *
+     * @return int Anzahl nachgeholter Fristen
+     * @throws Error
+     */
+    public function catchUp(int $days = 60): int
+    {
+        $integration = $this->entityManager->getEntityById('Integration', 'Paperless');
+
+        // Nur aktiv, wenn der Fristen-Webhook eingerichtet wurde.
+        if (!$integration || !$integration->get('enabled') || !$integration->get('webhookSecret')) {
+            return 0;
+        }
+
+        $docs = $this->client->all('documents/', [
+            'is_in_inbox' => 'true',
+            'added__date__gte' => date('Y-m-d', strtotime("-$days days")),
+            'fields' => 'id,content',
+        ]);
+
+        $count = 0;
+
+        foreach ($docs as $doc) {
+            if ($this->findTask((int) $doc['id'])) {
+                continue;
+            }
+
+            if (!preg_match('/' . str_replace('/', '\\/', self::MATCH) . '/iu', (string) ($doc['content'] ?? ''))) {
+                continue;
+            }
+
+            $this->createForDocument((int) $doc['id'], 'Abgleich, Webhook war nicht angekommen');
+            $count++;
+        }
+
+        if ($count) {
+            $this->log->warning("Betreuung: $count Widerspruchsfrist(en) nachgeholt – der paperless-Webhook hat EspoCRM nicht erreicht.");
+        }
+
+        return $count;
+    }
+
     public function findTask(int $docId): ?Entity
     {
         return $this->entityManager->getRDBRepository('Task')
@@ -189,11 +244,11 @@ class WebhookService
     /**
      * @param array{bescheid: string, bekanntgabe: string, fristende: string, vorfrist: string, verschoben: ?string} $f
      */
-    private function describe(array $f, string $url): string
+    private function describe(array $f, string $url, string $quelle): string
     {
         $d = fn (string $iso) => date('d.m.Y', strtotime($iso));
 
-        $text = "Automatisch angelegt beim Einlesen (paperless-Workflow).\n\n"
+        $text = "Automatisch angelegt beim Einlesen ($quelle).\n\n"
             . "Bescheiddatum laut Dokument: {$d($f['bescheid'])}\n"
             . "Bekanntgabe (§ 37 Abs. 2 SGB X, 4. Tag): {$d($f['bekanntgabe'])}\n"
             . "Fristende (§ 84 Abs. 1, § 64 SGG): {$d($f['fristende'])}"

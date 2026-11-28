@@ -88,6 +88,18 @@ class AfterInstall
         if (!$entityManager->getRDBRepository('Team')->where(['name' => self::TEAM])->findOne()) {
             $entityManager->createEntity('Team', ['name' => self::TEAM]);
         }
+
+        // Sicherheitsnetz für den Fristen-Webhook (holt Fristen nach, wenn EspoCRM nicht erreichbar war).
+        $job = 'BetreuungFristenNachholen';
+
+        if (!$entityManager->getRDBRepository('ScheduledJob')->where(['job' => $job])->findOne()) {
+            $entityManager->createEntity('ScheduledJob', [
+                'name' => 'Betreuung: Widerspruchsfristen nachholen',
+                'job' => $job,
+                'status' => 'Active',
+                'scheduling' => '*/15 * * * *',
+            ]);
+        }
     }
 
     /**
