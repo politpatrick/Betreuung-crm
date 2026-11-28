@@ -26,11 +26,12 @@ class BetreuungPaperlessVorschau implements EntryPoint
     public function __construct(
         private Client $client,
         private Acl $acl,
+        private Service $service,
     ) {}
 
     public function run(Request $request, Response $response): void
     {
-        if (!$this->acl->checkScope(Service::SCOPE) || !$this->acl->checkScope('Betreuter', Acl\Table::ACTION_READ)) {
+        if (!$this->acl->checkScope('Betreuter', Acl\Table::ACTION_READ)) {
             throw new Forbidden();
         }
 
@@ -39,6 +40,9 @@ class BetreuungPaperlessVorschau implements EntryPoint
         if ($id <= 0) {
             throw new BadRequest();
         }
+
+        // Only documents of readable persons or unassigned Posteingang documents.
+        $this->service->assertDocumentAccess($id);
 
         $art = $request->getQueryParam('art') === 'thumb' ? 'thumb' : 'preview';
 

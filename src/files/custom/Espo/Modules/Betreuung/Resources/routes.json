@@ -23,5 +23,10 @@
         "route": "/Betreuung/paperless/tagsAbgleichen",
         "method": "post",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPaperlessTagsAbgleichen"
+    },
+    {
+        "route": "/Betreuung/betreuter/:id/schriftstuecke",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBetreuterSchriftstuecke"
     }
 ]

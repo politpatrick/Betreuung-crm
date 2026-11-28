@@ -29,7 +29,8 @@
         "dokumente": "Dokumente"
     },
     "labels": {
-        "Create Betreuter": "Erstellen Betreute Person"
+        "Create Betreuter": "Erstellen Betreute Person",
+        "Schriftstücke": "Schriftstücke"
     },
     "options": {
         "status": {

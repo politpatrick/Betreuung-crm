@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.1.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.2.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.1.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.2.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -29,6 +29,7 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Schriftstücke** (neu in 1.2) | Panel an der betreuten Person: alle ihr zugeordneten paperless-Dokumente, Volltextsuche, PDF-Vorschau |
 | **Posteingang** (neu in 1.1) | Scans aus paperless-ngx nacheinander einer Person zuordnen, mit Vorgang und Frist (siehe unten) |
 | Navigation | Auf Betreuung zugeschnitten. Wird nur bei der Erstinstallation gesetzt. Steht die Zeitzone dabei noch auf UTC, wird Europe/Berlin eingestellt, und der Wochenbeginn wird Montag. |
 
@@ -71,7 +72,7 @@ src/files/custom/Espo/Modules/Betreuung/
     Tools/Posteingang/Service.php      Liste, Vorschläge, Zuordnen
     Api/, EntryPoints/, Hooks/         Endpunkte, PDF-Vorschau, Tag-Abgleich
 src/files/client/custom/modules/betreuung/src/
-                                       Posteingang-Seite (JavaScript)
+                                       Posteingang-Seite, Panel Schriftstücke (JavaScript)
 src/scripts/AfterInstall.php           Rollen, Team, Navigation (idempotent)
 src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
 build.sh                               erzeugt dist/betreuung-<version>.zip
@@ -100,6 +101,16 @@ in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, u
 3. **Verbindung herstellen:** In EspoCRM unter **Administration → Integrationen → paperless-ngx** auf *Aktiv* setzen. Als Adresse `http://127.0.0.1:8000` eintragen, dazu den Token. Als Adresse für Links im Browser `http://localhost:8000` eintragen.
 4. **Personen-Tags anlegen:** Im **Posteingang** als Admin einmal auf **Personen-Tags abgleichen** klicken. Neue oder geänderte Personen werden danach automatisch abgeglichen.
 5. **Rechte:** Die Rollen *Betreuer/in* und *Büro/Verwaltung* sehen den Posteingang, *Nur lesen* nicht. Gesteuert wird das über den Schalter *Posteingang* in der Rolle.
+
+### Schriftstücke an der betreuten Person
+
+Unten in der Detailansicht jeder betreuten Person zeigt das Panel **Schriftstücke** alle Dokumente, die in paperless ihr Tag tragen, das neueste zuerst. Zu jedem Dokument stehen Datum, Titel, Absender und Typ da.
+
+- **Volltextsuche** über Titel und erkannten Text, nur in den Dokumenten dieser Person.
+- **Titel anklicken** öffnet die PDF in einem neuen Tab. Das Pfeil-Symbol öffnet das Dokument in paperless.
+- Dokumente, die noch im Posteingang liegen, sind entsprechend markiert.
+
+**Wer was sehen darf:** Das Panel und die PDF-Vorschau folgen den Team-Rechten der Person. Die Rolle *Nur lesen* sieht die Schriftstücke ihres Teams, den Posteingang aber nicht. Noch nicht zugeordnete Dokumente im Posteingang sieht jede Person mit Posteingangs-Recht. Hat paperless ein Dokument schon einer Person zugeordnet, sehen es nur Mitarbeitende, die diese Person auch sehen dürfen.
 
 **Datenschutz:** Die Team-Rechte gelten nur in EspoCRM. In paperless sieht jedes Konto alle Dokumente ohne Besitzer.
 Gib deshalb paperless-Konten nur an Personen, die alle Schriftstücke sehen dürfen, oder richte dort Besitzer und Berechtigungen ein.

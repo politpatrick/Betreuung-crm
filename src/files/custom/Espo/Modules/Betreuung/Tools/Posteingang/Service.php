@@ -52,14 +52,24 @@ class Service
         ]);
 
         $list = $data['results'] ?? [];
-        $personMap = $this->getPersonMap(array_merge(...array_map(fn ($d) => $d['tags'] ?? [], $list)));
+        $allTagIds = array_merge([], ...array_map(fn ($d) => $d['tags'] ?? [], $list));
+        $personMap = $this->getPersonMap($allTagIds);
+        $anyPersonMap = $this->getPersonMap($allTagIds, false);
+
+        // Hide inbox documents already tagged for persons this user may not see.
+        $list = array_values(array_filter($list, function ($doc) use ($personMap, $anyPersonMap) {
+            $tags = $doc['tags'] ?? [];
+
+            return array_intersect_key($personMap, array_flip($tags))
+                || !array_intersect_key($anyPersonMap, array_flip($tags));
+        }));
 
         foreach ($list as &$doc) {
             $doc['betreute'] = $this->pickPersons($doc['tags'] ?? [], $personMap);
         }
 
         return (object) [
-            'total' => $data['count'] ?? count($list),
+            'total' => count($list),
             'list' => $list,
             'paperlessUrl' => $this->client->getPublicUrl(),
         ];
@@ -76,6 +86,7 @@ class Service
         $doc = $this->client->json('GET', "documents/$id/", [
             'fields' => self::LIST_FIELDS . ',content',
         ]);
+        $this->assertTagsAccess($doc['tags'] ?? []);
         $suggestions = $this->client->json('GET', "documents/$id/suggestions/");
 
         $tagIds = array_unique(array_merge($doc['tags'] ?? [], $suggestions['tags'] ?? []));
@@ -154,10 +165,8 @@ class Service
         }
 
         $doc = $this->client->json('GET', "documents/$id/", ['fields' => 'id,title,tags']);
-        $inboxTagIds = array_column(
-            array_filter($this->client->all('tags/'), fn ($t) => !empty($t['is_inbox_tag'])),
-            'id'
-        );
+        $this->assertTagsAccess($doc['tags'] ?? []);
+        $inboxTagIds = $this->getInboxTagIds();
 
         $tags = array_values(array_unique(array_merge(
             array_diff($doc['tags'] ?? [], $inboxTagIds),
@@ -285,6 +294,134 @@ class Service
     }
 
     /**
+     * Schriftstücke einer betreuten Person (paperless-Dokumente mit ihrem Tag).
+     *
+     * @throws Forbidden
+     * @throws NotFound
+     * @throws Error
+     */
+    public function getPersonDocuments(string $betreuterId, string $search, int $page): stdClass
+    {
+        $betreuter = $this->entityManager->getEntityById('Betreuter', $betreuterId);
+
+        if (!$betreuter) {
+            throw new NotFound();
+        }
+
+        if (!$this->acl->checkEntityRead($betreuter)) {
+            throw new Forbidden();
+        }
+
+        if (!$this->client->isEnabled()) {
+            return (object) ['enabled' => false, 'list' => [], 'total' => 0];
+        }
+
+        $tagId = $betreuter->get('paperlessTagId');
+
+        if (!$tagId) {
+            return (object) ['enabled' => true, 'noTag' => true, 'list' => [], 'total' => 0];
+        }
+
+        $pageSize = 20;
+        $query = [
+            'tags__id__all' => $tagId,
+            'ordering' => '-created',
+            'page_size' => $pageSize,
+            'page' => max(1, $page),
+            'fields' => self::LIST_FIELDS,
+        ];
+
+        $search = trim($search);
+
+        if ($search !== '') {
+            $query['text'] = mb_substr($search, 0, 200);
+        }
+
+        try {
+            $data = $this->client->json('GET', 'documents/', $query);
+        } catch (Error $e) {
+            if ($page > 1 && str_contains($e->getMessage(), 'nicht gefunden')) {
+                $data = ['count' => 0, 'results' => []]; // page beyond the end
+            } else {
+                throw $e;
+            }
+        }
+
+        $correspondents = array_column($this->client->all('correspondents/'), 'name', 'id');
+        $documentTypes = array_column($this->client->all('document_types/'), 'name', 'id');
+        $inboxTagIds = $this->getInboxTagIds();
+
+        $list = array_map(fn (array $d) => [
+            'id' => $d['id'],
+            'title' => $d['title'],
+            'created' => $d['created'],
+            'pageCount' => $d['page_count'] ?? null,
+            'correspondent' => $correspondents[$d['correspondent'] ?? 0] ?? null,
+            'documentType' => $documentTypes[$d['document_type'] ?? 0] ?? null,
+            'inInbox' => (bool) array_intersect($d['tags'] ?? [], $inboxTagIds),
+        ], $data['results'] ?? []);
+
+        return (object) [
+            'enabled' => true,
+            'total' => $data['count'] ?? count($list),
+            'page' => max(1, $page),
+            'pageSize' => $pageSize,
+            'list' => $list,
+            'paperlessUrl' => $this->client->getPublicUrl(),
+        ];
+    }
+
+    /**
+     * For the preview: allowed if the document belongs to a person the user may read,
+     * or lies unassigned in the Posteingang and the user may use the Posteingang.
+     *
+     * @throws Forbidden
+     * @throws Error
+     */
+    public function assertDocumentAccess(int $id): void
+    {
+        $doc = $this->client->json('GET', "documents/$id/", ['fields' => 'id,tags']);
+
+        $this->assertTagsAccess($doc['tags'] ?? []);
+    }
+
+    /**
+     * @param int[] $tags
+     * @throws Forbidden
+     * @throws Error
+     */
+    private function assertTagsAccess(array $tags): void
+    {
+        if ($this->getPersonMap($tags)) {
+            return;
+        }
+
+        $belongsToSomeoneElse = (bool) $this->getPersonMap($tags, false);
+        $inInbox = (bool) array_intersect($tags, $this->getInboxTagIds());
+
+        if (!$belongsToSomeoneElse && $inInbox && $this->acl->checkScope(self::SCOPE)) {
+            return;
+        }
+
+        throw new Forbidden('Kein Zugriff auf dieses Schriftstück.');
+    }
+
+    /** @var ?int[] */
+    private ?array $inboxTagIds = null;
+
+    /**
+     * @return int[]
+     * @throws Error
+     */
+    private function getInboxTagIds(): array
+    {
+        return $this->inboxTagIds ??= array_map('intval', array_column(
+            array_filter($this->client->all('tags/'), fn ($t) => !empty($t['is_inbox_tag'])),
+            'id'
+        ));
+    }
+
+    /**
      * @throws Forbidden
      */
     private function checkAccess(): void
@@ -300,7 +437,7 @@ class Service
      * @param int[] $tagIds
      * @return array<int, Entity>
      */
-    private function getPersonMap(array $tagIds): array
+    private function getPersonMap(array $tagIds, bool $onlyReadable = true): array
     {
         $tagIds = array_values(array_unique(array_filter($tagIds)));
 
@@ -314,7 +451,7 @@ class Service
             ->find();
 
         foreach ($collection as $entity) {
-            if ($this->acl->checkEntityRead($entity)) {
+            if (!$onlyReadable || $this->acl->checkEntityRead($entity)) {
                 $map[(int) $entity->get('paperlessTagId')] = $entity;
             }
         }

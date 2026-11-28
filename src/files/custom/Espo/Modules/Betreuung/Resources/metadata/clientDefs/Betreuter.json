@@ -22,6 +22,11 @@
     "bottomPanels": {
         "detail": [
             {
+                "name": "schriftstuecke",
+                "label": "Schriftstücke",
+                "view": "betreuung:views/betreuter/panels/schriftstuecke"
+            },
+            {
                 "name": "activities",
                 "reference": "activities",
                 "disabled": true
