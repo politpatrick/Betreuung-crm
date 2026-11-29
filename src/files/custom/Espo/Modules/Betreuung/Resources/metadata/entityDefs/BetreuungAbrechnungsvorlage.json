@@ -1,0 +1,178 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "required": true,
+            "maxLength": 150
+        },
+        "art": {
+            "type": "enum",
+            "required": true,
+            "options": [
+                "Berufsbetreuer",
+                "Betreuungsverein",
+                "Ehrenamt"
+            ],
+            "default": "Berufsbetreuer"
+        },
+        "verguetungsstufe": {
+            "type": "enum",
+            "options": [
+                "",
+                "1",
+                "2"
+            ]
+        },
+        "gueltigAb": {
+            "type": "date",
+            "required": true
+        },
+        "gueltigBis": {
+            "type": "date"
+        },
+        "aktiv": {
+            "type": "bool",
+            "default": true
+        },
+        "pNmStatErste12": {
+            "type": "currency",
+            "min": 0
+        },
+        "pNmStatAb13": {
+            "type": "currency",
+            "min": 0
+        },
+        "pNmAndErste12": {
+            "type": "currency",
+            "min": 0
+        },
+        "pNmAndAb13": {
+            "type": "currency",
+            "min": 0
+        },
+        "pMlStatErste12": {
+            "type": "currency",
+            "min": 0
+        },
+        "pMlStatAb13": {
+            "type": "currency",
+            "min": 0
+        },
+        "pMlAndErste12": {
+            "type": "currency",
+            "min": 0
+        },
+        "pMlAndAb13": {
+            "type": "currency",
+            "min": 0
+        },
+        "aufwandspauschale": {
+            "type": "currency",
+            "min": 0
+        },
+        "description": {
+            "type": "text"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "absenderName": {
+            "type": "varchar",
+            "maxLength": 150
+        },
+        "absenderZusatz": {
+            "type": "varchar",
+            "maxLength": 150
+        },
+        "absenderStrasse": {
+            "type": "varchar",
+            "maxLength": 150
+        },
+        "absenderPlz": {
+            "type": "varchar",
+            "maxLength": 10
+        },
+        "absenderOrt": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "absenderTelefon": {
+            "type": "varchar",
+            "maxLength": 50
+        },
+        "absenderEmail": {
+            "type": "varchar",
+            "maxLength": 150
+        },
+        "steuernummer": {
+            "type": "varchar",
+            "maxLength": 50
+        },
+        "ustIdNr": {
+            "type": "varchar",
+            "maxLength": 20
+        },
+        "bank": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "iban": {
+            "type": "varchar",
+            "maxLength": 34
+        },
+        "bic": {
+            "type": "varchar",
+            "maxLength": 11
+        },
+        "steuerhinweis": {
+            "type": "text",
+            "rows": 2,
+            "default": "Die Leistung ist nach § 4 Nr. 16 Satz 1 Buchst. k UStG von der Umsatzsteuer befreit."
+        },
+        "rechnungsnummerPraefix": {
+            "type": "varchar",
+            "maxLength": 10
+        },
+        "antragZusatz": {
+            "type": "text",
+            "rows": 4
+        }
+    },
+    "links": {
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "vorgaenge": {
+            "type": "hasMany",
+            "entity": "Case",
+            "foreign": "abrechnungsvorlage"
+        }
+    },
+    "collection": {
+        "orderBy": "name",
+        "order": "asc",
+        "textFilterFields": [
+            "name"
+        ]
+    }
+}

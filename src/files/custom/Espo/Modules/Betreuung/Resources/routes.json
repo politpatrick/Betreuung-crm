@@ -64,5 +64,31 @@
         "route": "/Betreuung/auswahlwert",
         "method": "post",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostAuswahlwert"
+    },
+    {
+        "route": "/Betreuung/vorgang/:id/abrechnung",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostVorgangAbrechnung"
+    },
+    {
+        "route": "/Betreuung/onlyoffice/editor/:id",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetOnlyofficeEditor"
+    },
+    {
+        "route": "/Betreuung/onlyoffice/rueckmeldung",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostOnlyofficeRueckmeldung",
+        "noAuth": true
+    },
+    {
+        "route": "/Betreuung/brief/optionen/:id",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBriefOptionen"
+    },
+    {
+        "route": "/Betreuung/brief",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostBrief"
     }
 ]

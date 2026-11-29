@@ -18,6 +18,7 @@
                 "Antrag",
                 "Widerspruchsfrist",
                 "Klagefrist",
+                "Vergütungsantrag",
                 "Sonstiges"
             ],
             "maxLength": 100

@@ -1,0 +1,26 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "art",
+        "width": 22
+    },
+    {
+        "name": "verguetungsstufe",
+        "width": 10
+    },
+    {
+        "name": "gueltigAb",
+        "width": 14
+    },
+    {
+        "name": "gueltigBis",
+        "width": 14
+    },
+    {
+        "name": "aktiv",
+        "width": 8
+    }
+]

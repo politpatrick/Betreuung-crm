@@ -1,6 +1,7 @@
 {
     "fields": {
-        "betreute": "Betreute Personen"
+        "betreute": "Betreute Personen",
+        "onlyofficeKey": "ONLYOFFICE-Sitzung"
     },
     "links": {
         "betreute": "Betreute Personen"

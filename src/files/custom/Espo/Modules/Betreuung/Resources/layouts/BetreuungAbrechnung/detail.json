@@ -1,0 +1,111 @@
+[
+    {
+        "label": "",
+        "rows": [
+            [
+                {
+                    "name": "name",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "betreuter"
+                },
+                {
+                    "name": "vorgang"
+                }
+            ],
+            [
+                {
+                    "name": "zeitraumVon"
+                },
+                {
+                    "name": "zeitraumBis"
+                }
+            ],
+            [
+                {
+                    "name": "abrechnungsvorlage"
+                },
+                {
+                    "name": "status"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Aufstellung",
+        "rows": [
+            [
+                {
+                    "name": "positionen",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "summeStaatskasse"
+                },
+                {
+                    "name": "summeBetreuter"
+                }
+            ],
+            [
+                {
+                    "name": "summe"
+                },
+                {
+                    "name": "ausschlussfrist"
+                }
+            ],
+            [
+                {
+                    "name": "hinweise",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Rechnung und Antrag",
+        "rows": [
+            [
+                {
+                    "name": "rechnungsnummer"
+                },
+                {
+                    "name": "antragAm"
+                }
+            ],
+            [
+                {
+                    "name": "festgesetztAm"
+                },
+                {
+                    "name": "bezahltAm"
+                }
+            ],
+            [
+                {
+                    "name": "aktenzeichen"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "empfaengerAnschrift"
+                },
+                {
+                    "name": "gerichtAnschrift"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

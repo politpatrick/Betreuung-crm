@@ -1,0 +1,4 @@
+{
+    "controller": "betreuung:controllers/editor",
+    "iconClass": "fas fa-file-word"
+}

@@ -17,7 +17,8 @@
         "kontakte": "Kontaktpersonen",
         "vorgaenge": "Vorgänge",
         "dokumente": "Dokumente",
-        "paperlessTagId": "paperless-Tag (ID)"
+        "paperlessTagId": "paperless-Tag (ID)",
+        "abrechnungen": "Vergütungsabrechnungen"
     },
     "links": {
         "calls": "Anrufe",
@@ -26,7 +27,8 @@
         "institutionen": "Institutionen",
         "kontakte": "Kontaktpersonen",
         "vorgaenge": "Vorgänge",
-        "dokumente": "Dokumente"
+        "dokumente": "Dokumente",
+        "abrechnungen": "Vergütungsabrechnungen"
     },
     "labels": {
         "Create Betreuter": "Erstellen Betreute Person",

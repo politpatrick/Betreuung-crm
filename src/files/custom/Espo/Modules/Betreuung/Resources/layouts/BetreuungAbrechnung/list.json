@@ -1,0 +1,34 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "rechnungsnummer",
+        "width": 12
+    },
+    {
+        "name": "betreuter",
+        "width": 18
+    },
+    {
+        "name": "zeitraumVon",
+        "width": 11
+    },
+    {
+        "name": "zeitraumBis",
+        "width": 11
+    },
+    {
+        "name": "summe",
+        "width": 11
+    },
+    {
+        "name": "status",
+        "width": 11
+    },
+    {
+        "name": "ausschlussfrist",
+        "width": 11
+    }
+]

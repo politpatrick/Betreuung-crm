@@ -1,0 +1,58 @@
+{
+    "fields": {
+        "name": "Name",
+        "art": "Art",
+        "verguetungsstufe": "Vergütungsstufe",
+        "gueltigAb": "Gültig ab",
+        "gueltigBis": "Gültig bis",
+        "aktiv": "Aktiv",
+        "pNmStatErste12": "Nicht mittellos, stationär, Monat 1–12",
+        "pNmStatAb13": "Nicht mittellos, stationär, ab Monat 13",
+        "pNmAndErste12": "Nicht mittellos, andere Wohnform, Monat 1–12",
+        "pNmAndAb13": "Nicht mittellos, andere Wohnform, ab Monat 13",
+        "pMlStatErste12": "Mittellos, stationär, Monat 1–12",
+        "pMlStatAb13": "Mittellos, stationär, ab Monat 13",
+        "pMlAndErste12": "Mittellos, andere Wohnform, Monat 1–12",
+        "pMlAndAb13": "Mittellos, andere Wohnform, ab Monat 13",
+        "aufwandspauschale": "Aufwandspauschale je Jahr",
+        "antragZusatz": "Zusatz im Antrag (z. B. Feststellung der Vergütungsstufe)",
+        "vorgaenge": "Vorgänge",
+        "absenderName": "Name",
+        "absenderZusatz": "Berufsbezeichnung / Zusatz",
+        "absenderStrasse": "Straße und Hausnummer",
+        "absenderPlz": "PLZ",
+        "absenderOrt": "Ort",
+        "absenderTelefon": "Telefon",
+        "absenderEmail": "E-Mail",
+        "steuernummer": "Steuernummer",
+        "ustIdNr": "USt-IdNr.",
+        "bank": "Bank",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "steuerhinweis": "Hinweis Umsatzsteuer",
+        "rechnungsnummerPraefix": "Präfix Rechnungsnummer"
+    },
+    "links": {
+        "vorgaenge": "Vorgänge"
+    },
+    "options": {
+        "art": {
+            "Berufsbetreuer": "Berufsbetreuer/in (§§ 7–9 VBVG)",
+            "Betreuungsverein": "Betreuungsverein (§ 12 VBVG)",
+            "Ehrenamt": "Ehrenamtlich (Aufwandspauschale § 1878 BGB)"
+        },
+        "verguetungsstufe": {
+            "": "",
+            "1": "Stufe 1",
+            "2": "Stufe 2 (Hochschulabschluss)"
+        }
+    },
+    "tooltips": {
+        "verguetungsstufe": "Stufe nach Feststellung des Amtsgerichts (§ 8 Abs. 3 VBVG).",
+        "gueltigAb": "Für Abrechnungsmonate ab diesem Datum. Ändert sich das Gesetz, eine neue Vorlage anlegen.",
+        "steuernummer": "Pflichtangabe auf Rechnungen (§ 14 Abs. 4 Nr. 2 UStG): Steuernummer oder USt-IdNr.",
+        "steuerhinweis": "Pflichtangabe bei steuerfreien Leistungen (§ 14 Abs. 4 Nr. 8 UStG). Betreuerleistungen sind nach § 4 Nr. 16 Satz 1 Buchst. k UStG befreit.",
+        "rechnungsnummerPraefix": "Optional, z. B. Kürzel des Betreuers. Die Nummer lautet dann z. B. PK-2026-0001. Fortlaufend je Präfix und Jahr.",
+        "absenderName": "Leistender Unternehmer: vollständiger Name (§ 14 Abs. 4 Nr. 1 UStG)."
+    }
+}

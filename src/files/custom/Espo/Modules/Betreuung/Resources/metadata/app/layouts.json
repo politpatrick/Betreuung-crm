@@ -1,0 +1,46 @@
+{
+    "Account": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "list": {
+            "module": "Betreuung"
+        }
+    },
+    "Case": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "detailSmall": {
+            "module": "Betreuung"
+        },
+        "filters": {
+            "module": "Betreuung"
+        },
+        "list": {
+            "module": "Betreuung"
+        },
+        "listForBetreuter": {
+            "module": "Betreuung"
+        },
+        "relationships": {
+            "module": "Betreuung"
+        }
+    },
+    "Contact": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "list": {
+            "module": "Betreuung"
+        }
+    },
+    "Task": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "list": {
+            "module": "Betreuung"
+        }
+    }
+}

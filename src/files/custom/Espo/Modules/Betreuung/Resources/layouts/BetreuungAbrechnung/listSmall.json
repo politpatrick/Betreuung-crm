@@ -1,0 +1,15 @@
+[
+    {
+        "name": "zeitraumVon",
+        "link": true
+    },
+    {
+        "name": "zeitraumBis"
+    },
+    {
+        "name": "summe"
+    },
+    {
+        "name": "status"
+    }
+]

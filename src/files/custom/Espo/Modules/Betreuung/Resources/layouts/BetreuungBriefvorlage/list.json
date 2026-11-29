@@ -1,0 +1,14 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "datei",
+        "width": 35
+    },
+    {
+        "name": "aktiv",
+        "width": 10
+    }
+]

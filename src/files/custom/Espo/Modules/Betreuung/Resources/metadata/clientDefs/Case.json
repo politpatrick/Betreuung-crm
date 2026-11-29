@@ -3,6 +3,13 @@
         "betreuter": {
             "layout": null,
             "selectPrimaryFilterName": null
+        },
+        "abrechnungen": {
+            "view": "betreuung:views/case/panels/abrechnungen",
+            "create": false,
+            "select": false,
+            "layout": "listSmall",
+            "rowActionsView": "views/record/row-actions/relationship-no-unlink"
         }
     },
     "bottomPanels": {
@@ -14,5 +21,116 @@
                 "view": "betreuung:views/betreuter/panels/schriftstuecke"
             }
         ]
-    }
+    },
+    "dynamicLogic": {
+        "fields": {
+            "abrechnungAb": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            },
+            "betreuungEnde": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            },
+            "betreuungBeginn": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                },
+                "required": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            },
+            "abrechnungsvorlage": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                },
+                "required": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            }
+        },
+        "panels": {
+            "abrechnungen": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            },
+            "betreuungsdaten": {
+                "visible": {
+                    "conditionGroup": [
+                        {
+                            "type": "equals",
+                            "attribute": "vorgangsart",
+                            "value": "Rechtliche Betreuung"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "sidePanels": {
+        "detail": [
+            "__APPEND__",
+            {
+                "name": "betreuungsdaten",
+                "label": "Betreuungsdaten",
+                "view": "betreuung:views/case/panels/betreuungsdaten"
+            }
+        ]
+    },
+    "detailActionList": [
+        "__APPEND__",
+        {
+            "name": "briefSchreiben",
+            "label": "Brief schreiben",
+            "handler": "betreuung:handlers/brief",
+            "actionFunction": "schreiben",
+            "checkVisibilityFunction": "isVerfuegbar",
+            "iconClass": "fas fa-file-signature"
+        }
+    ]
 }

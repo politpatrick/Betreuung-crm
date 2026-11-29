@@ -4,5 +4,16 @@
             "layout": null,
             "selectPrimaryFilterName": null
         }
-    }
+    },
+    "detailActionList": [
+        "__APPEND__",
+        {
+            "name": "onlyoffice",
+            "label": "In ONLYOFFICE öffnen",
+            "handler": "betreuung:handlers/onlyoffice",
+            "actionFunction": "oeffnen",
+            "checkVisibilityFunction": "isVerfuegbar",
+            "iconClass": "fas fa-pen"
+        }
+    ]
 }

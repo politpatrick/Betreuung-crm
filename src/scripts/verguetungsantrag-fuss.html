@@ -1,0 +1,6 @@
+<!-- betreuung-vorlage:3 -->
+<table style="width:100%; font-size:7pt; border-top:0.5px solid #999999; color:#555555"><tr>
+<td style="width:34%; vertical-align:top">{{abrechnungsvorlage.absenderName}}<br>{{abrechnungsvorlage.absenderStrasse}}<br>{{abrechnungsvorlage.absenderPlz}} {{abrechnungsvorlage.absenderOrt}}</td>
+<td style="width:33%; vertical-align:top">{{#if abrechnungsvorlage.steuernummer}}Steuernummer {{abrechnungsvorlage.steuernummer}}<br>{{/if}}{{#if abrechnungsvorlage.ustIdNr}}USt-IdNr. {{abrechnungsvorlage.ustIdNr}}<br>{{/if}}{{abrechnungsvorlage.absenderEmail}}</td>
+<td style="width:33%; vertical-align:top">{{abrechnungsvorlage.bank}}<br>IBAN {{abrechnungsvorlage.iban}}<br>BIC {{abrechnungsvorlage.bic}}</td>
+</tr></table>

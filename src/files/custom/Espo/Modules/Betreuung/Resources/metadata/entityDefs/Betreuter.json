@@ -253,6 +253,11 @@
             "foreign": "betreute",
             "entity": "Document",
             "audited": false
+        },
+        "abrechnungen": {
+            "type": "hasMany",
+            "entity": "BetreuungAbrechnung",
+            "foreign": "betreuter"
         }
     },
     "collection": {

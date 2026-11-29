@@ -1,4 +1,15 @@
 {
+    "fields": {
+        "onlyofficeKey": {
+            "type": "varchar",
+            "maxLength": 40,
+            "readOnly": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true
+        }
+    },
     "links": {
         "betreute": {
             "type": "hasMany",

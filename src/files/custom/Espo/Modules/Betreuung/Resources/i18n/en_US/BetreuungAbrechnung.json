@@ -1,0 +1,53 @@
+{
+    "fields": {
+        "name": "Bezeichnung",
+        "vorgang": "Vorgang",
+        "betreuter": "Betreute Person",
+        "abrechnungsvorlage": "Abrechnungsvorlage",
+        "art": "Art",
+        "status": "Status",
+        "monatVon": "Von Abrechnungsmonat",
+        "monatBis": "Bis Abrechnungsmonat",
+        "zeitraumVon": "Zeitraum von",
+        "zeitraumBis": "Zeitraum bis",
+        "positionen": "Abrechnungsmonate",
+        "summe": "Gesamt",
+        "summeStaatskasse": "davon Staatskasse",
+        "summeBetreuter": "davon betreute Person",
+        "ausschlussfrist": "Geltend machen bis",
+        "antragAm": "Rechnungs- und Antragsdatum",
+        "festgesetztAm": "Festgesetzt am",
+        "bezahltAm": "Bezahlt am",
+        "aktenzeichen": "Aktenzeichen",
+        "gerichtAnschrift": "Betreuungsgericht",
+        "hinweise": "Hinweise",
+        "assignedUser": "Zuständig",
+        "teams": "Teams",
+        "rechnungsnummer": "Rechnungsnummer",
+        "empfaengerAnschrift": "Leistungsempfänger"
+    },
+    "links": {
+        "vorgang": "Vorgang",
+        "betreuter": "Betreute Person",
+        "abrechnungsvorlage": "Abrechnungsvorlage"
+    },
+    "options": {
+        "art": {
+            "": "",
+            "Berufsbetreuer": "Berufsbetreuer/in",
+            "Betreuungsverein": "Betreuungsverein",
+            "Ehrenamt": "Ehrenamtlich"
+        },
+        "status": {
+            "Entwurf": "Entwurf",
+            "Beantragt": "Beantragt",
+            "Festgesetzt": "Festgesetzt",
+            "Bezahlt": "Bezahlt",
+            "Abgelehnt": "Abgelehnt"
+        }
+    },
+    "tooltips": {
+        "ausschlussfrist": "Ansprüche erlöschen, wenn sie nicht bis dahin gerichtlich geltend gemacht werden (§ 15 Abs. 3 VBVG bzw. § 1878 Abs. 4 BGB). Maßgeblich ist der früheste Monat.",
+        "rechnungsnummer": "Wird beim Wechsel aus dem Entwurf vergeben, fortlaufend je Präfix und Jahr."
+    }
+}

@@ -6,9 +6,11 @@
  */
 
 use Espo\Core\Container;
+use Espo\Core\DataManager;
 use Espo\Core\InjectableFactory;
 use Espo\Core\Utils\Config;
 use Espo\Core\Utils\Config\ConfigWriter;
+use Espo\Core\Utils\Metadata;
 use Espo\ORM\EntityManager;
 
 /**
@@ -18,6 +20,19 @@ use Espo\ORM\EntityManager;
 class AfterInstall
 {
     private const TEAM = 'Vertretungsgruppe A';
+    private const PDF_VORLAGE = 'Vergütungsantrag (Betreuung)';
+    private const PDF_VERSION = 'betreuung-vorlage:3';
+    private const STEUERHINWEIS = 'Die Leistung ist nach § 4 Nr. 16 Satz 1 Buchst. k UStG von der Umsatzsteuer befreit.';
+
+    /** Anlage zu § 8 Abs. 1 VBVG, Fassung ab 1.1.2026 (BGBl. 2025 I Nr. 109), Reihenfolge wie dort. */
+    private const PAUSCHALEN = [
+        '1' => [233, 115, 325, 192, 208, 98, 247, 144],
+        '2' => [305, 155, 427, 250, 275, 130, 324, 190],
+    ];
+    private const PAUSCHALEN_FELDER = [
+        'pNmStatErste12', 'pNmStatAb13', 'pNmAndErste12', 'pNmAndAb13',
+        'pMlStatErste12', 'pMlStatAb13', 'pMlAndErste12', 'pMlAndAb13',
+    ];
 
     public function run(Container $container, array $params = []): void
     {
@@ -51,6 +66,17 @@ class AfterInstall
             // Upgrade from 1.0.x: add the Posteingang tab right before Betreute Personen.
             $pos = array_search('Betreuter', $tabList, true);
             array_splice($tabList, $pos === false ? 0 : $pos, 0, ['BetreuungPosteingang']);
+            $configWriter->set('tabList', $tabList);
+            $configWriter->save();
+        }
+
+        $tabList = $config->get('tabList') ?? [];
+
+        if (!in_array('BetreuungAbrechnung', $tabList, true) && !in_array('BetreuungAbrechnungsvorlage', $tabList, true)) {
+            // Upgrade auf 1.6: Abrechnungen nach den Vorgängen, Vorlagen ans Ende (Büro).
+            $pos = array_search('Case', $tabList, true);
+            array_splice($tabList, $pos === false ? count($tabList) : $pos + 1, 0, ['BetreuungAbrechnung']);
+            $tabList[] = 'BetreuungAbrechnungsvorlage';
             $configWriter->set('tabList', $tabList);
             $configWriter->save();
         }
@@ -89,16 +115,173 @@ class AfterInstall
             $entityManager->createEntity('Team', ['name' => self::TEAM]);
         }
 
-        // Sicherheitsnetz für den Fristen-Webhook (holt Fristen nach, wenn EspoCRM nicht erreichbar war).
-        $job = 'BetreuungFristenNachholen';
+        // Sicherheitsnetz für den Fristen-Webhook (holt Fristen nach, wenn EspoCRM nicht erreichbar war);
+        // täglich fällige Vergütungsanträge.
+        $jobs = [
+            'BetreuungFristenNachholen' => ['Betreuung: Widerspruchsfristen nachholen', '*/15 * * * *'],
+            'BetreuungVerguetungFristen' => ['Betreuung: Vergütungsanträge fällig', '30 6 * * *'],
+        ];
 
-        if (!$entityManager->getRDBRepository('ScheduledJob')->where(['job' => $job])->findOne()) {
-            $entityManager->createEntity('ScheduledJob', [
-                'name' => 'Betreuung: Widerspruchsfristen nachholen',
-                'job' => $job,
-                'status' => 'Active',
-                'scheduling' => '*/15 * * * *',
-            ]);
+        foreach ($jobs as $job => [$name, $scheduling]) {
+            if (!$entityManager->getRDBRepository('ScheduledJob')->where(['job' => $job])->findOne()) {
+                $entityManager->createEntity('ScheduledJob', [
+                    'name' => $name,
+                    'job' => $job,
+                    'status' => 'Active',
+                    'scheduling' => $scheduling,
+                ]);
+            }
+        }
+
+        $this->createAbrechnungsvorlagen($entityManager);
+        $this->createPdfVorlage($entityManager);
+
+        if ($this->createBriefvorlage($entityManager)) {
+            // Erstmals mit Briefvorlagen: Menüeintrag ans Ende (Büro).
+            $tabList = $config->get('tabList') ?? [];
+
+            if (!in_array('BetreuungBriefvorlage', $tabList, true)) {
+                $tabList[] = 'BetreuungBriefvorlage';
+                $configWriter->set('tabList', $tabList);
+                $configWriter->save();
+            }
+        }
+
+        $this->ensureAuswahlwerte($container);
+    }
+
+    /**
+     * Mitgelieferte Abrechnungsvorlagen, nur wenn es noch keine mit dem Namen gibt.
+     */
+    private function createAbrechnungsvorlagen(EntityManager $entityManager): void
+    {
+        $vorlagen = [];
+
+        foreach (['Berufsbetreuer' => 'Berufsbetreuer/in', 'Betreuungsverein' => 'Betreuungsverein'] as $art => $label) {
+            foreach (self::PAUSCHALEN as $stufe => $betraege) {
+                $data = ['art' => $art, 'verguetungsstufe' => $stufe, 'gueltigAb' => '2026-01-01'];
+
+                foreach (self::PAUSCHALEN_FELDER as $i => $feld) {
+                    $data[$feld] = $betraege[$i];
+                    $data[$feld . 'Currency'] = 'EUR';
+                }
+
+                $vorlagen["VBVG 2026 – $label, Stufe $stufe"] = $data;
+            }
+        }
+
+        // § 1878 BGB: 18 × Höchstbetrag nach § 22 JVEG (25 €)
+        $vorlagen['Ehrenamt – Aufwandspauschale § 1878 BGB'] = [
+            'art' => 'Ehrenamt', 'gueltigAb' => '2023-01-01', 'aufwandspauschale' => 450, 'aufwandspauschaleCurrency' => 'EUR',
+        ];
+
+        foreach ($vorlagen as $name => $data) {
+            if ($data['art'] !== 'Ehrenamt') {
+                $data['steuerhinweis'] = self::STEUERHINWEIS;
+            }
+
+            $existing = $entityManager->getRDBRepository('BetreuungAbrechnungsvorlage')->where(['name' => $name])->findOne();
+
+            if (!$existing) {
+                $entityManager->createEntity('BetreuungAbrechnungsvorlage', ['name' => $name, 'aktiv' => true] + $data);
+            } elseif (isset($data['steuerhinweis']) && !$existing->get('steuerhinweis') && !$existing->get('modifiedById')) {
+                // Upgrade: unveränderte mitgelieferte Vorlage bekommt den Steuerhinweis.
+                $existing->set('steuerhinweis', self::STEUERHINWEIS);
+                $entityManager->saveEntity($existing, ['skipModifiedBy' => true]);
+            }
+        }
+    }
+
+    /**
+     * Legt die PDF-Vorlage an bzw. ersetzt eine ältere, nie bearbeitete Fassung. Von Hand angepasste
+     * Vorlagen bleiben unverändert.
+     */
+    private function createPdfVorlage(EntityManager $entityManager): void
+    {
+        $data = [
+            'entityType' => 'BetreuungAbrechnung',
+            'status' => 'Active',
+            'filename' => 'Verguetung {{rechnungsnummer}} {{betreuter.lastName}}',
+            'body' => file_get_contents(__DIR__ . '/verguetungsantrag.html'),
+            'footer' => file_get_contents(__DIR__ . '/verguetungsantrag-fuss.html'),
+            'printFooter' => true,
+            'footerPosition' => 12,
+            'leftMargin' => 20, 'rightMargin' => 15, 'topMargin' => 15, 'bottomMargin' => 28,
+        ];
+
+        $existing = $entityManager->getRDBRepository('Template')->where(['name' => self::PDF_VORLAGE])->findOne();
+
+        if (!$existing) {
+            $entityManager->createEntity('Template', ['name' => self::PDF_VORLAGE] + $data);
+
+            return;
+        }
+
+        if (!str_contains((string) $existing->get('body'), self::PDF_VERSION) && !$existing->get('modifiedById')) {
+            $existing->set($data);
+            $entityManager->saveEntity($existing, ['skipModifiedBy' => true]);
+        }
+    }
+
+    /**
+     * Standardbrief (DIN 5008) als Word-Vorlage, nur wenn es noch keine Briefvorlage gibt.
+     *
+     * @return bool true, wenn angelegt
+     */
+    private function createBriefvorlage(EntityManager $entityManager): bool
+    {
+        if ($entityManager->getRDBRepository('BetreuungBriefvorlage')->findOne()) {
+            return false;
+        }
+
+        $datei = $entityManager->createEntity('Attachment', [
+            'name' => 'Standardbrief.docx',
+            'type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'role' => 'Attachment',
+            'relatedType' => 'BetreuungBriefvorlage',
+            'field' => 'datei',
+            'contents' => file_get_contents(__DIR__ . '/briefvorlage-standard.docx'),
+        ]);
+
+        $vorlage = $entityManager->createEntity('BetreuungBriefvorlage', [
+            'name' => 'Standardbrief (DIN 5008)',
+            'dateiId' => $datei->getId(),
+            'aktiv' => true,
+            'description' => 'Briefkopf und Absender kommen aus der Abrechnungsvorlage des Vorgangs „Rechtliche Betreuung“. '
+                . 'Eigene Vorlagen: Word-Datei mit Platzhaltern wie {{empfaenger.anschrift}} hochladen.',
+        ]);
+
+        $datei->set('relatedId', $vorlage->getId());
+        $entityManager->saveEntity($datei);
+
+        return true;
+    }
+
+    /**
+     * Hat jemand die Auswahllisten ergänzt (eigene Liste unter custom/), fehlen dort neue Werte der
+     * Erweiterung. Diese werden ergänzt, Reihenfolge und eigene Werte bleiben.
+     */
+    private function ensureAuswahlwerte(Container $container): void
+    {
+        $metadata = $container->getByClass(Metadata::class);
+        $changed = false;
+
+        foreach ([['Case', 'vorgangsart', 'Rechtliche Betreuung'], ['Task', 'fristart', 'Vergütungsantrag']] as [$scope, $field, $value]) {
+            $options = $metadata->getCustom('entityDefs', $scope)?->fields?->$field?->options ?? null;
+
+            if (!is_array($options) || in_array($value, $options, true)) {
+                continue;
+            }
+
+            $pos = array_search('Sonstiges', $options, true);
+            array_splice($options, $field === 'vorgangsart' ? 1 : ($pos === false ? count($options) : $pos), 0, [$value]);
+            $metadata->set('entityDefs', $scope, ['fields' => [$field => ['options' => $options]]]);
+            $changed = true;
+        }
+
+        if ($changed) {
+            $metadata->save();
+            $container->getByClass(InjectableFactory::class)->create(DataManager::class)->clearCache();
         }
     }
 
@@ -117,6 +300,9 @@ class AfterInstall
         return [
             'Betreuer/in' => [
                 'BetreuungPosteingang' => true,
+                'BetreuungBriefvorlage' => $noStream($read('all')),
+                'BetreuungAbrechnung' => $noStream($full('team')),
+                'BetreuungAbrechnungsvorlage' => $noStream($read('all')),
                 'Betreuter' => $full('team', 'no'),
                 'Case' => $full('team'),
                 'Task' => $full('team'),
@@ -129,6 +315,9 @@ class AfterInstall
             ],
             'Büro/Verwaltung' => [
                 'BetreuungPosteingang' => true,
+                'BetreuungBriefvorlage' => $noStream($full('all', 'no')),
+                'BetreuungAbrechnung' => $noStream($full('all')),
+                'BetreuungAbrechnungsvorlage' => $noStream($full('all', 'no')),
                 'Betreuter' => $full('all', 'no'),
                 'Case' => $full('all', 'no'),
                 'Task' => $full('all'),
@@ -141,6 +330,9 @@ class AfterInstall
             ],
             'Nur lesen (Vertretung/Praktikum)' => [
                 'BetreuungPosteingang' => false,
+                'BetreuungBriefvorlage' => $noStream($read('all')),
+                'BetreuungAbrechnung' => $noStream($read('team')),
+                'BetreuungAbrechnungsvorlage' => $noStream($read('all')),
                 'Betreuter' => $read('team'),
                 'Case' => $read('team'),
                 'Task' => $read('team'),

@@ -53,5 +53,26 @@
                 }
             ]
         ]
+    },
+    {
+        "label": "Rechtliche Betreuung",
+        "rows": [
+            [
+                {
+                    "name": "betreuungBeginn"
+                },
+                {
+                    "name": "abrechnungAb"
+                }
+            ],
+            [
+                {
+                    "name": "betreuungEnde"
+                },
+                {
+                    "name": "abrechnungsvorlage"
+                }
+            ]
+        ]
     }
 ]

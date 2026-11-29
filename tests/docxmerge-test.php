@@ -1,0 +1,58 @@
+<?php
+/*
+ * Tests für das Einsetzen von Platzhaltern in Word-Vorlagen. Aufruf: php tests/docxmerge-test.php
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+require __DIR__ . '/../src/files/custom/Espo/Modules/Betreuung/Tools/Onlyoffice/DocxMerge.php';
+require __DIR__ . '/../src/files/custom/Espo/Modules/Betreuung/Tools/Onlyoffice/Jwt.php';
+
+use Espo\Modules\Betreuung\Tools\Onlyoffice\DocxMerge;
+use Espo\Modules\Betreuung\Tools\Onlyoffice\Jwt;
+
+$m = new DocxMerge();
+$fail = 0;
+
+function check(string $label, mixed $got, mixed $expected): void
+{
+    global $fail;
+    $ok = $got === $expected;
+    $fail += $ok ? 0 : 1;
+    printf("%s %-52s%s\n", $ok ? '✓' : '✗', $label, $ok ? '' : "\n    erhalten: " . var_export($got, true) . "\n    erwartet: " . var_export($expected, true));
+}
+
+check('Einfacher Platzhalter', $m->ersetze('<w:t>Hallo {{name}}!</w:t>', ['name' => 'Erika']), '<w:t>Hallo Erika!</w:t>');
+check('Leerzeichen im Platzhalter', $m->ersetze('<w:t>{{ name }}</w:t>', ['name' => 'X']), '<w:t>X</w:t>');
+check('Von Word in Runs zerlegt', $m->ersetze('<w:r><w:t>{{betreu</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>ter.name}}</w:t></w:r>', ['betreuter.name' => 'Erika Muster']),
+    '<w:r><w:t>Erika Muster</w:t></w:r>');
+check('Klammern einzeln zerlegt', $m->ersetze('<w:t>{</w:t><w:t>{datum}</w:t><w:t>}</w:t>', ['datum' => '29.11.2026']), '<w:t>29.11.2026</w:t>');
+check('Sonderzeichen werden XML-sicher', $m->ersetze('<w:t>{{n}}</w:t>', ['n' => 'Müller & Söhne <GmbH>']), '<w:t>Müller &amp; Söhne &lt;GmbH&gt;</w:t>');
+check('Zeilenumbruch wird <w:br/>', $m->ersetze('<w:t>{{a}}</w:t>', ['a' => "Zeile 1\nZeile 2"]),
+    '<w:t>Zeile 1</w:t><w:br/><w:t xml:space="preserve">Zeile 2</w:t>');
+check('Unbekannter Platzhalter bleibt stehen', $m->ersetze('<w:t>{{unbekannt}}</w:t>', []), '<w:t>{{unbekannt}}</w:t>');
+check('Leerer Wert ergibt leeren Text', $m->ersetze('<w:t>[{{x}}]</w:t>', ['x' => null]), '<w:t>[]</w:t>');
+
+// Ganze Vorlage
+$docx = file_get_contents(__DIR__ . '/../src/scripts/briefvorlage-standard.docx');
+$werte = ['absender.name' => 'Max Mustermann', 'empfaenger.anschrift' => "Amtsgericht Rheine\nSalzbergener Straße 29\n48431 Rheine",
+    'betreuter.name' => 'Erika Muster', 'datum' => '29.11.2026', 'betreff' => 'Antrag'];
+$out = $m->merge($docx, $werte);
+$zip = new ZipArchive();
+$tmp = tempnam(sys_get_temp_dir(), 't'); file_put_contents($tmp, $out); $zip->open($tmp);
+$xml = $zip->getFromName('word/document.xml'); $zip->close(); unlink($tmp);
+check('Vorlage: Empfänger eingesetzt', str_contains($xml, 'Salzbergener Straße 29'), true);
+check('Vorlage: Ergebnis ist gültiges XML', (new DOMDocument())->loadXML($xml), true);
+check('Vorlage: nicht gesetzte Felder bleiben sichtbar', str_contains($xml, '{{betreuter.aktenzeichen}}'), true);
+
+// JWT (HS256)
+$jwt = new Jwt();
+$t = $jwt->encode(['a' => 1, 'url' => 'http://x/y'], 'geheim');
+check('JWT: gültiger Token wird gelesen', $jwt->decode($t, 'geheim'), ['a' => 1, 'url' => 'http://x/y']);
+check('JWT: falsches Geheimnis abgelehnt', $jwt->decode($t, 'anders'), null);
+check('JWT: veränderter Inhalt abgelehnt', $jwt->decode(preg_replace('/\.[^.]+\./', '.' . rtrim(strtr(base64_encode('{"a":2}'), '+/', '-_'), '=') . '.', $t), 'geheim'), null);
+check('JWT: abgelaufen abgelehnt', $jwt->decode($jwt->encode(['exp' => time() - 10], 'g'), 'g'), null);
+// Referenzwert (jwt.io, HS256, Geheimnis "secret")
+check('JWT: kompatibel zu Standard-HS256', $jwt->decode('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c', 'your-256-bit-secret'),
+    ['sub' => '1234567890', 'name' => 'John Doe', 'iat' => 1516239022]);
+
+echo $fail ? "\n$fail Fehler\n" : "\nAlle Tests bestanden.\n";
+exit($fail ? 1 : 0);

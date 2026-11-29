@@ -1,0 +1,207 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "maxLength": 255,
+            "readOnly": true
+        },
+        "rechnungsnummer": {
+            "type": "varchar",
+            "maxLength": 30,
+            "readOnly": true
+        },
+        "vorgang": {
+            "type": "link",
+            "required": true
+        },
+        "betreuter": {
+            "type": "link",
+            "readOnly": true
+        },
+        "abrechnungsvorlage": {
+            "type": "link",
+            "required": true
+        },
+        "art": {
+            "type": "enum",
+            "options": [
+                "",
+                "Berufsbetreuer",
+                "Betreuungsverein",
+                "Ehrenamt"
+            ],
+            "readOnly": true
+        },
+        "status": {
+            "type": "enum",
+            "options": [
+                "Entwurf",
+                "Beantragt",
+                "Festgesetzt",
+                "Bezahlt",
+                "Abgelehnt"
+            ],
+            "default": "Entwurf",
+            "style": {
+                "Entwurf": "default",
+                "Beantragt": "primary",
+                "Festgesetzt": "info",
+                "Bezahlt": "success",
+                "Abgelehnt": "danger"
+            },
+            "audited": true
+        },
+        "monatVon": {
+            "type": "int",
+            "readOnly": true
+        },
+        "monatBis": {
+            "type": "int",
+            "readOnly": true
+        },
+        "zeitraumVon": {
+            "type": "date",
+            "readOnly": true
+        },
+        "zeitraumBis": {
+            "type": "date",
+            "readOnly": true
+        },
+        "positionen": {
+            "type": "jsonArray",
+            "view": "betreuung:views/betreuung-abrechnung/fields/positionen"
+        },
+        "summe": {
+            "type": "currency",
+            "readOnly": true
+        },
+        "summeStaatskasse": {
+            "type": "currency",
+            "readOnly": true
+        },
+        "summeBetreuter": {
+            "type": "currency",
+            "readOnly": true
+        },
+        "ausschlussfrist": {
+            "type": "date",
+            "readOnly": true
+        },
+        "antragAm": {
+            "type": "date",
+            "audited": true
+        },
+        "festgesetztAm": {
+            "type": "date"
+        },
+        "bezahltAm": {
+            "type": "date"
+        },
+        "aktenzeichen": {
+            "type": "varchar",
+            "readOnly": true,
+            "maxLength": 100
+        },
+        "gerichtAnschrift": {
+            "type": "text",
+            "readOnly": true
+        },
+        "hinweise": {
+            "type": "text",
+            "readOnly": true
+        },
+        "assignedUser": {
+            "type": "link",
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        },
+        "description": {
+            "type": "text"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "empfaengerAnschrift": {
+            "type": "text",
+            "readOnly": true
+        }
+    },
+    "links": {
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "vorgang": {
+            "type": "belongsTo",
+            "entity": "Case",
+            "foreign": "abrechnungen"
+        },
+        "betreuter": {
+            "type": "belongsTo",
+            "entity": "Betreuter",
+            "foreign": "abrechnungen"
+        },
+        "abrechnungsvorlage": {
+            "type": "belongsTo",
+            "entity": "BetreuungAbrechnungsvorlage"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        }
+    },
+    "collection": {
+        "orderBy": "zeitraumVon",
+        "order": "desc",
+        "textFilterFields": [
+            "name",
+            "rechnungsnummer",
+            "aktenzeichen",
+            "betreuter.lastName",
+            "betreuter.firstName"
+        ]
+    },
+    "indexes": {
+        "vorgang": {
+            "columns": [
+                "vorgangId",
+                "zeitraumVon",
+                "deleted"
+            ]
+        },
+        "rechnungsnummer": {
+            "unique": true,
+            "columns": [
+                "rechnungsnummer"
+            ]
+        }
+    }
+}

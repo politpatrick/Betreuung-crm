@@ -4,6 +4,7 @@
             "type": "enum",
             "options": [
                 "",
+                "Rechtliche Betreuung",
                 "Gesundheitssorge",
                 "Vermögenssorge",
                 "Versicherungen",
@@ -24,6 +25,22 @@
         "betreuter": {
             "type": "link",
             "required": true
+        },
+        "betreuungBeginn": {
+            "type": "date",
+            "audited": true
+        },
+        "abrechnungAb": {
+            "type": "date",
+            "audited": true
+        },
+        "betreuungEnde": {
+            "type": "date",
+            "audited": true
+        },
+        "abrechnungsvorlage": {
+            "type": "link",
+            "audited": true
         }
     },
     "links": {
@@ -32,6 +49,26 @@
             "foreign": "vorgaenge",
             "entity": "Betreuter",
             "audited": false
+        },
+        "abrechnungsvorlage": {
+            "type": "belongsTo",
+            "entity": "BetreuungAbrechnungsvorlage",
+            "foreign": "vorgaenge"
+        },
+        "abrechnungen": {
+            "type": "hasMany",
+            "entity": "BetreuungAbrechnung",
+            "foreign": "vorgang"
         }
+    },
+    "collection": {
+        "textFilterFields": [
+            "name",
+            "number",
+            "description",
+            "betreuter.lastName",
+            "betreuter.firstName",
+            "betreuter.aktenzeichen"
+        ]
     }
 }

@@ -1,0 +1,78 @@
+<!-- betreuung-vorlage:3 -->
+<table style="width:100%; font-size:9pt"><tr>
+<td style="width:58%; vertical-align:top">
+<br><br>
+<span style="font-size:7pt; text-decoration:underline">{{abrechnungsvorlage.absenderName}} · {{abrechnungsvorlage.absenderStrasse}} · {{abrechnungsvorlage.absenderPlz}} {{abrechnungsvorlage.absenderOrt}}</span><br>
+<span style="font-size:10pt">{{{gerichtAnschrift}}}</span>
+</td>
+<td style="width:42%; vertical-align:top; text-align:right">
+<span style="font-size:12pt"><b>{{abrechnungsvorlage.absenderName}}</b></span><br>
+{{abrechnungsvorlage.absenderZusatz}}<br>
+{{abrechnungsvorlage.absenderStrasse}}<br>
+{{abrechnungsvorlage.absenderPlz}} {{abrechnungsvorlage.absenderOrt}}<br>
+{{#if abrechnungsvorlage.absenderTelefon}}Tel. {{abrechnungsvorlage.absenderTelefon}}<br>{{/if}}
+{{abrechnungsvorlage.absenderEmail}}
+<br>
+<table style="width:100%; font-size:9pt">
+{{#ifNotEqual art "Ehrenamt"}}<tr><td style="text-align:left">Rechnungsnummer</td><td style="text-align:right"><b>{{#if rechnungsnummer}}{{rechnungsnummer}}{{else}}ENTWURF{{/if}}</b></td></tr>{{/ifNotEqual}}
+<tr><td style="text-align:left">Datum</td><td style="text-align:right">{{#if antragAm}}{{antragAm}}{{else}}{{today}}{{/if}}</td></tr>
+<tr><td style="text-align:left">Aktenzeichen</td><td style="text-align:right">{{aktenzeichen}}</td></tr>
+{{#if abrechnungsvorlage.steuernummer}}<tr><td style="text-align:left">Steuernummer</td><td style="text-align:right">{{abrechnungsvorlage.steuernummer}}</td></tr>{{/if}}
+{{#if abrechnungsvorlage.ustIdNr}}<tr><td style="text-align:left">USt-IdNr.</td><td style="text-align:right">{{abrechnungsvorlage.ustIdNr}}</td></tr>{{/if}}
+</table>
+</td>
+</tr></table>
+
+{{#ifEqual art "Ehrenamt"}}
+<p style="font-size:11pt"><b>Antrag auf Festsetzung der Aufwandspauschale (§ 1878 BGB)</b></p>
+<p style="font-size:10pt">Betreuung für {{betreuter.name}}, geb. {{betreuter.geburtsdatum}}<br>
+Für die ehrenamtlich geführte Betreuung beantrage ich die Aufwandspauschale für das
+Betreuungsjahr {{zeitraumVon}} bis {{zeitraumBis}}.</p>
+{{else}}
+<p style="font-size:11pt"><b>Rechnung und Antrag auf Festsetzung der Vergütung (§§ 7 bis 9, 14 VBVG)</b></p>
+<table style="width:100%; font-size:10pt"><tr>
+<td style="width:50%; vertical-align:top"><b>Leistungsempfänger</b><br>{{{empfaengerAnschrift}}}<br>geb. {{betreuter.geburtsdatum}}</td>
+<td style="width:50%; vertical-align:top"><b>Leistung</b><br>Führung der rechtlichen Betreuung (§ 1814 BGB)<br>
+Leistungszeitraum {{zeitraumVon}} bis {{zeitraumBis}}</td>
+</tr></table>
+<p style="font-size:10pt">Abgerechnet wird nach den monatlichen Fallpauschalen der Anlage zu § 8 Abs. 1 VBVG,
+{{abrechnungsvorlage.verguetungsstufe}}. Maßgeblich sind gewöhnlicher Aufenthalt und Vermögensstatus
+am Ende des jeweiligen Abrechnungsmonats (§ 9 Abs. 4 VBVG).</p>
+{{/ifEqual}}
+
+<table style="width:100%; border-collapse:collapse; font-size:8.5pt" border="1" cellpadding="2">
+<thead><tr style="background-color:#eeeeee">
+<th>{{#ifEqual art "Ehrenamt"}}Jahr{{else}}Monat{{/ifEqual}}</th><th>Zeitraum</th>
+<th>Aufenthalt</th>
+<th>Vermögen</th>
+<th>Nr. Anlage</th>
+<th style="text-align:right">Pauschale €</th><th style="text-align:right">Betrag €</th><th>zahlt</th>
+</tr></thead>
+<tbody>
+{{#each positionen}}
+<tr>
+<td>{{#if monat}}{{monat}}{{else}}{{jahr}}{{/if}}</td>
+<td>{{vonText}} – {{bisText}}</td>
+<td>{{aufenthalt}}</td>
+<td>{{vermoegen}}</td>
+<td>{{nr}}</td>
+<td style="text-align:right">{{pauschaleText}}</td>
+<td style="text-align:right">{{betragText}}</td>
+<td>{{zahlung}}{{#if hinweis}}<br><i>{{hinweis}}</i>{{/if}}</td>
+</tr>
+{{/each}}
+</tbody>
+</table>
+<table style="font-size:10pt; margin-top:6px">
+<tr><td>Rechnungsbetrag</td><td style="text-align:right"><b>{{summe}}</b></td></tr>
+<tr><td>davon gegen die Staatskasse (Betreute/r mittellos, § 1880 BGB)</td><td style="text-align:right">{{summeStaatskasse}}</td></tr>
+<tr><td>davon gegen die betreute Person</td><td style="text-align:right">{{summeBetreuter}}</td></tr>
+</table>
+{{#if abrechnungsvorlage.steuerhinweis}}<p style="font-size:10pt">{{{abrechnungsvorlage.steuerhinweis}}}</p>{{/if}}
+
+<p style="font-size:10pt">Ich beantrage, die Vergütung in dieser Höhe festzusetzen und, soweit die betreute Person mittellos ist,
+die Zahlung aus der Staatskasse anzuordnen. Soweit sie nicht mittellos ist, beantrage ich die Festsetzung gegen sie
+bzw. die Genehmigung der Entnahme.</p>
+{{#if abrechnungsvorlage.antragZusatz}}<p style="font-size:10pt">{{{abrechnungsvorlage.antragZusatz}}}</p>{{/if}}
+<br>
+<p style="font-size:10pt">______________________________<br>{{abrechnungsvorlage.absenderName}}</p>

@@ -1,0 +1,160 @@
+[
+    {
+        "label": "",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                },
+                {
+                    "name": "aktiv"
+                }
+            ],
+            [
+                {
+                    "name": "art"
+                },
+                {
+                    "name": "verguetungsstufe"
+                }
+            ],
+            [
+                {
+                    "name": "gueltigAb"
+                },
+                {
+                    "name": "gueltigBis"
+                }
+            ],
+            [
+                {
+                    "name": "aufwandspauschale"
+                },
+                false
+            ]
+        ]
+    },
+    {
+        "label": "Fallpauschalen je Monat (Anlage zu § 8 VBVG)",
+        "rows": [
+            [
+                {
+                    "name": "pNmStatErste12"
+                },
+                {
+                    "name": "pNmStatAb13"
+                }
+            ],
+            [
+                {
+                    "name": "pNmAndErste12"
+                },
+                {
+                    "name": "pNmAndAb13"
+                }
+            ],
+            [
+                {
+                    "name": "pMlStatErste12"
+                },
+                {
+                    "name": "pMlStatAb13"
+                }
+            ],
+            [
+                {
+                    "name": "pMlAndErste12"
+                },
+                {
+                    "name": "pMlAndAb13"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Absender und Briefkopf",
+        "rows": [
+            [
+                {
+                    "name": "absenderName"
+                },
+                {
+                    "name": "absenderZusatz"
+                }
+            ],
+            [
+                {
+                    "name": "absenderStrasse"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "absenderPlz"
+                },
+                {
+                    "name": "absenderOrt"
+                }
+            ],
+            [
+                {
+                    "name": "absenderTelefon"
+                },
+                {
+                    "name": "absenderEmail"
+                }
+            ]
+        ]
+    },
+    {
+        "label": "Rechnungsangaben (§ 14 Abs. 4 UStG)",
+        "rows": [
+            [
+                {
+                    "name": "steuernummer"
+                },
+                {
+                    "name": "ustIdNr"
+                }
+            ],
+            [
+                {
+                    "name": "bank"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "iban"
+                },
+                {
+                    "name": "bic"
+                }
+            ],
+            [
+                {
+                    "name": "rechnungsnummerPraefix"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "steuerhinweis",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "antragZusatz",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

@@ -1,10 +1,18 @@
 {
     "scopeNames": {
         "Betreuter": "Betreute Person",
-        "BetreuungPosteingang": "Posteingang"
+        "BetreuungPosteingang": "Posteingang",
+        "BetreuungAbrechnungsvorlage": "Abrechnungsvorlage",
+        "BetreuungAbrechnung": "Vergütungsabrechnung",
+        "BetreuungBriefvorlage": "Briefvorlage",
+        "BetreuungEditor": "ONLYOFFICE"
     },
     "scopeNamesPlural": {
         "Betreuter": "Betreute Personen",
-        "BetreuungPosteingang": "Posteingang"
+        "BetreuungPosteingang": "Posteingang",
+        "BetreuungAbrechnungsvorlage": "Abrechnungsvorlagen",
+        "BetreuungAbrechnung": "Vergütungsabrechnungen",
+        "BetreuungBriefvorlage": "Briefvorlagen",
+        "BetreuungEditor": "ONLYOFFICE"
     }
 }

@@ -65,6 +65,22 @@
         "dokumente": {
             "layout": null,
             "selectPrimaryFilterName": null
+        },
+        "abrechnungen": {
+            "create": false,
+            "select": false,
+            "layout": "listSmall",
+            "rowActionsView": "views/record/row-actions/relationship-no-unlink"
         }
-    }
+    },
+    "detailActionList": [
+        {
+            "name": "briefSchreiben",
+            "label": "Brief schreiben",
+            "handler": "betreuung:handlers/brief",
+            "actionFunction": "schreiben",
+            "checkVisibilityFunction": "isVerfuegbar",
+            "iconClass": "fas fa-file-signature"
+        }
+    ]
 }

@@ -1,0 +1,30 @@
+{
+    "fields": {
+        "ooUrl": {
+            "type": "varchar",
+            "maxLength": 255,
+            "required": true,
+            "default": "http://localhost:8091",
+            "tooltip": true
+        },
+        "ooSecret": {
+            "type": "password",
+            "maxLength": 255,
+            "required": true,
+            "tooltip": true
+        },
+        "ooEspoUrl": {
+            "type": "varchar",
+            "maxLength": 255,
+            "default": "http://host.docker.internal:8090",
+            "tooltip": true
+        },
+        "ooInternalUrl": {
+            "type": "varchar",
+            "maxLength": 255,
+            "tooltip": true
+        }
+    },
+    "allowUserAccounts": false,
+    "view": "views/admin/integrations/edit"
+}
