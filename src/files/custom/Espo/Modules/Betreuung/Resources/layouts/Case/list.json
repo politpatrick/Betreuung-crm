@@ -4,8 +4,12 @@
         "link": true
     },
     {
-        "name": "vorgangsart",
+        "name": "betreuter",
         "width": 16
+    },
+    {
+        "name": "vorgangsart",
+        "width": 14
     },
     {
         "name": "number",

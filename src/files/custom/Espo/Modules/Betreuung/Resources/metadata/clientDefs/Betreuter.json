@@ -59,7 +59,7 @@
             "selectPrimaryFilterName": null
         },
         "vorgaenge": {
-            "layout": null,
+            "layout": "listForBetreuter",
             "selectPrimaryFilterName": null
         },
         "dokumente": {

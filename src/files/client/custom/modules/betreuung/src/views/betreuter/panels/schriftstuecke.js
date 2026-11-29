@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Panel „Schriftstücke“: paperless-ngx documents tagged for this betreute Person.
+ * Panel „Schriftstücke“: paperless-ngx documents of this betreute Person (tag) or this Vorgang (custom field).
  */
 define('betreuung:views/betreuter/panels/schriftstuecke', ['views/record/panels/bottom'], function (BottomPanel) {
 
@@ -97,7 +97,9 @@ define('betreuung:views/betreuter/panels/schriftstuecke', ['views/record/panels/
                 this.items = [];
             }
 
-            Espo.Ajax.getRequest(`Betreuung/betreuter/${this.model.id}/schriftstuecke`, {
+            const scope = this.model.entityType === 'Case' ? 'vorgang' : 'betreuter';
+
+            Espo.Ajax.getRequest(`Betreuung/${scope}/${this.model.id}/schriftstuecke`, {
                 suche: this.search,
                 seite: this.page,
             }).then(r => this.show(r)).catch(xhr => {
@@ -132,7 +134,9 @@ define('betreuung:views/betreuter/panels/schriftstuecke', ['views/record/panels/
 
             if (!this.items.length) {
                 this.$body.html(`<span class="text-muted">${this.search
-                    ? 'Keine Treffer.' : 'Noch keine Schriftstücke zugeordnet.'}</span>`);
+                    ? 'Keine Treffer.' : this.model.entityType === 'Case'
+                        ? 'Noch keine Schriftstücke. Zuordnen über den Posteingang (Vorgang „bestehender“ oder „neu“).'
+                        : 'Noch keine Schriftstücke zugeordnet.'}</span>`);
 
                 return;
             }

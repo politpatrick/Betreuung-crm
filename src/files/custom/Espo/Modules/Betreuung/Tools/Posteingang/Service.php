@@ -8,10 +8,12 @@
 namespace Espo\Modules\Betreuung\Tools\Posteingang;
 
 use Espo\Core\Acl;
+use Espo\Core\DataManager;
 use Espo\Core\Exceptions\BadRequest;
 use Espo\Core\Exceptions\Error;
 use Espo\Core\Exceptions\Forbidden;
 use Espo\Core\Exceptions\NotFound;
+use Espo\Core\Utils\Metadata;
 use Espo\Entities\User;
 use Espo\Modules\Betreuung\Tools\Fristen\FristRechner;
 use Espo\Modules\Betreuung\Tools\Fristen\WebhookService;
@@ -30,6 +32,9 @@ class Service
 
     private const LIST_FIELDS = 'id,title,created,added,tags,correspondent,document_type,original_file_name,page_count';
 
+    /** paperless-Feld am Dokument mit der EspoCRM-ID des Vorgangs. */
+    private const VORGANG_FIELD = 'EspoCRM-Vorgang';
+
     public function __construct(
         private Client $client,
         private TagSync $tagSync,
@@ -38,6 +43,9 @@ class Service
         private User $user,
         private WebhookService $webhookService,
         private FristRechner $fristRechner,
+        private DokumentDatum $dokumentDatum,
+        private Metadata $metadata,
+        private DataManager $dataManager,
     ) {}
 
     /**
@@ -102,6 +110,9 @@ class Service
         $content = trim(preg_replace('/\s+/u', ' ', (string) ($doc['content'] ?? '')));
         unset($doc['content']);
 
+        $erkannt = $this->dokumentDatum->find($content);
+        $paperlessDatum = !empty($doc['created']) ? substr((string) $doc['created'], 0, 10) : null;
+
         return (object) [
             'document' => $doc,
             'excerpt' => mb_substr($content, 0, 600),
@@ -109,13 +120,16 @@ class Service
             'correspondentId' => $doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null),
             'documentTypeId' => $doc['document_type'] ?? ($suggestions['document_types'][0] ?? null),
             'dates' => $suggestions['dates'] ?? [],
+            'dokumentDatum' => $erkannt ?? $paperlessDatum,
+            'datumErkannt' => $erkannt !== null,
             // Gleiche Berechnung wie beim automatischen Webhook (§ 37 SGB X, §§ 84, 64 SGG).
             'fristVorschlaege' => array_map(
                 fn (string $d) => ['datum' => $d] + $this->fristRechner->widerspruchsfrist($d),
-                array_values(array_unique(array_merge(
+                array_values(array_unique(array_filter(array_merge(
+                    [$erkannt],
                     $suggestions['dates'] ?? [],
-                    !empty($doc['created']) ? [substr((string) $doc['created'], 0, 10)] : []
-                )))
+                    [$paperlessDatum]
+                ))))
             ),
             'autoFrist' => $this->autoFristData($id),
             'paperlessUrl' => $this->client->getPublicUrl(),
@@ -138,6 +152,73 @@ class Service
             'correspondents' => array_map($map, $this->client->all('correspondents/', ['ordering' => 'name'])),
             'documentTypes' => array_map($map, $this->client->all('document_types/', ['ordering' => 'name'])),
         ];
+    }
+
+    /**
+     * Neuer Absender oder Dokumenttyp in paperless. Gibt es den Namen schon, wird der vorhandene geliefert.
+     *
+     * @return array{id: int, name: string}
+     * @throws BadRequest
+     * @throws Forbidden
+     * @throws Error
+     */
+    public function createOption(string $art, string $name): array
+    {
+        $this->checkAccess();
+
+        $path = ['correspondent' => 'correspondents/', 'documentType' => 'document_types/'][$art] ?? null;
+        $name = mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 128);
+
+        if (!$path || $name === '') {
+            throw new BadRequest('Bitte einen Namen angeben.');
+        }
+
+        $existing = $this->client->json('GET', $path, ['name__iexact' => $name, 'fields' => 'id,name']);
+        // Automatische Zuordnung: paperless lernt aus den zugeordneten Dokumenten.
+        $item = ($existing['results'] ?? [])[0]
+            ?? $this->client->json('POST', $path, [], ['name' => $name, 'matching_algorithm' => 6]);
+
+        return ['id' => (int) $item['id'], 'name' => (string) $item['name']];
+    }
+
+    /**
+     * Neuer Auswahlwert für Vorgangsart oder Fristart, gilt für alle im Büro. Ergänzen dürfen alle mit
+     * Posteingang; Umbenennen und Löschen bleibt dem Entity Manager vorbehalten.
+     *
+     * @param 'vorgangsart'|'fristart' $feld
+     * @return string[] alle Werte des Felds
+     * @throws BadRequest
+     * @throws Forbidden
+     */
+    public function addAuswahlwert(string $feld, string $name): array
+    {
+        $this->checkAccess();
+
+        $scope = ['vorgangsart' => 'Case', 'fristart' => 'Task'][$feld] ?? null;
+        $name = mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 100);
+
+        if (!$scope || $name === '') {
+            throw new BadRequest('Bitte einen Namen angeben.');
+        }
+
+        $options = $this->metadata->get(['entityDefs', $scope, 'fields', $feld, 'options']) ?? [''];
+
+        foreach ($options as $option) {
+            if (mb_strtolower($option) === mb_strtolower($name)) {
+                return $options;
+            }
+        }
+
+        // Neue Arten vor „Sonstiges“, sonst ans Ende.
+        $pos = array_search('Sonstiges', $options, true);
+        array_splice($options, $pos === false ? count($options) : $pos, 0, [$name]);
+
+        $this->metadata->set('entityDefs', $scope, ['fields' => [$feld => ['options' => $options]]]);
+        $this->metadata->save();
+        $this->dataManager->clearCache();
+        $this->dataManager->updateCacheTimestamp();
+
+        return $options;
     }
 
     /**
@@ -180,7 +261,7 @@ class Service
             throw new Error('paperless-Tag der Person konnte nicht angelegt werden.');
         }
 
-        $doc = $this->client->json('GET', "documents/$id/", ['fields' => 'id,title,tags']);
+        $doc = $this->client->json('GET', "documents/$id/", ['fields' => 'id,title,tags,custom_fields']);
         $this->assertTagsAccess($doc['tags'] ?? []);
         $inboxTagIds = $this->getInboxTagIds();
 
@@ -202,6 +283,14 @@ class Service
 
         if (property_exists($data, 'documentTypeId')) {
             $patch['document_type'] = $data->documentTypeId ? (int) $data->documentTypeId : null;
+        }
+
+        if (!empty($data->created)) {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $data->created)) {
+                throw new BadRequest('Bitte ein gültiges Dokumentdatum angeben.');
+            }
+
+            $patch['created'] = $data->created;
         }
 
         $this->client->json('PATCH', "documents/$id/", [], $patch);
@@ -231,9 +320,25 @@ class Service
             if (!$case || !$this->acl->checkEntityRead($case)) {
                 throw new Forbidden('Kein Zugriff auf diesen Vorgang.');
             }
+
+            if ($case->get('betreuterId') !== $betreuter->getId()) {
+                throw new BadRequest('Der Vorgang gehört nicht zu dieser betreuten Person.');
+            }
         }
 
         $result->caseId = $case?->getId();
+
+        if ($case) {
+            // Schriftstück am Vorgang ablegen (Panel „Schriftstücke“ am Vorgang).
+            $fieldId = $this->getVorgangFieldId();
+            $customFields = array_values(array_filter(
+                $doc['custom_fields'] ?? [],
+                fn ($cf) => (int) $cf['field'] !== $fieldId
+            ));
+            $customFields[] = ['field' => $fieldId, 'value' => $case->getId()];
+
+            $this->client->json('PATCH', "documents/$id/", [], ['custom_fields' => $customFields]);
+        }
 
         // 3. EspoCRM: Frist als Aufgabe (optional). Eine beim Einlesen automatisch
         //    angelegte Frist wird übernommen statt doppelt angelegt.
@@ -310,6 +415,16 @@ class Service
             'post' => $post,
             'createdById' => $this->user->getId(),
         ]);
+
+        if ($case) {
+            $this->entityManager->createEntity('Note', [
+                'type' => 'Post',
+                'parentType' => 'Case',
+                'parentId' => $case->getId(),
+                'post' => "Schriftstück zugeordnet: **$title**\n$docUrl",
+                'createdById' => $this->user->getId(),
+            ]);
+        }
 
         return $result;
     }
@@ -401,15 +516,7 @@ class Service
      */
     public function getPersonDocuments(string $betreuterId, string $search, int $page): stdClass
     {
-        $betreuter = $this->entityManager->getEntityById('Betreuter', $betreuterId);
-
-        if (!$betreuter) {
-            throw new NotFound();
-        }
-
-        if (!$this->acl->checkEntityRead($betreuter)) {
-            throw new Forbidden();
-        }
+        $betreuter = $this->getReadable('Betreuter', $betreuterId);
 
         if (!$this->client->isEnabled()) {
             return (object) ['enabled' => false, 'list' => [], 'total' => 0];
@@ -421,9 +528,62 @@ class Service
             return (object) ['enabled' => true, 'noTag' => true, 'list' => [], 'total' => 0];
         }
 
+        return $this->listDocuments(['tags__id__all' => $tagId], $search, $page);
+    }
+
+    /**
+     * Schriftstücke eines Vorgangs (paperless-Feld „EspoCRM-Vorgang“).
+     *
+     * @throws Forbidden
+     * @throws NotFound
+     * @throws Error
+     */
+    public function getCaseDocuments(string $caseId, string $search, int $page): stdClass
+    {
+        $case = $this->getReadable('Case', $caseId);
+
+        if (!$this->client->isEnabled()) {
+            return (object) ['enabled' => false, 'list' => [], 'total' => 0];
+        }
+
+        $fieldId = $this->getVorgangFieldId(false);
+
+        if (!$fieldId) {
+            return (object) ['enabled' => true, 'list' => [], 'total' => 0]; // noch nie etwas zugeordnet
+        }
+
+        $query = json_encode([$fieldId, 'exact', $case->getId()]);
+
+        return $this->listDocuments(['custom_field_query' => $query], $search, $page);
+    }
+
+    /**
+     * @throws Forbidden
+     * @throws NotFound
+     */
+    private function getReadable(string $entityType, string $id): Entity
+    {
+        $entity = $this->entityManager->getEntityById($entityType, $id);
+
+        if (!$entity) {
+            throw new NotFound();
+        }
+
+        if (!$this->acl->checkEntityRead($entity)) {
+            throw new Forbidden();
+        }
+
+        return $entity;
+    }
+
+    /**
+     * @param array<string, scalar> $filter
+     * @throws Error
+     */
+    private function listDocuments(array $filter, string $search, int $page): stdClass
+    {
         $pageSize = 20;
-        $query = [
-            'tags__id__all' => $tagId,
+        $query = $filter + [
             'ordering' => '-created',
             'page_size' => $pageSize,
             'page' => max(1, $page),
@@ -503,6 +663,28 @@ class Service
         }
 
         throw new Forbidden('Kein Zugriff auf dieses Schriftstück.');
+    }
+
+    private ?int $vorgangFieldId = null;
+
+    /**
+     * @return ($create is true ? int : ?int)
+     * @throws Error
+     */
+    private function getVorgangFieldId(bool $create = true): ?int
+    {
+        if ($this->vorgangFieldId) {
+            return $this->vorgangFieldId;
+        }
+
+        $found = $this->client->json('GET', 'custom_fields/', ['name__iexact' => self::VORGANG_FIELD]);
+        $field = ($found['results'] ?? [])[0] ?? null;
+
+        if (!$field && $create) {
+            $field = $this->client->json('POST', 'custom_fields/', [], ['name' => self::VORGANG_FIELD, 'data_type' => 'string']);
+        }
+
+        return $this->vorgangFieldId = $field ? (int) $field['id'] : null;
     }
 
     /** @var ?int[] */

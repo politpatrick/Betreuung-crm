@@ -20,6 +20,11 @@
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetPaperlessOptionen"
     },
     {
+        "route": "/Betreuung/paperless/optionen",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPaperlessOption"
+    },
+    {
         "route": "/Betreuung/paperless/tagsAbgleichen",
         "method": "post",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostPaperlessTagsAbgleichen"
@@ -44,5 +49,20 @@
         "route": "/Betreuung/betreuter/:id/fristen",
         "method": "get",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBetreuterFristen"
+    },
+    {
+        "route": "/Betreuung/widerspruchsfrist",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetWiderspruchsfrist"
+    },
+    {
+        "route": "/Betreuung/vorgang/:id/schriftstuecke",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetVorgangSchriftstuecke"
+    },
+    {
+        "route": "/Betreuung/auswahlwert",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostAuswahlwert"
     }
 ]

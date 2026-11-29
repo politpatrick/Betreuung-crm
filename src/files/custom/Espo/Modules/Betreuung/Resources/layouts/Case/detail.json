@@ -12,9 +12,11 @@
             ],
             [
                 {
-                    "name": "vorgangsart"
+                    "name": "betreuter"
                 },
-                false
+                {
+                    "name": "vorgangsart"
+                }
             ],
             [
                 {

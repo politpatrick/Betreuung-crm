@@ -4,5 +4,15 @@
             "layout": null,
             "selectPrimaryFilterName": null
         }
+    },
+    "bottomPanels": {
+        "detail": [
+            "__APPEND__",
+            {
+                "name": "schriftstuecke",
+                "label": "Schriftstücke",
+                "view": "betreuung:views/betreuter/panels/schriftstuecke"
+            }
+        ]
     }
 }

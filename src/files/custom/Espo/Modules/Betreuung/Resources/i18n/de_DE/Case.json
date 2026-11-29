@@ -6,6 +6,14 @@
     "options": {
         "vorgangsart": {
             "": "",
+            "Gesundheitssorge": "Gesundheitssorge",
+            "Vermögenssorge": "Vermögenssorge",
+            "Versicherungen": "Versicherungen",
+            "Wohnen": "Wohnen",
+            "Behörden und Sozialleistungen": "Behörden und Sozialleistungen",
+            "Aufenthalt und Unterbringung": "Aufenthalt und Unterbringung",
+            "Rechtsangelegenheiten": "Rechtsangelegenheiten",
+            "Post und Kommunikation": "Post und Kommunikation",
             "Antrag": "Antrag",
             "Widerspruch": "Widerspruch",
             "Klage": "Klage",

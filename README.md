@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.4.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.5.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.4.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.5.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -25,7 +25,7 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 | Verknüpfungen | Betreuungsgericht, Institutionen, Kontaktpersonen, Vorgänge, Dokumente; Aufgaben, Termine, Anrufe und E-Mails können der Person zugeordnet werden |
 | Institution (= Firma) | Feld *Art der Institution* (Gericht, Jobcenter, Krankenkasse …) |
 | Kontakt | Feld *Rolle* (Angehörige/r, Arzt/Ärztin, Sachbearbeiter/in …) |
-| Vorgang (= Fall) | Feld *Vorgangsart* (Antrag, Widerspruch, Klage …) |
+| Vorgang (= Fall) | Eine **Angelegenheit** der Person, z. B. „Haftpflichtversicherung“. Feld *Vorgangsart* als Bereich (Gesundheitssorge, Versicherungen, Wohnen …; die alten Arten wie Antrag oder Widerspruch bleiben wählbar). Panel *Schriftstücke* mit allen zugeordneten paperless-Dokumenten. Jeder Vorgang gehört zu einer betreuten Person (Pflichtfeld *Betreute Person*; ältere Vorgänge ohne Person verlangen es beim nächsten Speichern) und erscheint dort in der Liste *Vorgänge*, offene wie abgeschlossene |
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
@@ -80,6 +80,7 @@ src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
     Tools/Fristen/                     Fristrechner, Webhook
 build.sh                               erzeugt dist/betreuung-<version>.zip
 tests/fristrechner-test.php            Tests der Fristberechnung: php tests/fristrechner-test.php
+tests/dokumentdatum-test.php           Tests der Datumserkennung: php tests/dokumentdatum-test.php
 tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
 tools/install-paperless-macos.sh       paperless-ngx ohne Docker auf macOS (Apple Silicon)
 tools/trennblatt-patcht.pdf            Trennblatt für Massenscans (Barcode PATCHT)
@@ -95,7 +96,10 @@ in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, u
 
 - **Vorschau:** Links steht die Liste, in der Mitte die PDF und rechts das Formular.
 - **Personenvorschlag:** paperless schlägt die Person vor, erkennbar an ★. Die Erkennung läuft über Aktenzeichen oder Namen im Text.
-- **Formular:** Titel, Absender und Dokumenttyp. Optional legst du einen **neuen Vorgang** an oder wählst einen **bestehenden**, und optional eine **Frist** als Aufgabe. Für die Frist gibt es Vorschläge aus dem Datum im Schreiben plus einen Monat.
+- **Formular:** Absender, Dokumenttyp, Dokumentdatum und Titel. Fehlt ein Absender oder Dokumenttyp, legst du ihn mit **+** direkt in paperless an. Optional legst du einen **neuen Vorgang** an oder wählst einen **bestehenden**, und optional eine **Frist** als Aufgabe. Für die Frist gibt es Vorschläge aus dem Datum im Schreiben plus einen Monat.
+- **Dokumentdatum:** wird aus dem Text gelesen. Vorrang haben „Datum: …“ und „Ort, den …“; Geburtsdaten, Bezüge wie „Ihr Schreiben vom …“ und künftige Daten zählen nicht. Ohne Treffer gilt das Datum aus paperless. Änderst du das Datum, wird die Widerspruchsfrist neu berechnet. Eine beim Einlesen schon angelegte Frist bleibt stehen; weicht sie ab, erscheint ein Hinweis mit dem neuen Fristende zum Anklicken.
+- **Titelvorschlag:** Der Titel entsteht aus Dokumenttyp, Absender, Angelegenheit des Vorgangs und Datum, z. B. „Beitragsrechnung HUK-Coburg – Haftpflichtversicherung vom 12.11.2026“. Ein neuer Vorgang beginnt mit dem Absender, dahinter tippst du die Angelegenheit, z. B. „HUK-Coburg – Haftpflichtversicherung“. Wechselst du den Absender, wird nur der vordere Teil ersetzt. Sobald du ein Feld selbst änderst, bleibt es so; „Vorschlag übernehmen“ setzt den Titel zurück.
+- **Angelegenheiten:** Wählst du einen bestehenden oder neuen Vorgang, wird das Schriftstück dort abgelegt und erscheint im Panel *Schriftstücke* des Vorgangs, weiterhin auch bei der Person. paperless merkt sich das im Dokumentfeld *EspoCRM-Vorgang*, das beim ersten Mal angelegt wird. Fehlt eine Vorgangsart oder Fristart, legst du sie mit **+** für alle an. Umbenennen oder löschen kann sie nur ein Admin im Entity Manager (Fall → Vorgangsart bzw. Aufgabe → Fristart); ab der ersten Ergänzung gilt die eigene Liste, auch bei späteren Updates.
 - **Zuordnen & weiter** (Strg/Cmd + Enter) setzt in paperless das Tag der Person und nimmt das Dokument aus dem Posteingang. In EspoCRM entstehen dabei Vorgang und Frist im Team der Person, dazu ein Eintrag im Verlauf mit Link zum Dokument. Danach öffnet sich das nächste Dokument.
 
 ### Einrichten

@@ -88,6 +88,9 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                            background: rgba(127,127,127,.15); cursor:pointer; font-size:12px; }
                 .bt-excerpt { font-size:12px; opacity:.8; max-height:120px; overflow:auto; white-space:pre-wrap; }
                 .bt-buttons { display:flex; gap:8px; margin-top:12px; }
+                .bt-form .input-group-btn .btn { padding-top:4px; padding-bottom:4px; }
+                .bt-form .bt-new-option { margin-top:4px; }
+                .bt-label-row { display:flex; justify-content:space-between; align-items:baseline; }
                 @media (max-width: 1200px) {
                     .bt-work { grid-template-columns: 1fr; }
                     .bt-preview iframe { height:60vh; }
@@ -247,19 +250,41 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 `${suggestedIds.includes(p.id) ? '★ ' : ''}${esc(p.name)}` +
                 `${p.aktenzeichen ? ' – ' + esc(p.aktenzeichen) : ''}</option>`).join('');
 
-            const select = (name, list, value) => `<select class="form-control input-sm" name="${name}">
-                <option value="">–</option>${list.map(o =>
-                    `<option value="${o.id}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}
-                </select>`;
+            const select = (name, art, list, value) => `<div class="input-group">
+                    <select class="form-control input-sm" name="${name}">${this.optionsHtml(list, value)}</select>
+                    <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                        data-name="newOption" data-art="${art}" title="Neu in paperless anlegen">
+                        <span class="fas fa-plus"></span></button></span>
+                </div>
+                <div class="input-group bt-new-option hidden" data-art="${art}">
+                    <input class="form-control input-sm" placeholder="Name" maxlength="128">
+                    <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                        data-name="createOption">Anlegen</button></span>
+                </div>`;
 
-            const enumOptions = (scope, field) =>
-                (this.getMetadata().get(['entityDefs', scope, 'fields', field, 'options']) || [])
-                    .filter(v => v !== '').map(v => `<option>${esc(v)}</option>`).join('');
+            this.auswahl = this.auswahl || {
+                vorgangsart: this.getMetadata().get(['entityDefs', 'Case', 'fields', 'vorgangsart', 'options']) || [],
+                fristart: this.getMetadata().get(['entityDefs', 'Task', 'fields', 'fristart', 'options']) || [],
+            };
+
+            // Auswahlfeld mit „+“: neuer Wert gilt danach für alle im Büro.
+            const auswahl = (feld, placeholder, title) => `<div class="input-group">
+                    <select class="form-control input-sm" name="${feld}" title="${title}">
+                        ${this.auswahlHtml(feld, '', placeholder)}</select>
+                    <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                        data-name="newAuswahl" data-feld="${feld}" title="Neue ${title} für alle anlegen">
+                        <span class="fas fa-plus"></span></button></span>
+                </div>
+                <div class="input-group bt-new-auswahl hidden" data-feld="${feld}" data-placeholder="${placeholder}"
+                    style="margin-top:4px">
+                    <input class="form-control input-sm" placeholder="Neue ${title}" maxlength="100">
+                    <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                        data-name="createAuswahl">Anlegen</button></span>
+                </div>`;
 
             // Fristvorschläge vom Server: Bekanntgabe am 4. Tag + 1 Monat, Wochenende/Feiertag beachtet.
             const vorschlaege = r.fristVorschlaege || [];
-            const created = (doc.created || '').substring(0, 10);
-            const standard = vorschlaege.find(v => v.datum === created) || vorschlaege[vorschlaege.length - 1];
+            const standard = vorschlaege.find(v => v.datum === r.dokumentDatum) || vorschlaege[vorschlaege.length - 1];
             const dateChips = vorschlaege.map(v => `<span class="bt-chip" data-frist="${v.fristende}"
                     title="Bekanntgabe ${fmtDate(v.bekanntgabe)} (4. Tag) + 1 Monat${v.verschoben ? ', verschoben wegen ' + esc(v.verschoben) : ''}"
                     >${fmtDate(v.datum)} → ${fmtDate(v.fristende)}</span>`).join('');
@@ -273,15 +298,22 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     </select>
                     ${!suggestedIds.length ? '<div class="bt-hint">paperless hat keine Person erkannt.</div>' : ''}
                 </div>
-                <div class="form-group">
-                    <label>Titel</label>
-                    <input class="form-control input-sm" name="title" value="${esc(doc.title)}" maxlength="128">
-                </div>
                 <div class="row">
                     <div class="form-group col-sm-6"><label>Absender</label>
-                        ${select('correspondentId', this.options.correspondents, r.correspondentId)}</div>
+                        ${select('correspondentId', 'correspondent', this.options.correspondents, r.correspondentId)}</div>
                     <div class="form-group col-sm-6"><label>Dokumenttyp</label>
-                        ${select('documentTypeId', this.options.documentTypes, r.documentTypeId)}</div>
+                        ${select('documentTypeId', 'documentType', this.options.documentTypes, r.documentTypeId)}</div>
+                </div>
+                <div class="form-group">
+                    <label>Dokumentdatum</label>
+                    <input type="date" class="form-control input-sm" name="created" value="${esc(r.dokumentDatum || '')}">
+                    <div class="bt-hint">${r.datumErkannt ? 'Aus dem Text des Schreibens erkannt. Bitte prüfen.'
+                        : 'Kein Datum im Text erkannt, Vorschlag von paperless.'}</div>
+                </div>
+                <div class="form-group">
+                    <div class="bt-label-row"><label>Titel</label>
+                        <a role="button" class="bt-hint" data-name="titleSuggest">Vorschlag übernehmen</a></div>
+                    <input class="form-control input-sm" name="title" value="${esc(doc.title)}" maxlength="128">
                 </div>
                 <div class="form-group">
                     <label>Vorgang</label>
@@ -291,8 +323,9 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                         <label><input type="radio" name="vorgangMode" value="existing"> bestehender</label>
                     </div>
                     <div class="bt-sub bt-vorgang-new hidden">
-                        <input class="form-control input-sm" name="vorgangName" placeholder="Bezeichnung, z. B. Widerspruch Bescheid …">
-                        <select class="form-control input-sm" name="vorgangsart" style="margin-top:6px">${enumOptions('Case', 'vorgangsart')}</select>
+                        <input class="form-control input-sm" name="vorgangName"
+                            placeholder="Angelegenheit, z. B. Haftpflichtversicherung" maxlength="255">
+                        <div style="margin-top:6px">${auswahl('vorgangsart', '– Vorgangsart –', 'Vorgangsart')}</div>
                     </div>
                     <div class="bt-sub bt-vorgang-existing hidden">
                         <select class="form-control input-sm" name="vorgangId"><option value="">Erst Person wählen</option></select>
@@ -302,14 +335,12 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     <label><input type="checkbox" name="taskEnabled"> Frist anlegen</label>
                     <div class="bt-sub bt-task hidden">
                         <input class="form-control input-sm" name="taskName" placeholder="z. B. Widerspruch einlegen">
-                        <div class="row" style="margin-top:6px">
-                            <div class="col-xs-6"><input type="date" class="form-control input-sm" name="taskDate"
-                                value="${standard ? standard.fristende : ''}"></div>
-                            <div class="col-xs-6"><select class="form-control input-sm" name="fristart">
-                                ${enumOptions('Task', 'fristart')}</select></div>
-                        </div>
+                        <input type="date" class="form-control input-sm" name="taskDate" style="margin-top:6px"
+                            value="${standard ? standard.fristende : ''}">
+                        <div style="margin-top:6px">${auswahl('fristart', '– Fristart –', 'Fristart')}</div>
                         ${dateChips ? `<div class="bt-hint" style="margin-top:4px">Widerspruchsfrist bei Datum im Schreiben: ${dateChips}</div>` : ''}
                         <div class="bt-hint bt-auto-frist hidden" style="margin-top:6px"></div>
+                        <div class="bt-hint text-warning bt-frist-abweichung hidden" style="margin-top:6px"></div>
                     </div>
                 </div>
                 <div class="bt-buttons">
@@ -325,6 +356,9 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             const $f = this.$form;
             $f.find('[name="fristart"]').val('Widerspruchsfrist');
+            this.formDoc = r;
+            this.touched = {title: false, taskDate: false};
+            this.vorgangPrefix = '';
 
             if (r.autoFrist) {
                 // Beim Einlesen berechnete Frist übernehmen: prüfen, ggf. korrigieren, bestätigen.
@@ -339,15 +373,236 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     'die automatische Aufgabe wird dann abgebrochen.');
             }
 
-            $f.find('[name="vorgangMode"]').on('change', () => this.toggleVorgang());
+            $f.find('[name="vorgangMode"]').on('change', () => {
+                this.toggleVorgang();
+                this.applySuggestions();
+            });
+            $f.find('[name="vorgangName"], [name="vorgangId"]').on('input change', () => this.applySuggestions());
             $f.find('[name="betreuterId"]').on('change', () => this.toggleVorgang());
             $f.find('[name="taskEnabled"]').on('change', e => {
                 $f.find('.bt-task').toggleClass('hidden', !e.currentTarget.checked);
             });
-            $f.find('.bt-chip').on('click', e => $f.find('[name="taskDate"]').val(e.currentTarget.dataset.frist));
+            $f.find('.bt-task').on('click', '.bt-chip', e => {
+                $f.find('[name="taskDate"]').val(e.currentTarget.dataset.frist);
+                this.touched.taskDate = true;
+            });
             $f.find('[data-name="skip"]').on('click', () => this.next());
 
+            // Manuell geänderte Felder werden nicht mehr vom Vorschlag überschrieben.
+            ['title', 'taskDate'].forEach(n =>
+                $f.find(`[name="${n}"]`).on('input', () => this.touched[n] = true));
+
+            $f.find('[name="correspondentId"], [name="documentTypeId"]')
+                .on('change', () => this.applySuggestions());
+            $f.find('[name="created"]').on('change', () => {
+                this.applySuggestions();
+                this.updateFrist();
+            });
+            // Fokus per Tab markiert sonst den ganzen Text, und Tippen löscht den Absender.
+            $f.find('[name="vorgangName"]').on('focus', e => {
+                const el = e.currentTarget;
+                setTimeout(() => el.setSelectionRange(el.value.length, el.value.length));
+            });
+            $f.find('[data-name="titleSuggest"]').on('click', () => {
+                this.touched.title = false;
+                this.applySuggestions();
+            });
+
+            $f.find('[data-name="newOption"]').on('click', e => {
+                const $box = $f.find(`.bt-new-option[data-art="${e.currentTarget.dataset.art}"]`);
+                $box.toggleClass('hidden');
+                $box.find('input').trigger('focus');
+            });
+            $f.find('.bt-new-option input').on('keydown', e => {
+                if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    this.createOption($(e.currentTarget).closest('.bt-new-option'));
+                }
+            });
+            $f.find('[data-name="createOption"]').on('click', e => {
+                this.createOption($(e.currentTarget).closest('.bt-new-option'));
+            });
+
+            $f.find('[data-name="newAuswahl"]').on('click', e => {
+                $f.find(`.bt-new-auswahl[data-feld="${e.currentTarget.dataset.feld}"]`)
+                    .toggleClass('hidden').find('input').trigger('focus');
+            });
+            $f.find('.bt-new-auswahl input').on('keydown', e => {
+                if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    this.createAuswahl($(e.currentTarget).closest('.bt-new-auswahl'));
+                }
+            });
+            $f.find('[data-name="createAuswahl"]').on('click', e => {
+                this.createAuswahl($(e.currentTarget).closest('.bt-new-auswahl'));
+            });
+
+            this.applySuggestions();
+            this.showFristAbweichung(standard);
+
             $f.find('[name="betreuterId"]').trigger('focus');
+        }
+
+        optionsHtml(list, value) {
+            return '<option value="">–</option>' + list.map(o =>
+                `<option value="${o.id}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+        }
+
+        auswahlHtml(feld, value, placeholder) {
+            return `<option value="">${esc(placeholder)}</option>` + this.auswahl[feld].filter(v => v !== '').map(v =>
+                `<option ${v === value ? 'selected' : ''}>${esc(v)}</option>`).join('');
+        }
+
+        createAuswahl($box) {
+            const feld = $box.data('feld');
+            const name = $box.find('input').val().trim();
+
+            if (!name) {
+                $box.find('input').trigger('focus');
+
+                return;
+            }
+
+            Espo.Ui.notify('Lege an …');
+
+            Espo.Ajax.postRequest('Betreuung/auswahlwert', {feld: feld, name: name}).then(r => {
+                Espo.Ui.notify(false);
+                this.auswahl[feld] = r.options;
+                // Bei schon vorhandenem Wert (andere Schreibweise) den vorhandenen wählen.
+                const value = r.options.find(v => v.toLowerCase() === name.toLowerCase()) || name;
+
+                this.$form.find(`[name="${feld}"]`).html(this.auswahlHtml(feld, value, $box.data('placeholder')));
+                $box.addClass('hidden').find('input').val('');
+            }).catch(xhr => this.handleError(xhr));
+        }
+
+        /**
+         * Titel des Schriftstücks aus Dokumenttyp, Absender, Angelegenheit und Datum vorschlagen, solange er
+         * nicht von Hand geändert wurde. Der neue Vorgang beginnt mit „Absender – “, dahinter die Angelegenheit.
+         */
+        applySuggestions() {
+            const $f = this.$form;
+            const text = n => {
+                const $o = $f.find(`[name="${n}"] option:selected`);
+
+                return $o.val() ? $o.text().trim() : '';
+            };
+            const datum = $f.find('[name="created"]').val();
+            const absender = text('correspondentId');
+            const $name = $f.find('[name="vorgangName"]');
+            const prefix = absender ? `${absender} – ` : '';
+            const current = $name.val();
+
+            // Nur den Absender-Teil austauschen, den Freitext dahinter behalten.
+            if (current.startsWith(this.vorgangPrefix)) {
+                const value = (prefix + current.substring(this.vorgangPrefix.length)).substring(0, 255);
+
+                if (value !== current) {
+                    $name.val(value); // nur bei Änderung, sonst springt beim Tippen der Cursor
+                }
+
+                this.vorgangPrefix = prefix;
+            }
+
+            if (this.touched.title) {
+                return;
+            }
+
+            // Angelegenheit: Freitext des neuen bzw. Name des bestehenden Vorgangs, ohne den Absender davor.
+            const mode = $f.find('[name="vorgangMode"]:checked').val();
+            let angelegenheit = mode === 'new' ? $name.val()
+                : mode === 'existing' ? ($f.find('[name="vorgangId"] option:selected').attr('data-name') || '') : '';
+
+            if (absender && angelegenheit.startsWith(absender)) {
+                angelegenheit = angelegenheit.substring(absender.length);
+            }
+
+            angelegenheit = angelegenheit.replace(/^\s*[–-]\s*/, '').trim();
+
+            const kopf = [text('documentTypeId'), absender].filter(Boolean).join(' ');
+            const titel = [kopf, angelegenheit].filter(Boolean).join(' – ');
+
+            if (titel) {
+                $f.find('[name="title"]').val((titel + (datum ? ' vom ' + fmtDate(datum) : '')).substring(0, 128));
+            }
+        }
+
+        /**
+         * Dokumentdatum geändert: Widerspruchsfrist dazu neu berechnen (gleiche Regeln wie der Server).
+         */
+        updateFrist() {
+            const id = this.currentId;
+            const datum = this.$form.find('[name="created"]').val();
+
+            if (!datum) {
+                return;
+            }
+
+            Espo.Ajax.getRequest('Betreuung/widerspruchsfrist', {datum: datum}).then(f => {
+                if (this.currentId !== id) {
+                    return;
+                }
+
+                if (!this.formDoc.autoFrist && !this.touched.taskDate) {
+                    this.$form.find('[name="taskDate"]').val(f.fristende);
+                }
+
+                this.showFristAbweichung(f);
+            }).catch(xhr => this.handleError(xhr));
+        }
+
+        /**
+         * Die beim Einlesen angelegte Frist beruht auf dem paperless-Datum. Weicht das Dokumentdatum ab,
+         * wird das angezeigt; übernommen wird erst per Klick.
+         */
+        showFristAbweichung(f) {
+            const auto = this.formDoc.autoFrist;
+            const $hint = this.$form.find('.bt-frist-abweichung');
+
+            if (!auto || !f || f.fristende === auto.dateEndDate) {
+                $hint.addClass('hidden');
+
+                return;
+            }
+
+            $hint.removeClass('hidden').html(
+                `<span class="fas fa-exclamation-triangle"></span> Zum Dokumentdatum ${fmtDate(f.datum)} ergibt sich ` +
+                `als Fristende <span class="bt-chip" data-frist="${f.fristende}">${fmtDate(f.fristende)}</span> ` +
+                `(automatisch berechnet: ${fmtDate(auto.dateEndDate)}).`);
+        }
+
+        createOption($box) {
+            const art = $box.data('art');
+            const name = $box.find('input').val().trim();
+            const field = art === 'correspondent' ? 'correspondentId' : 'documentTypeId';
+            const listName = art === 'correspondent' ? 'correspondents' : 'documentTypes';
+
+            if (!name) {
+                $box.find('input').trigger('focus');
+
+                return;
+            }
+
+            const id = this.currentId;
+            Espo.Ui.notify('Lege an …');
+
+            Espo.Ajax.postRequest('Betreuung/paperless/optionen', {art: art, name: name}).then(o => {
+                Espo.Ui.notify(false);
+                const list = this.options[listName];
+
+                if (!list.some(x => x.id === o.id)) {
+                    list.push(o);
+                    list.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+                }
+
+                if (this.currentId !== id) {
+                    return;
+                }
+
+                this.$form.find(`[name="${field}"]`).html(this.optionsHtml(list, o.id));
+                $box.addClass('hidden').find('input').val('');
+                this.applySuggestions();
+            }).catch(xhr => this.handleError(xhr));
         }
 
         toggleVorgang() {
@@ -373,12 +628,21 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             $sel.html('<option value="">Lade …</option>');
 
             Espo.Ajax.getRequest(`Betreuter/${betreuterId}/vorgaenge`, {
-                select: 'id,name,status', orderBy: 'createdAt', order: 'desc', maxSize: 50,
-                where: [{type: 'notIn', attribute: 'status', value: ['Closed', 'Rejected', 'Duplicate']}],
+                select: 'id,name,status,vorgangsart', orderBy: 'name', order: 'asc', maxSize: 200,
+                where: [{type: 'notEquals', attribute: 'status', value: 'Duplicate'}],
             }).then(r => {
-                $sel.html(r.list.length
-                    ? r.list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')
-                    : '<option value="">Keine offenen Vorgänge</option>');
+                const option = c => `<option value="${esc(c.id)}" data-name="${esc(c.name)}">${esc(c.name)}` +
+                    `${c.vorgangsart ? ' (' + esc(c.vorgangsart) + ')' : ''}</option>`;
+                const geschlossen = c => ['Closed', 'Rejected'].includes(c.status);
+                const offen = r.list.filter(c => !geschlossen(c));
+                const zu = r.list.filter(geschlossen);
+
+                // Offene zuerst; abgeschlossene bleiben wählbar, falls zu einer Angelegenheit noch Post kommt.
+                $sel.html(!r.list.length ? '<option value="">Keine Vorgänge</option>'
+                    : !zu.length ? offen.map(option).join('')
+                    : `<optgroup label="Offen">${offen.map(option).join('')}</optgroup>` +
+                        `<optgroup label="Abgeschlossen">${zu.map(option).join('')}</optgroup>`);
+                this.applySuggestions();
             }).catch(xhr => this.handleError(xhr));
         }
 
@@ -418,7 +682,8 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 title: val('title'),
                 correspondentId: val('correspondentId') ? parseInt(val('correspondentId')) : null,
                 documentTypeId: val('documentTypeId') ? parseInt(val('documentTypeId')) : null,
-                vorgang: {mode: mode, name: val('vorgangName'), vorgangsart: val('vorgangsart'), id: val('vorgangId')},
+                created: val('created') || null,
+                vorgang: {mode: mode, name: val('vorgangName').replace(/\s*–\s*$/, ''), vorgangsart: val('vorgangsart'), id: val('vorgangId')},
                 task: {enabled: taskEnabled, name: val('taskName'), date: val('taskDate'), fristart: val('fristart')},
             };
 

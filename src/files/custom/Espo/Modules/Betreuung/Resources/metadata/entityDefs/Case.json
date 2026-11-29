@@ -4,6 +4,14 @@
             "type": "enum",
             "options": [
                 "",
+                "Gesundheitssorge",
+                "Vermögenssorge",
+                "Versicherungen",
+                "Wohnen",
+                "Behörden und Sozialleistungen",
+                "Aufenthalt und Unterbringung",
+                "Rechtsangelegenheiten",
+                "Post und Kommunikation",
                 "Antrag",
                 "Widerspruch",
                 "Klage",
@@ -14,7 +22,8 @@
             "maxLength": 100
         },
         "betreuter": {
-            "type": "link"
+            "type": "link",
+            "required": true
         }
     },
     "links": {

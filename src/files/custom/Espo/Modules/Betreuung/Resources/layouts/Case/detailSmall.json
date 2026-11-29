@@ -1,0 +1,34 @@
+[
+    {
+        "label": "",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "betreuter"
+                },
+                {
+                    "name": "vorgangsart"
+                }
+            ],
+            [
+                {
+                    "name": "status"
+                },
+                {
+                    "name": "assignedUser"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]
