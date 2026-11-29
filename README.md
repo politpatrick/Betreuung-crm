@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.3.1.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.4.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.3.1.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.4.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
@@ -29,6 +29,7 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Offene Fristen** (neu in 1.4) | Panel an der betreuten Person: alle offenen Aufgaben der Person **und ihrer Vorgänge**, nach Fälligkeit, Überfälliges rot |
 | **Fristen beim Einlesen** (neu in 1.3) | Bescheide mit Rechtsbehelfsbelehrung erzeugen sofort eine Widerspruchsfrist als Aufgabe (paperless-Webhook) |
 | **Schriftstücke** (neu in 1.2) | Panel an der betreuten Person: alle ihr zugeordneten paperless-Dokumente, Volltextsuche, PDF-Vorschau |
 | **Posteingang** (neu in 1.1) | Scans aus paperless-ngx nacheinander einer Person zuordnen, mit Vorgang und Frist (siehe unten) |
@@ -146,6 +147,15 @@ Voraussetzung ist der **Cron** von EspoCRM. Läuft er nicht, fehlt das Sicherhei
 
 Der Webhook überträgt nur die Dokumentnummer. Alles Weitere liest EspoCRM selbst über die paperless-API.
 Ohne den geheimen Schlüssel lehnt EspoCRM jeden Aufruf ab, und ein doppelter Aufruf erzeugt keine zweite Aufgabe.
+
+### Offene Fristen an der betreuten Person
+
+Das Panel **Offene Fristen** steht ganz oben unter der Detailansicht der Person. Es zeigt alle offenen Aufgaben, die direkt an der Person hängen, **und** alle, die an einem ihrer **Vorgänge** hängen. Das eingebaute Aufgaben-Panel von EspoCRM zeigt nur die direkten.
+
+- **Sortierung:** nach Fälligkeit, ohne Datum ans Ende.
+- **Farben:** Überfälliges steht **rot**, alles in den nächsten 7 Tagen **orange**. Eine laufende Vorfrist wird angezeigt.
+- **✓** hakt eine Aufgabe ab. Bei Jahresbericht und Rechnungslegung entsteht dabei wie gewohnt die Folgefrist.
+- **Rechte:** Die Rolle *Nur lesen* sieht die Fristen, kann aber nichts abhaken. Aufgaben, die jemand nicht lesen darf, werden nur gezählt, nicht gezeigt.
 
 ### Schriftstücke an der betreuten Person
 

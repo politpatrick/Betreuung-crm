@@ -22,6 +22,11 @@
     "bottomPanels": {
         "detail": [
             {
+                "name": "fristen",
+                "label": "Offene Fristen",
+                "view": "betreuung:views/betreuter/panels/fristen"
+            },
+            {
                 "name": "schriftstuecke",
                 "label": "Schriftstücke",
                 "view": "betreuung:views/betreuter/panels/schriftstuecke"

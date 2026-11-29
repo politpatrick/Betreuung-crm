@@ -30,7 +30,8 @@
     },
     "labels": {
         "Create Betreuter": "Erstellen Betreute Person",
-        "Schriftstücke": "Schriftstücke"
+        "Schriftstücke": "Schriftstücke",
+        "Offene Fristen": "Offene Fristen"
     },
     "options": {
         "status": {
