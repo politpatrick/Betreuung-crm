@@ -15,7 +15,43 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
    `php command.php extension --file=/pfad/zu/betreuung-1.5.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
-**Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern an, die Erweiterung dagegen `Betreuter`. Beides läuft parallel. Entferne zuerst die Skript-Variante mit `php espocrm-betreuung.php --entfernen` (das löscht auch deren Testdaten).
+**Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
+(`cVorgangsart`, `cFristart`, `cRolle`, `cInstitutionsart`) an, die Erweiterung dagegen `Betreuter`. Die Reste des
+Skripts liegen unter `custom/Espo/Custom` und **haben Vorrang vor der Erweiterung**. Typische Folgen:
+am Vorgang fehlt das Feld *Betreute Person* (dann lässt sich kein Vorgang speichern), statt der Felder der
+Erweiterung erscheinen die alten, nach erledigtem Jahresbericht entsteht keine Folgefrist, und bei Aufgaben,
+Terminen, Anrufen und E-Mails fehlt die betreute Person unter *Bezieht sich auf*.
+
+**Nicht `php espocrm-betreuung.php --entfernen` benutzen.** Das Skript löscht Rollen und Team nach Namen, also auch
+die gleichnamigen der Erweiterung. Außerdem setzt es die Navigation zurück und leert die Aufgaben-Formel. Die
+Layouts des Skripts entfernt es nicht.
+
+Stattdessen von Hand im EspoCRM-Ordner aufräumen:
+
+1. Sichern: `mariadb-dump espocrm > vor-bereinigung.sql` und `tar -czf custom-vor-bereinigung.tgz custom/Espo/Custom`
+2. Unter `custom/Espo/Custom/` löschen:
+   - alles mit `CBetreuter` im Namen: `Controllers/CBetreuter.php`, `Resources/metadata/*/CBetreuter.json`,
+     `Resources/i18n/*/CBetreuter.json`, `Resources/layouts/CBetreuter/`
+   - die Layouts `Resources/layouts/{Case,Account,Contact,Task}/` (sie enthalten die `c`-Felder)
+   - `Resources/metadata/formula/Task.json` (alte Formel mit `cFristart`)
+   - in `Resources/metadata/entityDefs/{Case,Account,Contact,Task,Document,Call,Meeting,Email}.json`,
+     `Resources/metadata/clientDefs/*.json` und `Resources/i18n/{de_DE,en_US}/*.json` alle Einträge, die mit `c` +
+     Großbuchstaben beginnen (`cVorgangsart`, `cBetreute` …) oder auf `CBetreuter` verweisen, dazu
+     `fields.parent` in Task, Call, Meeting und Email. Leere Dateien ganz löschen. **Behalten:**
+     `fields.vorgangsart` bzw. `fields.fristart` in `Case.json`/`Task.json`, falls du über **+** eigene Werte ergänzt hast.
+3. In der Datenbank:
+   ```sql
+   DELETE FROM note WHERE parent_type = 'CBetreuter' OR related_type = 'CBetreuter';
+   DROP TABLE c_betreuter_dokument, c_betreuter_institution, c_betreuter_kontakt, c_betreuter;
+   ALTER TABLE `case` DROP COLUMN c_vorgangsart, DROP COLUMN c_betreuter_id;
+   ALTER TABLE account DROP COLUMN c_institutionsart;
+   ALTER TABLE contact DROP COLUMN c_rolle;
+   ALTER TABLE task DROP COLUMN c_fristart;
+   ```
+   Vorher prüfen, ob in `c_betreuter` oder den `c_`-Spalten noch Daten stehen, die du übernehmen willst.
+4. `php command.php rebuild` und den Browser mit Cmd+Shift+R neu laden.
+
+Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben dabei bestehen. Die Erweiterung nutzt sie weiter.
 
 ## Inhalt
 
