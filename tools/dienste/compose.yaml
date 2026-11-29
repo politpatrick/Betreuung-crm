@@ -1,0 +1,73 @@
+# Dienste neben EspoCRM: paperless-ngx (Dokumentenarchiv, Texterkennung) und ONLYOFFICE Docs (Editor).
+# Start über tools/install-dienste-macos.sh; Geheimnisse kommen aus der dort erzeugten env-Datei.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: betreuung
+
+services:
+  paperless-redis:
+    image: docker.io/library/redis:8.2
+    restart: unless-stopped
+    volumes:
+      - paperless-redis:/data
+
+  paperless-db:
+    image: docker.io/library/postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PAPERLESS_DB_PASSWORD:?}
+    volumes:
+      - paperless-db:/var/lib/postgresql/data
+
+  paperless:
+    image: docker.io/paperlessngx/paperless-ngx:${PAPERLESS_VERSION:-3.5.1}
+    restart: unless-stopped
+    depends_on: [paperless-db, paperless-redis]
+    ports:
+      - "127.0.0.1:${PAPERLESS_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Fristen-Webhook an EspoCRM auf dem Rechner
+    volumes:
+      - paperless-data:/usr/src/paperless/data
+      - paperless-media:/usr/src/paperless/media
+      - ${PAPERLESS_EINGANG:?}:/usr/src/paperless/consume
+    environment:
+      USERMAP_UID: ${HOST_UID:-1000}
+      USERMAP_GID: ${HOST_GID:-1000}
+      PAPERLESS_REDIS: redis://paperless-redis:6379
+      PAPERLESS_DBHOST: paperless-db
+      PAPERLESS_DBPASS: ${PAPERLESS_DB_PASSWORD:?}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?}
+      PAPERLESS_ADMIN_USER: ${PAPERLESS_ADMIN_USER:-admin}
+      PAPERLESS_ADMIN_PASSWORD: ${PAPERLESS_ADMIN_PASSWORD:?}
+      PAPERLESS_URL: ${PAPERLESS_URL:-http://localhost:8000}
+      PAPERLESS_ALLOWED_HOSTS: localhost,127.0.0.1   # EspoCRM spricht paperless über 127.0.0.1 an
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      PAPERLESS_CONSUMER_RECURSIVE: "true"
+      PAPERLESS_CONSUMER_ENABLE_BARCODES: "true"   # Trennblatt mit Barcode PATCHT trennt Massenscans
+      PAPERLESS_CONSUMER_POLLING: "10"             # Eingangsordner aus dem Rechner: Änderungen per Abfrage erkennen
+
+  onlyoffice:
+    image: docker.io/onlyoffice/documentserver:${ONLYOFFICE_VERSION:-10.0.0}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ONLYOFFICE_PORT:-8091}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Datei laden und Speichern melden an EspoCRM
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?}
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+    volumes:
+      - onlyoffice-data:/var/www/onlyoffice/Data
+      - onlyoffice-logs:/var/log/onlyoffice
+
+volumes:
+  paperless-redis:
+  paperless-db:
+  paperless-data:
+  paperless-media:
+  onlyoffice-data:
+  onlyoffice-logs:

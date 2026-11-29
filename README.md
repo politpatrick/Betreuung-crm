@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.5.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.6.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.5.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.6.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -65,6 +65,8 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Briefe und ONLYOFFICE** (neu in 1.6) | *Brief schreiben* an Person und Vorgang aus Word-Vorlagen mit Platzhaltern, Bearbeiten von Word-, Excel- und PowerPoint-Dateien im Browser mit ONLYOFFICE Docs (Community Edition, kostenlos) |
+| **Vergütung** (neu in 1.6) | Vorgang *Rechtliche Betreuung* je Person, Abrechnungsvorlagen nach VBVG 2026 (Stufe 1 und 2, Verein) und § 1878 BGB, Vergütungsabrechnung je Quartal mit PDF-Antrag, Aufgaben vor dem Erlöschen (siehe unten) |
 | **Offene Fristen** (neu in 1.4) | Panel an der betreuten Person: alle offenen Aufgaben der Person **und ihrer Vorgänge**, nach Fälligkeit, Überfälliges rot |
 | **Fristen beim Einlesen** (neu in 1.3) | Bescheide mit Rechtsbehelfsbelehrung erzeugen sofort eine Widerspruchsfrist als Aufgabe (paperless-Webhook) |
 | **Schriftstücke** (neu in 1.2) | Panel an der betreuten Person: alle ihr zugeordneten paperless-Dokumente, Volltextsuche, PDF-Vorschau |
@@ -117,13 +119,114 @@ src/scripts/AfterUninstall.php         entfernt nur den Menüeintrag
 build.sh                               erzeugt dist/betreuung-<version>.zip
 tests/fristrechner-test.php            Tests der Fristberechnung: php tests/fristrechner-test.php
 tests/dokumentdatum-test.php           Tests der Datumserkennung: php tests/dokumentdatum-test.php
+tests/verguetung-test.php              Tests des Vergütungsrechners: php tests/verguetung-test.php
+tests/docxmerge-test.php               Tests für Briefvorlagen und JWT: php tests/docxmerge-test.php
+    Tools/Onlyoffice/                  Editor-Anbindung, Platzhalter in .docx, JWT
+src/scripts/briefvorlage-standard.docx Standardbrief (erzeugt mit tools/briefvorlage-erzeugen.py)
+    Tools/Verguetung/                  Vergütungsrechner (VBVG, § 1878 BGB), Abrechnungen
+src/scripts/verguetungsantrag*.html    PDF-Vorlage „Vergütungsantrag“ (Text, Fußzeile)
 tools/install-espocrm-macos.sh         EspoCRM-Testinstallation auf macOS
-tools/install-paperless-macos.sh       paperless-ngx ohne Docker auf macOS (Apple Silicon)
+tools/install-dienste-macos.sh         paperless-ngx und ONLYOFFICE in Docker (Colima) auf macOS
+tools/dienste/compose.yaml             die Dienste als Docker Compose (auch für Linux-Server)
 tools/trennblatt-patcht.pdf            Trennblatt für Massenscans (Barcode PATCHT)
 ```
 
 Vor jeder neuen Version die Versionsnummer in `src/manifest.json` erhöhen und `./build.sh` ausführen.
 Installiert wird über die vorhandene Version (Upgrade). Dabei bleiben die Daten erhalten.
+
+## Vergütung abrechnen
+
+Grundlage ist das VBVG in der ab 1.1.2026 geltenden Fassung (BGBl. 2025 I Nr. 109) und für Ehrenamtliche
+§ 1878 BGB. Monate, die vor dem 1.1.2026 begonnen haben, richten sich nach altem Recht (§ 19 VBVG) und werden
+nicht berechnet.
+
+**Einrichten**
+
+1. Unter **Abrechnungsvorlagen** liegen fertige Vorlagen: Berufsbetreuer/in und Betreuungsverein jeweils in
+   Stufe 1 und 2 (Beträge aus der Anlage zum VBVG) sowie die Aufwandspauschale für Ehrenamtliche (450 € im Jahr
+   = 18 × 25 € nach § 22 JVEG). Ergänze in deiner Vorlage unter *Absender und Briefkopf* Name, Anschrift,
+   Telefon und E-Mail, unter *Rechnungsangaben* Steuernummer (oder USt-IdNr.) und Bankverbindung, optional ein
+   *Präfix Rechnungsnummer* (z. B. dein Kürzel) und unter *Zusatz im Antrag* z. B. die Feststellung deiner
+   Vergütungsstufe durch das Amtsgericht. Arbeiten mehrere Betreuer im Büro, bekommt jede/r eine eigene Vorlage
+   (Duplizieren).
+2. Lege je betreuter Person einen Vorgang mit der Vorgangsart **Rechtliche Betreuung** an (nur einer je Person).
+   Pflicht sind *Betreuung wirksam seit* (vorbelegt aus „Bestellt am“) und die *Abrechnungsvorlage*.
+   Bei Übernahme einer laufenden Betreuung zusätzlich *Eigene Bestellung ab*: Die Dauer zählt ab dem
+   Beginn der Betreuung, abgerechnet wird ab deiner Bestellung. *Betreuung/Amt endet am* bei Aufhebung,
+   Entlassung oder Tod. Rechts am Vorgang stehen die Betreuungsdaten der Person; gepflegt werden sie nur dort.
+
+**Abrechnen**
+
+- Am Vorgang unter *Vergütungsabrechnungen* → **Nächste Abrechnung**. Das geht, sobald ein Zeitraum von drei
+  Abrechnungsmonaten abgelaufen ist (§ 14 VBVG), bei Ehrenamtlichen nach jedem Betreuungsjahr.
+- Abrechnungsmonate laufen ab Betreuungsbeginn, nicht nach Kalendermonaten: Beginn am 10.06. heißt Monate
+  11.06.–10.07., 11.07.–10.08. usw. (§ 9 Abs. 2 VBVG, §§ 187, 188 BGB).
+- Je Monat zählen **Aufenthalt und Vermögensstatus am Monatsende** (§ 9 Abs. 4 VBVG). Vorbelegt sind die
+  aktuellen Angaben der Person (*Wohnform*, *Vergütung*); prüf und korrigier sie je Monat in der Tabelle.
+  Seit 2026 zählt nur die **stationäre Einrichtung** als stationär, eine ambulant betreute Wohnform ist
+  „andere Wohnform“.
+- Beginnt oder endet dein Amt innerhalb eines Monats, wird nach Tagen geteilt (Monat = 30 Tage, § 191 BGB).
+- Gesamtbetrag, Anteil Staatskasse (mittellos) und Anteil betreute Person werden beim Speichern berechnet.
+  Mit Status **Beantragt** ist die Abrechnung festgeschrieben; spätere Änderungen an Vorlage oder Person
+  ändern sie nicht mehr.
+- **Rechnung (§ 14 Abs. 4 UStG):** Beim Wechsel auf *Beantragt* bekommt die Abrechnung Rechnungsdatum und eine
+  fortlaufende Rechnungsnummer je Präfix und Jahr (z. B. PK-2026-0001). Vorher wird geprüft, ob Absender,
+  Steuernummer und die Anschrift der betreuten Person (Leistungsempfänger) vorhanden sind. Das PDF enthält
+  Briefkopf, Leistungsempfänger, Art und Zeitraum der Leistung, Entgelt und den Hinweis auf die Steuerbefreiung
+  nach § 4 Nr. 16 Satz 1 Buchst. k UStG; die Fußzeile Steuernummer und Bankverbindung. Im Entwurf steht statt der
+  Nummer „ENTWURF“. Ehrenamtliche stellen keine Rechnung; dort entfällt die Nummer.
+- PDF: oben rechts **Drucken als PDF**, Vorlage *Vergütungsantrag (Betreuung)*. Wortlaut und Gestaltung passt du
+  unter **Administration → PDF-Vorlagen** an. Eine angepasste PDF-Vorlage überschreiben spätere Updates nicht.
+
+**Fristen.** Ein täglicher Job (6:30 Uhr) legt für jeden abgelaufenen, nicht abgerechneten Zeitraum eine Aufgabe
+*Vergütung abrechnen …* (Fristart *Vergütungsantrag*) am Vorgang an. Die Aufgabe nennt das Datum, an dem der
+Anspruch erlischt (15 Monate nach Monatsende, § 15 Abs. 3 VBVG; bei Ehrenamtlichen 30.06. des Folgejahres,
+§ 1878 Abs. 4 BGB). Zwei Monate vorher wird sie dringend. Wird die Abrechnung beantragt, ist die Aufgabe erledigt.
+
+**Ändert sich das Gesetz:** neue Vorlage mit neuen Beträgen und *Gültig ab* anlegen, bei der alten *Gültig bis*
+setzen und am Vorgang die neue Vorlage wählen. Bereits beantragte Abrechnungen bleiben unverändert.
+
+Die Berechnung ersetzt nicht die eigene Prüfung. Maßgeblich ist, was das Betreuungsgericht festsetzt.
+
+## Briefe und ONLYOFFICE
+
+[ONLYOFFICE Docs](https://github.com/ONLYOFFICE/DocumentServer) Community Edition ist kostenlos (AGPL-3.0),
+läuft auf dem eigenen Rechner oder Server und erlaubt bis zu 20 gleichzeitige Verbindungen.
+
+**Einrichten (Mac)**
+
+1. `bash tools/install-dienste-macos.sh` startet ONLYOFFICE zusammen mit paperless (siehe unten) auf
+   http://localhost:8091 (nur lokal erreichbar) und gibt die Einstellungen aus.
+2. In EspoCRM unter **Administration → Integrationen → ONLYOFFICE**: *Aktiv*, *Adresse des Document Servers*
+   `http://localhost:8091`, *JWT-Geheimnis* aus der Ausgabe, *EspoCRM-Adresse für ONLYOFFICE*
+   `http://host.docker.internal:8090`.
+
+Auf einem Server läuft dieselbe Compose-Datei (`tools/dienste/compose.yaml`); die Adressen sind dann die
+öffentlichen Adressen von Document Server und EspoCRM, am besten mit HTTPS.
+
+**Brief schreiben**
+
+An der betreuten Person oder am Vorgang im Menü oben rechts **Brief schreiben**: Vorlage, Empfänger (betreute
+Person, Gericht, verknüpfte Institutionen und Kontaktpersonen) und Betreff wählen. Der Brief entsteht als
+Dokument der Person und öffnet sich in ONLYOFFICE. Gespeichert wird automatisch; jede Speicherung hängt eine
+neue Fassung an das Dokument. Vorhandene Word-, Excel- und PowerPoint-Dateien öffnest du am Dokument mit
+**In ONLYOFFICE öffnen** (andere Formate und PDF nur zum Ansehen).
+
+**Briefvorlagen** sind Word-Dateien mit Platzhaltern in doppelten geschweiften Klammern. Mitgeliefert ist ein
+Standardbrief nach DIN 5008. Eigene Vorlagen: in Word gestalten (Briefkopf, Logo, Fußzeile) und unter
+**Briefvorlagen** hochladen. Verfügbare Platzhalter:
+
+| Platzhalter | Inhalt |
+|---|---|
+| `{{datum}}`, `{{betreff}}` | heutiges Datum, Betreff aus dem Formular |
+| `{{empfaenger.name}}`, `{{empfaenger.anschrift}}` | gewählter Empfänger (Anschrift mehrzeilig) |
+| `{{betreuter.name}}`, `.vorname`, `.nachname`, `.geburtsdatum`, `.anschrift`, `.aktenzeichen` | betreute Person |
+| `{{gericht.name}}`, `{{gericht.anschrift}}` | Betreuungsgericht der Person |
+| `{{absender.name}}`, `.zusatz`, `.strasse`, `.plzOrt`, `.ort`, `.telefon`, `.telefonZeile` („Tel. …“ oder leer), `.email` | aus der Abrechnungsvorlage des Vorgangs „Rechtliche Betreuung“, sonst vom Benutzer |
+| `{{vorgang.name}}`, `{{vorgang.vorgangsart}}` | Vorgang, wenn der Brief am Vorgang geschrieben wird |
+| `{{benutzer.name}}`, `.email`, `.telefon` | angemeldeter Benutzer |
+
+Unbekannte Platzhalter bleiben im Brief stehen, damit sie auffallen.
 
 ## Posteingang mit paperless-ngx
 
@@ -140,9 +243,15 @@ in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, u
 
 ### Einrichten
 
-1. **paperless-ngx installieren** auf dem Mac (Apple Silicon, macOS 14+) mit `bash tools/install-paperless-macos.sh`. Danach http://localhost:8000 öffnen und das Admin-Konto anlegen.
-2. **API-Token erzeugen:** In paperless oben rechts auf das Profil, dann *API-Auth-Token*, dann erzeugen und kopieren.
-3. **Verbindung herstellen:** In EspoCRM unter **Administration → Integrationen → paperless-ngx** auf *Aktiv* setzen. Als Adresse `http://127.0.0.1:8000` eintragen, dazu den Token. Als Adresse für Links im Browser `http://localhost:8000` eintragen.
+1. **paperless-ngx und ONLYOFFICE starten** auf dem Mac mit `bash tools/install-dienste-macos.sh`. Das Skript installiert
+   über Homebrew [Colima](https://github.com/abiosoft/colima) (Docker ohne Docker Desktop) und startet paperless-ngx mit
+   PostgreSQL und Redis sowie ONLYOFFICE als Docker Compose (`tools/dienste/compose.yaml`). Admin-Konto, API-Token und
+   alle Einstellungen gibt es am Ende aus; die Zugangsdaten liegen in `~/Library/Application Support/Betreuung/dienste.env`.
+   Weitere Aufrufe: `--status`, `--stop`, `--start`, `--uninstall`.
+2. **Verbindung herstellen:** In EspoCRM unter **Administration → Integrationen → paperless-ngx** auf *Aktiv* setzen und die
+   ausgegebenen Werte eintragen: Adresse `http://127.0.0.1:8000`, API-Token, Adresse für Links `http://localhost:8000`,
+   EspoCRM-Adresse für paperless `http://host.docker.internal:8090`.
+3. **Fristen-Webhook:** Im **Posteingang** als Admin **Fristen-Webhook einrichten** klicken.
 4. **Personen-Tags anlegen:** Im **Posteingang** als Admin einmal auf **Personen-Tags abgleichen** klicken. Neue oder geänderte Personen werden danach automatisch abgeglichen.
 5. **Rechte:** Die Rollen *Betreuer/in* und *Büro/Verwaltung* sehen den Posteingang, *Nur lesen* nicht. Gesteuert wird das über den Schalter *Posteingang* in der Rolle.
 
@@ -214,21 +323,15 @@ Die PDF-Vorschau braucht einen Browser mit PDF-Anzeige. Safari, Chrome und Firef
 
 ### Massenscans
 
-- **Massenscans:** Lege alle Scans in `~/Paperless/consume` ab, auch in Unterordnern. paperless liest sie ein, erkennt den Text und versieht jedes Dokument mit dem Tag „Posteingang“.
+- **Massenscans:** Lege alle Scans in `~/Betreuung-Dienste/paperless-eingang` ab, auch in Unterordnern. paperless liest sie ein, erkennt den Text und versieht jedes Dokument mit dem Tag „Posteingang“.
 - **Stapel trennen:** Druck `tools/trennblatt-patcht.pdf` aus und leg es zwischen die Schreiben. paperless teilt den Stapel an dieser Stelle und entfernt das Trennblatt.
 
-Ohne Docker ist paperless-ngx auf macOS nicht offiziell unterstützt. Bei Problemen helfen zuerst die Logs in `~/Paperless/logs` weiter.
+Bei Problemen helfen die Logs: `docker compose -f tools/dienste/compose.yaml logs paperless` (bzw. `onlyoffice`).
 
-**Meldung „Python wurde unerwartet beendet“ bzw. `WorkerLostError` im `worker.log`:** Der Hintergrund-Worker kann auf macOS keine
-Prozesse per `fork()` starten. Das Skript startet ihn deshalb mit `--pool solo`, ab dieser Version.
-Eine ältere Installation stellst du so um, ohne neu zu installieren:
-
-```bash
-plutil -replace ProgramArguments -json "[\"$HOME/Paperless/app/.venv/bin/celery\",\"--app\",\"paperless\",\"worker\",\"--loglevel\",\"INFO\",\"--pool\",\"solo\"]" ~/Library/LaunchAgents/de.betreuung.paperless.worker.plist
-bash tools/install-paperless-macos.sh --start
-```
-
-Der Hinweis im `web.log`, dass `data/index` fehlt, verschwindet mit dem ersten eingelesenen Dokument.
+**Umstieg von der früheren Installation ohne Docker:** `bash tools/install-paperless-macos.sh --uninstall` aus einer älteren
+Version des Repos entfernt Programm und Dienste, danach `brew services stop redis`. Die Dokumente liegen weiter in `~/Paperless`;
+übernehmen lassen sie sich mit `document_exporter` und `document_importer` von paperless. In EspoCRM danach im Posteingang
+**Personen-Tags abgleichen** und **Fristen-Webhook einrichten**.
 
 ## Lizenz
 
