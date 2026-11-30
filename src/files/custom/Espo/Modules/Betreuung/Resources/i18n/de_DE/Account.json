@@ -2,7 +2,10 @@
     "fields": {
         "institutionsart": "Art der Institution",
         "betreuteAmGericht": "Betreute (Gericht)",
-        "betreute": "Betreute Personen"
+        "betreute": "Betreute Personen",
+        "paperlessKorrespondentId": "paperless-Korrespondent",
+        "uebergeordnet": "Gehört zu",
+        "einheiten": "Organisationseinheiten"
     },
     "options": {
         "institutionsart": {
@@ -24,6 +27,11 @@
     },
     "links": {
         "betreuteAmGericht": "Betreute (Gericht)",
-        "betreute": "Betreute Personen"
+        "betreute": "Betreute Personen",
+        "uebergeordnet": "Gehört zu",
+        "einheiten": "Organisationseinheiten"
+    },
+    "tooltips": {
+        "uebergeordnet": "Nur bei Organisationseinheiten (Abteilung, Geschäftsstelle): die übergeordnete Institution, z. B. „Jobcenter Kreis Steinfurt“ für „Geschäftsstelle Rheine“."
     }
 }

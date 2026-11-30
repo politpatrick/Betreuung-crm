@@ -59,6 +59,11 @@
             "type": "hasMany",
             "entity": "BetreuungAbrechnung",
             "foreign": "vorgang"
+        },
+        "dokumente": {
+            "type": "hasMany",
+            "entity": "Document",
+            "foreign": "vorgang"
         }
     },
     "collection": {

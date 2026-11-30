@@ -5,6 +5,9 @@
         },
         "list": {
             "module": "Betreuung"
+        },
+        "relationships": {
+            "module": "Betreuung"
         }
     },
     "Case": {
@@ -32,6 +35,23 @@
             "module": "Betreuung"
         },
         "list": {
+            "module": "Betreuung"
+        }
+    },
+    "Document": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "detailSmall": {
+            "module": "Betreuung"
+        },
+        "filters": {
+            "module": "Betreuung"
+        },
+        "list": {
+            "module": "Betreuung"
+        },
+        "listSmall": {
             "module": "Betreuung"
         }
     },

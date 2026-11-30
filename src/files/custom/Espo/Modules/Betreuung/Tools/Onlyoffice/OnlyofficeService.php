@@ -193,26 +193,37 @@ class OnlyofficeService
     }
 
     /**
-     * Für das Formular „Brief schreiben“: Vorlagen und mögliche Empfänger einer Person.
+     * Für das Formular „Brief schreiben“: Vorlagen, mögliche Absender und Empfänger.
      *
      * @throws Forbidden
      * @throws NotFound
      */
-    public function briefOptionen(string $betreuterId): stdClass
+    public function briefOptionen(string $betreuterId, ?string $vorgangId = null): stdClass
     {
         $p = $this->lesbar('Betreuter', $betreuterId);
-        $empfaenger = [['typ' => 'Betreuter', 'id' => $p->getId(), 'name' => 'Betreute Person: ' . $p->get('name')]];
+        $eintrag = fn (Entity $e, string $label) => ['id' => $e->getEntityType() . ':' . $e->getId(), 'name' => "$label: " . $e->get('name')];
+        $empfaenger = [$eintrag($p, 'Betreute Person')];
 
         $gericht = $p->get('betreuungsgerichtId') ? $this->entityManager->getEntityById('Account', $p->get('betreuungsgerichtId')) : null;
 
         if ($gericht && $this->acl->checkEntityRead($gericht)) {
-            $empfaenger[] = ['typ' => 'Account', 'id' => $gericht->getId(), 'name' => 'Gericht: ' . $gericht->get('name')];
+            $empfaenger[] = $eintrag($gericht, 'Gericht');
         }
 
-        foreach (['institutionen' => ['Account', 'Institution'], 'kontakte' => ['Contact', 'Kontakt']] as $link => [$typ, $label]) {
-            foreach ($this->entityManager->getRDBRepository('Betreuter')->getRelation($p, $link)->find() as $e) {
+        $vorgang = $vorgangId ? $this->lesbar('Case', $vorgangId) : null;
+        $quellen = [[$p, 'Betreuter', 'institutionen', 'Institution'], [$p, 'Betreuter', 'kontakte', 'Kontakt']];
+
+        if ($vorgang) {
+            $quellen[] = [$vorgang, 'Case', 'account', 'Vorgang'];
+            $quellen[] = [$vorgang, 'Case', 'contacts', 'Vorgang'];
+        }
+
+        $empfaenger[] = ['id' => 'User:' . $this->user->getId(), 'name' => 'Ich (intern, z. B. Aktennotiz)'];
+
+        foreach ($quellen as [$von, $typ, $link, $label]) {
+            foreach ($this->entityManager->getRDBRepository($typ)->getRelation($von, $link)->find() as $e) {
                 if ($this->acl->checkEntityRead($e)) {
-                    $empfaenger[] = ['typ' => $typ, 'id' => $e->getId(), 'name' => "$label: " . $e->get('name')];
+                    $empfaenger[] = $eintrag($e, $label);
                 }
             }
         }
@@ -223,11 +234,24 @@ class OnlyofficeService
             $vorlagen[] = ['id' => $v->getId(), 'name' => $v->get('name')];
         }
 
-        return (object) ['empfaenger' => array_values(array_unique($empfaenger, SORT_REGULAR)), 'vorlagen' => $vorlagen];
+        $eindeutig = [];
+
+        foreach ($empfaenger as $e) {
+            $eindeutig[$e['id']] ??= $e;
+        }
+
+        return (object) [
+            'absender' => [
+                ['id' => 'User:' . $this->user->getId(), 'name' => 'Ich: ' . $this->user->get('name')],
+                $eintrag($p, 'Betreute Person'),
+            ],
+            'empfaenger' => array_values($eindeutig),
+            'vorlagen' => $vorlagen,
+        ];
     }
 
     /**
-     * Neuen Brief aus einer Vorlage erzeugen und als Dokument der betreuten Person ablegen.
+     * Neuen Brief aus einer Vorlage erzeugen und als Dokument (Ausgang) der betreuten Person ablegen.
      *
      * @throws BadRequest
      * @throws Forbidden
@@ -240,30 +264,35 @@ class OnlyofficeService
         }
 
         $p = $this->lesbar('Betreuter', (string) ($data->betreuterId ?? ''));
-        $vorlage = $this->lesbar(self::VORLAGE, (string) ($data->vorlageId ?? ''));
-        $datei = $vorlage->get('dateiId') ? $this->entityManager->getEntityById('Attachment', $vorlage->get('dateiId')) : null;
-
-        if (!$datei || strtolower(pathinfo((string) $datei->get('name'), PATHINFO_EXTENSION)) !== 'docx') {
-            throw new BadRequest('Die Briefvorlage braucht eine Word-Datei (.docx).');
-        }
-
-        $typ = (string) ($data->empfaengerTyp ?? '');
-
-        if (!in_array($typ, ['Betreuter', 'Account', 'Contact'], true)) {
-            throw new BadRequest('Bitte einen Empfänger wählen.');
-        }
-
-        $empfaenger = $this->lesbar($typ, (string) ($data->empfaengerId ?? ''));
+        $absender = $this->beteiligter((string) ($data->absender ?? ''), 'Absender');
+        $empfaenger = $this->beteiligter((string) ($data->empfaenger ?? ''), 'Empfänger');
         $vorgang = !empty($data->vorgangId) ? $this->lesbar('Case', (string) $data->vorgangId) : null;
         $betreff = trim((string) ($data->betreff ?? ''));
+        $leer = in_array((string) ($data->vorlageId ?? ''), ['', 'leer'], true);
 
-        $docx = $this->merge->merge(
-            $this->entityManager->getRDBRepository('Attachment')->getContents($datei),
-            $this->werte($p, $empfaenger, $vorgang, $betreff)
-        );
+        if ($leer) {
+            $docx = $this->leeresDocx();
+            $titel = $betreff !== '' ? $betreff : 'Neues Dokument';
+        } else {
+            $vorlage = $this->lesbar(self::VORLAGE, (string) $data->vorlageId);
+            $datei = $vorlage->get('dateiId') ? $this->entityManager->getEntityById('Attachment', $vorlage->get('dateiId')) : null;
 
-        $name = mb_substr(($betreff !== '' ? $betreff : $vorlage->get('name')) . ' – ' . $empfaenger->get('name')
-            . ' – ' . date('d.m.Y'), 0, 200);
+            if (!$datei || strtolower(pathinfo((string) $datei->get('name'), PATHINFO_EXTENSION)) !== 'docx') {
+                throw new BadRequest('Die Briefvorlage braucht eine Word-Datei (.docx).');
+            }
+
+            $docx = $this->merge->merge(
+                $this->entityManager->getRDBRepository('Attachment')->getContents($datei),
+                $this->werte($p, $absender, $empfaenger, $vorgang, $betreff)
+            );
+            $titel = $betreff !== '' ? $betreff : $vorlage->get('name');
+        }
+
+        // Richtung: an sich selbst = intern, von außen an mich = Eingang, sonst Ausgang
+        $anMich = $empfaenger->getEntityType() === 'User';
+        $richtung = $anMich ? ($absender->getEntityType() === 'User' ? 'Intern' : 'Eingang') : 'Ausgang';
+
+        $name = mb_substr($titel . ($anMich ? '' : ' – ' . $empfaenger->get('name')) . ' – ' . date('d.m.Y'), 0, 200);
 
         $att = $this->entityManager->createEntity('Attachment', [
             'name' => preg_replace('/[\/\\\\:*?"<>|]+/', '-', $name) . '.docx',
@@ -274,20 +303,138 @@ class OnlyofficeService
             'contents' => $docx,
         ]);
 
+        // Ansprechpartner einer Institution: Empfänger ist die Institution, der Kontakt wird „z. Hd.“
+        $ansprechpartner = $empfaenger->getEntityType() === 'Contact' && $empfaenger->get('accountId') ? $empfaenger : null;
+        $empfaengerDok = $ansprechpartner ? ($this->entityManager->getEntityById('Account', $ansprechpartner->get('accountId')) ?? $empfaenger) : $empfaenger;
+
         $doc = $this->entityManager->createEntity('Document', [
             'name' => $name,
             'fileId' => $att->getId(),
             'status' => 'Active',
+            'betreuteIds' => [$p->getId()],
+            'vorgangId' => $vorgang?->getId(),
+            'richtung' => $richtung,
+            'absenderType' => $absender->getEntityType(),
+            'absenderId' => $absender->getId(),
+            'empfaengerType' => $empfaengerDok->getEntityType(),
+            'empfaengerId' => $empfaengerDok->getId(),
+            'ansprechpartnerId' => $ansprechpartner?->getId(),
+            'dokumentDatum' => date('Y-m-d'),
             'assignedUserId' => $this->user->getId(),
             'teamsIds' => $p->getLinkMultipleIdList('teams'),
-            'description' => $vorgang ? 'Vorgang: ' . $vorgang->get('name') : null,
         ]);
 
         $att->set('relatedId', $doc->getId());
         $this->entityManager->saveEntity($att);
-        $this->entityManager->getRDBRepository('Document')->getRelation($doc, 'betreute')->relate($p);
 
         return $doc;
+    }
+
+    /**
+     * Leeres Word-Dokument (A4, Arial 11 pt, Ränder wie im Standardbrief).
+     */
+    private function leeresDocx(): string
+    {
+        $ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+        $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        $teile = [
+            '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                . '<Default Extension="xml" ContentType="application/xml"/>'
+                . '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+                . '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+                . '</Types>',
+            '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . "<Relationship Id=\"rId1\" Type=\"$rel/officeDocument\" Target=\"word/document.xml\"/></Relationships>",
+            'word/_rels/document.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . "<Relationship Id=\"rId1\" Type=\"$rel/styles\" Target=\"styles.xml\"/></Relationships>",
+            'word/styles.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . "<w:styles $ns><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Arial\" w:hAnsi=\"Arial\" w:cs=\"Arial\"/>"
+                . '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault>'
+                . '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
+                . '</w:docDefaults></w:styles>',
+            'word/document.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . "<w:document $ns><w:body><w:p/><w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>"
+                . '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/>'
+                . '</w:sectPr></w:body></w:document>',
+        ];
+
+        $datei = tempnam(sys_get_temp_dir(), 'bt-leer');
+        $zip = new \ZipArchive();
+        $zip->open($datei, \ZipArchive::OVERWRITE);
+
+        foreach ($teile as $name => $inhalt) {
+            $zip->addFromString($name, $inhalt);
+        }
+
+        $zip->close();
+        $docx = (string) file_get_contents($datei);
+        @unlink($datei);
+
+        return $docx;
+    }
+
+    /**
+     * „Typ:id“ → lesbarer Beteiligter (Institution, Kontakt, betreute Person, Benutzer).
+     *
+     * @throws BadRequest
+     * @throws Forbidden
+     * @throws NotFound
+     */
+    private function beteiligter(string $wert, string $rolle): Entity
+    {
+        [$typ, $id] = array_pad(explode(':', $wert, 2), 2, '');
+
+        if (!in_array($typ, ['Account', 'Contact', 'Betreuter', 'User'], true) || $id === '') {
+            throw new BadRequest("Bitte einen $rolle wählen.");
+        }
+
+        return $typ === 'User' && $id === $this->user->getId() ? $this->user : $this->lesbar($typ, $id);
+    }
+
+    /**
+     * Wandelt eine Office-Datei mit dem Document Server in PDF um.
+     *
+     * @throws Error
+     */
+    public function zuPdf(Entity $attachment): string
+    {
+        $s = $this->settings();
+        $ext = strtolower(pathinfo((string) $attachment->get('name'), PATHINFO_EXTENSION));
+        $anfrage = [
+            'async' => false,
+            'filetype' => $ext,
+            'outputtype' => 'pdf',
+            'key' => $this->neuerKey(),
+            'title' => (string) $attachment->get('name'),
+            'url' => $s['espoUrl'] . '/?entryPoint=betreuungOnlyofficeDatei&id=' . $attachment->getId()
+                . '&t=' . $this->dateiToken($attachment->getId()),
+        ];
+        $anfrage['token'] = $this->jwt->encode($anfrage, $s['secret']);
+
+        $ch = curl_init(($s['internalUrl'] ?: $s['url']) . '/converter');
+        curl_setopt_array($ch, [
+            CURLOPT_POSTFIELDS => json_encode($anfrage),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 120,
+        ]);
+        $antwort = json_decode((string) curl_exec($ch), true);
+
+        if (empty($antwort['endConvert']) || empty($antwort['fileUrl'])) {
+            throw new Error('ONLYOFFICE: Umwandlung in PDF fehlgeschlagen (' . json_encode($antwort) . ').');
+        }
+
+        $url = (string) $antwort['fileUrl'];
+
+        if ($s['internalUrl'] && str_starts_with($url, $s['url'])) {
+            $url = $s['internalUrl'] . substr($url, strlen($s['url']));
+        }
+
+        return $this->lade($url);
     }
 
     public function dateiToken(string $attachmentId): string
@@ -309,31 +456,52 @@ class OnlyofficeService
     /**
      * @return array<string, string>
      */
-    private function werte(Entity $p, Entity $empfaenger, ?Entity $vorgang, string $betreff): array
+    private function werte(Entity $p, Entity $absender, Entity $empfaenger, ?Entity $vorgang, string $betreff): array
     {
-        // Absender: aus der Abrechnungsvorlage des Vorgangs „Rechtliche Betreuung“, sonst vom Benutzer.
-        $rb = $this->entityManager->getRDBRepository('Case')
-            ->where(['betreuterId' => $p->getId(), 'vorgangsart' => AbrechnungService::VORGANGSART])
-            ->findOne();
-        $av = $rb?->get('abrechnungsvorlageId')
-            ? $this->entityManager->getEntityById(AbrechnungService::VORLAGE, $rb->get('abrechnungsvorlageId')) : null;
-        $abs = fn (string $f, ?string $sonst = '') => (string) ($av?->get($f) ?: $sonst);
-
-        $gericht = $p->get('betreuungsgerichtId') ? $this->entityManager->getEntityById('Account', $p->get('betreuungsgerichtId')) : null;
         $fmt = fn (?string $d) => $d ? date('d.m.Y', strtotime($d)) : '';
-        $telefon = $abs('absenderTelefon', $this->user->get('phoneNumber'));
+        $gericht = $p->get('betreuungsgerichtId') ? $this->entityManager->getEntityById('Account', $p->get('betreuungsgerichtId')) : null;
+
+        if ($absender->getEntityType() === 'User') {
+            // Betreuer/in: Briefkopf aus der Abrechnungsvorlage des Vorgangs „Rechtliche Betreuung“, sonst vom Benutzer.
+            $rb = $this->entityManager->getRDBRepository('Case')
+                ->where(['betreuterId' => $p->getId(), 'vorgangsart' => AbrechnungService::VORGANGSART])
+                ->findOne();
+            $av = $rb?->get('abrechnungsvorlageId')
+                ? $this->entityManager->getEntityById(AbrechnungService::VORLAGE, $rb->get('abrechnungsvorlageId')) : null;
+            $abs = fn (string $f, ?string $sonst = '') => (string) ($av?->get($f) ?: $sonst);
+            $a = [
+                'name' => $abs('absenderName', $absender->get('name')),
+                'zusatz' => $abs('absenderZusatz'),
+                'strasse' => $abs('absenderStrasse'),
+                'plz' => $abs('absenderPlz'),
+                'ort' => $abs('absenderOrt'),
+                'telefon' => $abs('absenderTelefon', $absender->get('phoneNumber')),
+                'email' => $abs('absenderEmail', $absender->get('emailAddress')),
+            ];
+        } else {
+            $feld = $absender->getEntityType() === 'Account' ? 'billingAddress' : 'address';
+            $a = [
+                'name' => (string) $absender->get('name'),
+                'zusatz' => '',
+                'strasse' => (string) $absender->get($feld . 'Street'),
+                'plz' => (string) $absender->get($feld . 'PostalCode'),
+                'ort' => (string) $absender->get($feld . 'City'),
+                'telefon' => (string) $absender->get('phoneNumber'),
+                'email' => (string) $absender->get('emailAddress'),
+            ];
+        }
 
         return [
             'datum' => date('d.m.Y'),
             'betreff' => $betreff,
-            'absender.name' => $abs('absenderName', $this->user->get('name')),
-            'absender.zusatz' => $abs('absenderZusatz'),
-            'absender.strasse' => $abs('absenderStrasse'),
-            'absender.plzOrt' => trim($abs('absenderPlz') . ' ' . $abs('absenderOrt')),
-            'absender.ort' => $abs('absenderOrt'),
-            'absender.telefon' => $telefon,
-            'absender.telefonZeile' => $telefon !== '' ? "Tel. $telefon" : '',
-            'absender.email' => $abs('absenderEmail', $this->user->get('emailAddress')),
+            'absender.name' => $a['name'],
+            'absender.zusatz' => $a['zusatz'],
+            'absender.strasse' => $a['strasse'],
+            'absender.plzOrt' => trim($a['plz'] . ' ' . $a['ort']),
+            'absender.ort' => $a['ort'],
+            'absender.telefon' => $a['telefon'],
+            'absender.telefonZeile' => $a['telefon'] !== '' ? 'Tel. ' . $a['telefon'] : '',
+            'absender.email' => $a['email'],
             'betreuter.name' => (string) $p->get('name'),
             'betreuter.vorname' => (string) $p->get('firstName'),
             'betreuter.nachname' => (string) $p->get('lastName'),
@@ -354,6 +522,22 @@ class OnlyofficeService
 
     private function anschrift(Entity $e): string
     {
+        if ($e->getEntityType() === 'User') {
+            return (string) $e->get('name');
+        }
+
+        // Ansprechpartner ohne eigene Anschrift: Institution, z. Hd. Name
+        if ($e->getEntityType() === 'Contact' && $e->get('accountId') && !$e->get('addressStreet')) {
+            $institution = $this->entityManager->getEntityById('Account', $e->get('accountId'));
+
+            if ($institution) {
+                $zeilen = explode("\n", $this->anschrift($institution));
+                array_splice($zeilen, 1, 0, ['z. Hd. ' . $e->get('name')]);
+
+                return implode("\n", $zeilen);
+            }
+        }
+
         $feld = $e->getEntityType() === 'Account' ? 'billingAddress' : 'address';
 
         return implode("\n", array_filter(array_map('trim', [

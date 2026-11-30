@@ -1,0 +1,22 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "richtung",
+        "width": 14
+    },
+    {
+        "name": "absender",
+        "width": 22
+    },
+    {
+        "name": "empfaenger",
+        "width": 22
+    },
+    {
+        "name": "dokumentDatum",
+        "width": 14
+    }
+]

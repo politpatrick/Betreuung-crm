@@ -1,0 +1,41 @@
+[
+    {
+        "label": "",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "betreute"
+                },
+                {
+                    "name": "vorgang"
+                }
+            ],
+            [
+                {
+                    "name": "richtung"
+                },
+                {
+                    "name": "dokumentDatum"
+                }
+            ],
+            [
+                {
+                    "name": "absender"
+                },
+                {
+                    "name": "empfaenger"
+                }
+            ],
+            [
+                {
+                    "name": "file"
+                }
+            ]
+        ]
+    }
+]

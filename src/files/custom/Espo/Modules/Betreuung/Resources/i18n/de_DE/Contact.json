@@ -1,7 +1,8 @@
 {
     "fields": {
         "rolle": "Rolle",
-        "betreute": "Betreute Personen"
+        "betreute": "Betreute Personen",
+        "paperlessKorrespondentId": "paperless-Korrespondent"
     },
     "options": {
         "rolle": {

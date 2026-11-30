@@ -8,6 +8,10 @@
         "width": 16
     },
     {
+        "name": "uebergeordnet",
+        "width": 18
+    },
+    {
         "name": "website",
         "notSortable": true,
         "width": 25

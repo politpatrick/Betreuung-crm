@@ -26,6 +26,6 @@ class GetBriefOptionen implements Action
             throw new BadRequest();
         }
 
-        return ResponseComposer::json($this->service->briefOptionen($id));
+        return ResponseComposer::json($this->service->briefOptionen($id, $request->getQueryParam('vorgangId') ?: null));
     }
 }

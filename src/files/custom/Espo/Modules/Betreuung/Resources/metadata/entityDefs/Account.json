@@ -19,6 +19,19 @@
                 "Sonstige"
             ],
             "maxLength": 100
+        },
+        "paperlessKorrespondentId": {
+            "type": "int",
+            "readOnly": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true
+        },
+        "uebergeordnet": {
+            "type": "link",
+            "audited": true,
+            "tooltip": true
         }
     },
     "links": {
@@ -34,6 +47,16 @@
             "foreign": "institutionen",
             "entity": "Betreuter",
             "audited": false
+        },
+        "uebergeordnet": {
+            "type": "belongsTo",
+            "entity": "Account",
+            "foreign": "einheiten"
+        },
+        "einheiten": {
+            "type": "hasMany",
+            "entity": "Account",
+            "foreign": "uebergeordnet"
         }
     }
 }

@@ -10,6 +10,9 @@
             "select": false,
             "layout": "listSmall",
             "rowActionsView": "views/record/row-actions/relationship-no-unlink"
+        },
+        "dokumente": {
+            "layout": "listSmall"
         }
     },
     "bottomPanels": {
@@ -131,6 +134,14 @@
             "actionFunction": "schreiben",
             "checkVisibilityFunction": "isVerfuegbar",
             "iconClass": "fas fa-file-signature"
+        },
+        {
+            "name": "neuesTextdokument",
+            "label": "Neues Textdokument",
+            "handler": "betreuung:handlers/brief",
+            "actionFunction": "neuesDokument",
+            "checkVisibilityFunction": "isVerfuegbar",
+            "iconClass": "fas fa-file-alt"
         }
     ]
 }

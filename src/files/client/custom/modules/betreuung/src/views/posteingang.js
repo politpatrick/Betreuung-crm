@@ -43,8 +43,8 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     <button class="btn btn-default btn-sm" data-action="reload" title="Neu laden">
                         <span class="fas fa-sync-alt"></span> Aktualisieren</button>
                     {{#if isAdmin}}<button class="btn btn-default btn-sm" data-action="syncTags"
-                        title="paperless-Tags für alle betreuten Personen anlegen/aktualisieren">
-                        <span class="fas fa-tags"></span> Personen-Tags abgleichen</button>
+                        title="Personen-Tags und Adressbuch (Institutionen, Kontakte ↔ Korrespondenten) mit paperless abgleichen">
+                        <span class="fas fa-tags"></span> Mit paperless abgleichen</button>
                     <button class="btn btn-default btn-sm" data-action="setupWebhook"
                         title="Legt in paperless einen Workflow an, der für Bescheide mit Rechtsbehelfsbelehrung sofort eine Widerspruchsfrist erzeugt">
                         <span class="fas fa-bolt"></span> Fristen-Webhook einrichten</button>{{/if}}
@@ -253,10 +253,14 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             const select = (name, art, list, value) => `<div class="input-group">
                     <select class="form-control input-sm" name="${name}">${this.optionsHtml(list, value)}</select>
                     <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
-                        data-name="newOption" data-art="${art}" title="Neu in paperless anlegen">
+                        data-name="newOption" data-art="${art}"
+                        title="${art === 'correspondent' ? 'Neu im Adressbuch anlegen' : 'Neu in paperless anlegen'}">
                         <span class="fas fa-plus"></span></button></span>
                 </div>
                 <div class="input-group bt-new-option hidden" data-art="${art}">
+                    ${art === 'correspondent' ? `<span class="input-group-btn" style="width:1%">
+                        <select class="form-control input-sm" data-name="typ" style="width:auto">
+                            <option value="Account">Institution</option><option value="Contact">Kontakt</option></select></span>` : ''}
                     <input class="form-control input-sm" placeholder="Name" maxlength="128">
                     <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
                         data-name="createOption">Anlegen</button></span>
@@ -304,6 +308,27 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     <div class="form-group col-sm-6"><label>Dokumenttyp</label>
                         ${select('documentTypeId', 'documentType', this.options.documentTypes, r.documentTypeId)}</div>
                 </div>
+                <div class="form-group bt-ansprechpartner hidden">
+                    <label>Ansprechpartner/in <span class="bt-hint">(optional, wer bei der Institution zuständig ist)</span></label>
+                    <div class="input-group">
+                        <select class="form-control input-sm" name="ansprechpartnerId"><option value="">–</option></select>
+                        <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                            data-name="newAnsprechpartner" title="Neuen Ansprechpartner bei dieser Institution anlegen">
+                            <span class="fas fa-plus"></span></button></span>
+                    </div>
+                    <div class="input-group bt-new-ansprechpartner hidden" style="margin-top:4px">
+                        <input class="form-control input-sm" placeholder="Vor- und Nachname" maxlength="128">
+                        <span class="input-group-btn"><button type="button" class="btn btn-default btn-sm"
+                            data-name="createAnsprechpartner">Anlegen</button></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Empfänger</label>
+                    <select class="form-control input-sm" name="empfaenger">
+                        <option value="ich">an mich (Betreuer/in)</option>
+                        <option value="betreuter">an die betreute Person</option>
+                    </select>
+                </div>
                 <div class="form-group">
                     <label>Dokumentdatum</label>
                     <input type="date" class="form-control input-sm" name="created" value="${esc(r.dokumentDatum || '')}">
@@ -328,6 +353,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                         <div style="margin-top:6px">${auswahl('vorgangsart', '– Vorgangsart –', 'Vorgangsart')}</div>
                     </div>
                     <div class="bt-sub bt-vorgang-existing hidden">
+                        <div class="bt-hint bt-vorschlag hidden" style="margin-bottom:4px"></div>
                         <select class="form-control input-sm" name="vorgangId"><option value="">Erst Person wählen</option></select>
                     </div>
                 </div>
@@ -357,7 +383,8 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             const $f = this.$form;
             $f.find('[name="fristart"]').val('Widerspruchsfrist');
             this.formDoc = r;
-            this.touched = {title: false, taskDate: false};
+            this.touched = {title: false, taskDate: false, vorgang: false};
+            this.vorschlag = null;
             this.vorgangPrefix = '';
 
             if (r.autoFrist) {
@@ -374,11 +401,31 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             }
 
             $f.find('[name="vorgangMode"]').on('change', () => {
+                this.touched.vorgang = true;
                 this.toggleVorgang();
                 this.applySuggestions();
             });
             $f.find('[name="vorgangName"], [name="vorgangId"]').on('input change', () => this.applySuggestions());
-            $f.find('[name="betreuterId"]').on('change', () => this.toggleVorgang());
+            $f.find('[name="betreuterId"]').on('change', () => {
+                this.toggleVorgang();
+                this.vorgangVorschlagen();
+            });
+            $f.find('[name="correspondentId"]').on('change', () => {
+                this.ladeAnsprechpartner();
+                this.vorgangVorschlagen();
+            });
+            $f.find('[name="ansprechpartnerId"]').on('change', () => this.vorgangVorschlagen());
+            $f.find('[name="vorgangId"]').on('change', () => this.touched.vorgang = true);
+            $f.find('[data-name="newAnsprechpartner"]').on('click', () => {
+                $f.find('.bt-new-ansprechpartner').toggleClass('hidden').find('input').trigger('focus');
+            });
+            $f.find('[data-name="createAnsprechpartner"]').on('click', () => this.neuerAnsprechpartner());
+            $f.find('.bt-new-ansprechpartner input').on('keydown', e => {
+                if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    this.neuerAnsprechpartner();
+                }
+            });
             $f.find('[name="taskEnabled"]').on('change', e => {
                 $f.find('.bt-task').toggleClass('hidden', !e.currentTarget.checked);
             });
@@ -439,13 +486,20 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             this.applySuggestions();
             this.showFristAbweichung(standard);
+            this.ladeAnsprechpartner();
+            this.vorgangVorschlagen();
 
             $f.find('[name="betreuterId"]').trigger('focus');
         }
 
         optionsHtml(list, value) {
-            return '<option value="">–</option>' + list.map(o =>
-                `<option value="${o.id}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+            const option = o => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}</option>`;
+            const gruppen = [...new Set(list.map(o => o.gruppe).filter(Boolean))];
+
+            // Adressbuch: nach Institutionen und Kontakten gruppiert
+            return '<option value="">–</option>' + (gruppen.length
+                ? gruppen.map(g => `<optgroup label="${esc(g)}">${list.filter(o => o.gruppe === g).map(option).join('')}</optgroup>`).join('')
+                : list.map(option).join(''));
         }
 
         auswahlHtml(feld, value, placeholder) {
@@ -586,13 +640,15 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             const id = this.currentId;
             Espo.Ui.notify('Lege an …');
 
-            Espo.Ajax.postRequest('Betreuung/paperless/optionen', {art: art, name: name}).then(o => {
+            const typ = $box.find('[data-name="typ"]').val() || 'Account';
+
+            Espo.Ajax.postRequest('Betreuung/paperless/optionen', {art: art, name: name, typ: typ}).then(o => {
                 Espo.Ui.notify(false);
                 const list = this.options[listName];
 
                 if (!list.some(x => x.id === o.id)) {
                     list.push(o);
-                    list.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+                    list.sort((a, b) => (a.gruppe || '').localeCompare(b.gruppe || '') || a.name.localeCompare(b.name, 'de'));
                 }
 
                 if (this.currentId !== id) {
@@ -602,6 +658,95 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 this.$form.find(`[name="${field}"]`).html(this.optionsHtml(list, o.id));
                 $box.addClass('hidden').find('input').val('');
                 this.applySuggestions();
+            }).catch(xhr => this.handleError(xhr));
+        }
+
+        /**
+         * Ansprechpartner der gewählten Institution laden (bei Privatpersonen entfällt das Feld).
+         */
+        ladeAnsprechpartner(auswahl = null) {
+            const $f = this.$form;
+            const [typ, id] = ($f.find('[name="correspondentId"]').val() || '').split(':');
+            const $box = $f.find('.bt-ansprechpartner');
+            const $sel = $f.find('[name="ansprechpartnerId"]');
+
+            if (typ !== 'Account') {
+                $box.addClass('hidden');
+                $sel.html('<option value="">–</option>');
+
+                return;
+            }
+
+            $box.removeClass('hidden');
+            const docId = this.currentId;
+
+            Espo.Ajax.getRequest(`Account/${id}/contacts`, {select: 'id,name', orderBy: 'lastName', order: 'asc', maxSize: 200})
+                .then(r => {
+                    if (this.currentId !== docId) {
+                        return;
+                    }
+
+                    $sel.html('<option value="">–</option>' + r.list.map(c =>
+                        `<option value="${esc(c.id)}" ${c.id === auswahl ? 'selected' : ''}>${esc(c.name)}</option>`).join(''));
+                })
+                .catch(xhr => this.handleError(xhr));
+        }
+
+        neuerAnsprechpartner() {
+            const $f = this.$form;
+            const $box = $f.find('.bt-new-ansprechpartner');
+            const name = $box.find('input').val().trim();
+            const [typ, accountId] = ($f.find('[name="correspondentId"]').val() || '').split(':');
+
+            if (!name || typ !== 'Account') {
+                $box.find('input').trigger('focus');
+
+                return;
+            }
+
+            Espo.Ajax.postRequest('Betreuung/paperless/optionen', {art: 'ansprechpartner', name: name, accountId: accountId})
+                .then(k => {
+                    $box.addClass('hidden').find('input').val('');
+                    this.ladeAnsprechpartner(k.id);
+                })
+                .catch(xhr => this.handleError(xhr));
+        }
+
+        /**
+         * Vorgang vorschlagen (zuletzt Post von diesem Absender, Vorgang der Institution, Vorgang des
+         * Ansprechpartners) – nur solange die Vorgang-Auswahl nicht von Hand geändert wurde.
+         */
+        vorgangVorschlagen() {
+            const $f = this.$form;
+            const betreuterId = $f.find('[name="betreuterId"]').val();
+            const absender = $f.find('[name="correspondentId"]').val();
+            const docId = this.currentId;
+
+            if (!betreuterId || !absender || this.touched.vorgang) {
+                return;
+            }
+
+            Espo.Ajax.getRequest('Betreuung/vorgangVorschlag', {
+                betreuterId: betreuterId,
+                absender: absender,
+                ansprechpartnerId: $f.find('[name="ansprechpartnerId"]').val() || '',
+            }).then(r => {
+                if (this.currentId !== docId || this.touched.vorgang) {
+                    return;
+                }
+
+                this.vorschlag = r.vorschlag;
+
+                if (!r.vorschlag) {
+                    $f.find('.bt-vorschlag').addClass('hidden');
+
+                    return;
+                }
+
+                $f.find('[name="vorgangMode"][value="existing"]').prop('checked', true);
+                $f.find('.bt-vorschlag').removeClass('hidden')
+                    .html(`★ Vorschlag: <strong>${esc(r.vorschlag.name)}</strong> (${esc(r.vorschlag.grund)})`);
+                this.toggleVorgang();
             }).catch(xhr => this.handleError(xhr));
         }
 
@@ -642,6 +787,17 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     : !zu.length ? offen.map(option).join('')
                     : `<optgroup label="Offen">${offen.map(option).join('')}</optgroup>` +
                         `<optgroup label="Abgeschlossen">${zu.map(option).join('')}</optgroup>`);
+
+                // Vorschlag vorauswählen und mit ★ kennzeichnen
+                if (this.vorschlag && !this.touched.vorgang) {
+                    const $o = $sel.find(`option[value="${this.vorschlag.id}"]`);
+
+                    if ($o.length) {
+                        $sel.val(this.vorschlag.id);
+                        $o.text('★ ' + $o.text());
+                    }
+                }
+
                 this.applySuggestions();
             }).catch(xhr => this.handleError(xhr));
         }
@@ -671,6 +827,12 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 return;
             }
 
+            if (!val('correspondentId')) {
+                Espo.Ui.warning('Bitte einen Absender aus dem Adressbuch wählen (oder mit + anlegen).');
+
+                return;
+            }
+
             if (mode === 'existing' && !val('vorgangId')) {
                 Espo.Ui.warning('Bitte einen Vorgang auswählen.');
 
@@ -680,7 +842,9 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             const payload = {
                 betreuterId: betreuterId,
                 title: val('title'),
-                correspondentId: val('correspondentId') ? parseInt(val('correspondentId')) : null,
+                correspondentId: val('correspondentId') || null,
+                empfaenger: val('empfaenger'),
+                ansprechpartnerId: val('ansprechpartnerId') || null,
                 documentTypeId: val('documentTypeId') ? parseInt(val('documentTypeId')) : null,
                 created: val('created') || null,
                 vorgang: {mode: mode, name: val('vorgangName').replace(/\s*–\s*$/, ''), vorgangsart: val('vorgangsart'), id: val('vorgangId')},
@@ -729,13 +893,18 @@ define('betreuung:views/posteingang', ['view'], function (View) {
         }
 
         syncTags() {
-            Espo.Ui.notify('Gleiche Tags ab …');
+            Espo.Ui.notify('Gleiche mit paperless ab …');
 
             Espo.Ajax.postRequest('Betreuung/paperless/tagsAbgleichen').then(r => {
+                const a = r.adressbuch || {};
+                const text = `${r.count} Personen-Tags; Adressbuch: ${a.uebernommen || 0} Korrespondenten als Institution übernommen, `
+                    + `${a.verknuepft || 0} verknüpft, ${a.abgeglichen || 0} nach paperless übertragen`;
+
                 if (r.errors.length) {
-                    Espo.Ui.error(`${r.count} abgeglichen, Fehler: ${r.errors.join('; ')}`, true);
+                    Espo.Ui.error(`${text}. Fehler: ${r.errors.join('; ')}`, true);
                 } else {
-                    Espo.Ui.success(`${r.count} Personen-Tags abgeglichen`);
+                    Espo.Ui.success(text, true);
+                    Espo.Ajax.getRequest('Betreuung/paperless/optionen').then(o => this.options = o);
                 }
             }).catch(xhr => this.handleError(xhr));
         }

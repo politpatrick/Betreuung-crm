@@ -13,6 +13,14 @@
                 "Sonstige"
             ],
             "maxLength": 100
+        },
+        "paperlessKorrespondentId": {
+            "type": "int",
+            "readOnly": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true
         }
     },
     "links": {

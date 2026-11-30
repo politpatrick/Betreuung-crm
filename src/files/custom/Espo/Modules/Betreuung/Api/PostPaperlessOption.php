@@ -22,7 +22,7 @@ class PostPaperlessOption implements Action
         $data = $request->getParsedBody();
 
         return ResponseComposer::json(
-            $this->service->createOption((string) ($data->art ?? ''), (string) ($data->name ?? ''))
+            $this->service->createOption((string) ($data->art ?? ''), (string) ($data->name ?? ''), (string) ($data->typ ?? 'Account'), isset($data->accountId) ? (string) $data->accountId : null)
         );
     }
 }

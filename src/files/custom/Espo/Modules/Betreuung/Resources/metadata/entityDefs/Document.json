@@ -8,6 +8,69 @@
             "layoutDetailDisabled": true,
             "layoutMassUpdateDisabled": true,
             "layoutFiltersDisabled": true
+        },
+        "file": {
+            "required": false
+        },
+        "betreute": {
+            "type": "linkMultiple",
+            "required": true,
+            "audited": true
+        },
+        "vorgang": {
+            "type": "link",
+            "audited": true
+        },
+        "richtung": {
+            "type": "enum",
+            "options": [
+                "Eingang",
+                "Ausgang",
+                "Intern"
+            ],
+            "default": "Ausgang",
+            "audited": true,
+            "style": {
+                "Eingang": "info",
+                "Ausgang": "success",
+                "Intern": "default"
+            }
+        },
+        "absender": {
+            "type": "linkParent",
+            "entityList": [
+                "Account",
+                "Contact",
+                "Betreuter",
+                "User"
+            ],
+            "required": true,
+            "audited": true
+        },
+        "empfaenger": {
+            "type": "linkParent",
+            "entityList": [
+                "Account",
+                "Contact",
+                "Betreuter",
+                "User"
+            ],
+            "required": true,
+            "audited": true
+        },
+        "dokumentDatum": {
+            "type": "date",
+            "audited": true
+        },
+        "paperlessId": {
+            "type": "int",
+            "readOnly": true,
+            "view": "betreuung:views/document/fields/paperless-id"
+        },
+        "ansprechpartner": {
+            "type": "link",
+            "audited": true,
+            "tooltip": true
         }
     },
     "links": {
@@ -17,6 +80,40 @@
             "foreign": "dokumente",
             "entity": "Betreuter",
             "audited": false
+        },
+        "vorgang": {
+            "type": "belongsTo",
+            "entity": "Case",
+            "foreign": "dokumente"
+        },
+        "absender": {
+            "type": "belongsToParent",
+            "entityList": [
+                "Account",
+                "Contact",
+                "Betreuter",
+                "User"
+            ]
+        },
+        "empfaenger": {
+            "type": "belongsToParent",
+            "entityList": [
+                "Account",
+                "Contact",
+                "Betreuter",
+                "User"
+            ]
+        },
+        "ansprechpartner": {
+            "type": "belongsTo",
+            "entity": "Contact"
+        }
+    },
+    "indexes": {
+        "paperlessId": {
+            "columns": [
+                "paperlessId"
+            ]
         }
     }
 }

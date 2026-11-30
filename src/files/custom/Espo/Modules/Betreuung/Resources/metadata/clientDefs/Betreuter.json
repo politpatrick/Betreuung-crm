@@ -63,7 +63,7 @@
             "selectPrimaryFilterName": null
         },
         "dokumente": {
-            "layout": null,
+            "layout": "listSmall",
             "selectPrimaryFilterName": null
         },
         "abrechnungen": {
@@ -81,6 +81,14 @@
             "actionFunction": "schreiben",
             "checkVisibilityFunction": "isVerfuegbar",
             "iconClass": "fas fa-file-signature"
+        },
+        {
+            "name": "neuesTextdokument",
+            "label": "Neues Textdokument",
+            "handler": "betreuung:handlers/brief",
+            "actionFunction": "neuesDokument",
+            "checkVisibilityFunction": "isVerfuegbar",
+            "iconClass": "fas fa-file-alt"
         }
     ]
 }

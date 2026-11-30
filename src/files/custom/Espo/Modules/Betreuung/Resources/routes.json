@@ -90,5 +90,15 @@
         "route": "/Betreuung/brief",
         "method": "post",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostBrief"
+    },
+    {
+        "route": "/Betreuung/dokument/:id/ablegen",
+        "method": "post",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\PostDokumentAblegen"
+    },
+    {
+        "route": "/Betreuung/vorgangVorschlag",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetVorgangVorschlag"
     }
 ]

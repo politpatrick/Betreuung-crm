@@ -18,6 +18,7 @@ use Espo\Entities\User;
 use Espo\Modules\Betreuung\Tools\Fristen\FristRechner;
 use Espo\Modules\Betreuung\Tools\Fristen\WebhookService;
 use Espo\Modules\Betreuung\Tools\Paperless\Client;
+use Espo\Modules\Betreuung\Tools\Paperless\KorrespondentSync;
 use Espo\Modules\Betreuung\Tools\Paperless\TagSync;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
@@ -31,6 +32,9 @@ class Service
     public const SCOPE = 'BetreuungPosteingang';
 
     private const LIST_FIELDS = 'id,title,created,added,tags,correspondent,document_type,original_file_name,page_count';
+
+    /** Tag an Dokumenten, die EspoCRM selbst in paperless abgelegt hat (nicht Posteingang, keine Frist). */
+    public const ABLAGE_TAG = 'EspoCRM-Ablage';
 
     /** paperless-Feld am Dokument mit der EspoCRM-ID des Vorgangs. */
     private const VORGANG_FIELD = 'EspoCRM-Vorgang';
@@ -46,6 +50,7 @@ class Service
         private DokumentDatum $dokumentDatum,
         private Metadata $metadata,
         private DataManager $dataManager,
+        private KorrespondentSync $korrespondenten,
     ) {}
 
     /**
@@ -56,12 +61,14 @@ class Service
     {
         $this->checkAccess();
 
-        $data = $this->client->json('GET', 'documents/', [
+        $ablage = $this->client->tagId(self::ABLAGE_TAG);
+        $data = $this->client->json('GET', 'documents/', array_filter([
+            'tags__id__none' => $ablage,
             'is_in_inbox' => 'true',
             'ordering' => 'added',
             'page_size' => 100,
             'fields' => self::LIST_FIELDS,
-        ]);
+        ]));
 
         $list = $data['results'] ?? [];
         $allTagIds = array_merge([], ...array_map(fn ($d) => $d['tags'] ?? [], $list));
@@ -117,7 +124,9 @@ class Service
             'document' => $doc,
             'excerpt' => mb_substr($content, 0, 600),
             'betreute' => $persons,
-            'correspondentId' => $doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null),
+            'correspondentId' => $this->wert($this->korrespondenten->eintragFuer(
+                $doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null)
+            )),
             'documentTypeId' => $doc['document_type'] ?? ($suggestions['document_types'][0] ?? null),
             'dates' => $suggestions['dates'] ?? [],
             'dokumentDatum' => $erkannt ?? $paperlessDatum,
@@ -147,9 +156,34 @@ class Service
         $this->checkAccess();
 
         $map = fn (array $item) => ['id' => $item['id'], 'name' => $item['name']];
+        $adressbuch = [];
+
+        // Absender: Institutionen/Einheiten und Privatpersonen; Ansprechpartner wählt man separat.
+        if ($this->acl->checkScope('Account', Acl\Table::ACTION_READ)) {
+            $namen = [];
+            $institutionen = iterator_to_array($this->entityManager->getRDBRepository('Account')->order('name')->find());
+
+            foreach ($institutionen as $e) {
+                $namen[$e->getId()] = $e->get('name');
+            }
+
+            foreach ($institutionen as $e) {
+                $oben = $namen[$e->get('uebergeordnetId')] ?? null;
+                $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $oben ? "$oben – " . $e->get('name') : $e->get('name'),
+                    'gruppe' => 'Institutionen'];
+            }
+
+            usort($adressbuch, fn ($a, $b) => strcoll($a['name'], $b['name']));
+        }
+
+        if ($this->acl->checkScope('Contact', Acl\Table::ACTION_READ)) {
+            foreach ($this->entityManager->getRDBRepository('Contact')->where(['accountId' => null])->order('lastName')->find() as $e) {
+                $adressbuch[] = ['id' => 'Contact:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Privatpersonen'];
+            }
+        }
 
         return (object) [
-            'correspondents' => array_map($map, $this->client->all('correspondents/', ['ordering' => 'name'])),
+            'correspondents' => $adressbuch,
             'documentTypes' => array_map($map, $this->client->all('document_types/', ['ordering' => 'name'])),
         ];
     }
@@ -162,15 +196,23 @@ class Service
      * @throws Forbidden
      * @throws Error
      */
-    public function createOption(string $art, string $name): array
+    public function createOption(string $art, string $name, string $typ = 'Account', ?string $accountId = null): array
     {
         $this->checkAccess();
+
+        if ($art === 'ansprechpartner') {
+            return $this->neuerAnsprechpartner(mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 128), (string) $accountId);
+        }
 
         $path = ['correspondent' => 'correspondents/', 'documentType' => 'document_types/'][$art] ?? null;
         $name = mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 128);
 
         if (!$path || $name === '') {
             throw new BadRequest('Bitte einen Namen angeben.');
+        }
+
+        if ($art === 'correspondent') {
+            return $this->neuerAdressbuchEintrag(in_array($typ, KorrespondentSync::TYPEN, true) ? $typ : 'Account', $name);
         }
 
         $existing = $this->client->json('GET', $path, ['name__iexact' => $name, 'fields' => 'id,name']);
@@ -245,6 +287,19 @@ class Service
 
         $vorgang = $data->vorgang ?? (object) ['mode' => 'none'];
         $task = $data->task ?? null;
+        $absender = $this->beteiligter((string) ($data->correspondentId ?? ''));
+
+        if (!$absender) {
+            throw new BadRequest('Bitte einen Absender aus dem Adressbuch wählen.');
+        }
+
+        $empfaenger = ($data->empfaenger ?? 'ich') === 'betreuter' ? $betreuter : $this->user;
+        $ansprechpartner = !empty($data->ansprechpartnerId)
+            ? $this->entityManager->getEntityById('Contact', (string) $data->ansprechpartnerId) : null;
+
+        if ($ansprechpartner && !$this->acl->checkEntityRead($ansprechpartner)) {
+            $ansprechpartner = null;
+        }
 
         if (($vorgang->mode ?? 'none') === 'new' && !$this->acl->checkScope('Case', Acl\Table::ACTION_CREATE)) {
             throw new Forbidden('Keine Berechtigung, Vorgänge anzulegen.');
@@ -277,9 +332,7 @@ class Service
             $patch['title'] = mb_substr($title, 0, 128);
         }
 
-        if (property_exists($data, 'correspondentId')) {
-            $patch['correspondent'] = $data->correspondentId ? (int) $data->correspondentId : null;
-        }
+        $patch['correspondent'] = $absender->get('paperlessKorrespondentId') ?: $this->korrespondenten->sync($absender);
 
         if (property_exists($data, 'documentTypeId')) {
             $patch['document_type'] = $data->documentTypeId ? (int) $data->documentTypeId : null;
@@ -313,6 +366,9 @@ class Service
                 'assignedUserId' => $this->user->getId(),
                 'teamsIds' => $teamsIds,
                 'description' => "Schriftstück: $title\n$docUrl",
+                // Institution und Ansprechpartner am Vorgang: Grundlage für spätere Vorgangsvorschläge
+                'accountId' => $absender->getEntityType() === 'Account' ? $absender->getId() : null,
+                'contactsIds' => $ansprechpartner ? [$ansprechpartner->getId()] : [],
             ]);
         } elseif (($vorgang->mode ?? 'none') === 'existing' && !empty($vorgang->id)) {
             $case = $this->entityManager->getEntityById('Case', (string) $vorgang->id);
@@ -426,7 +482,205 @@ class Service
             ]);
         }
 
+        // 5. Dokument in EspoCRM (Datei bleibt in paperless).
+        $dokument = $this->entityManager->getRDBRepository('Document')->where(['paperlessId' => $id])->findOne()
+            ?? $this->entityManager->getNewEntity('Document');
+        $dokument->set([
+            'name' => $title,
+            'status' => 'Active',
+            'paperlessId' => $id,
+            'betreuteIds' => [$betreuter->getId()],
+            'vorgangId' => $case?->getId(),
+            'richtung' => 'Eingang',
+            'absenderType' => $absender->getEntityType(),
+            'absenderId' => $absender->getId(),
+            'empfaengerType' => $empfaenger->getEntityType(),
+            'empfaengerId' => $empfaenger->getId(),
+            'ansprechpartnerId' => $ansprechpartner?->getId(),
+            'dokumentDatum' => $patch['created'] ?? null,
+            'assignedUserId' => $this->user->getId(),
+            'teamsIds' => $teamsIds,
+            'description' => $docUrl,
+        ]);
+        $this->entityManager->saveEntity($dokument);
+        $result->documentId = $dokument->getId();
+
         return $result;
+    }
+
+    /**
+     * Neuer Kontakt bei einer Institution (Ansprechpartner/in). Bekommt keinen eigenen Korrespondenten.
+     *
+     * @return array{id: string, name: string}
+     * @throws BadRequest
+     * @throws Forbidden
+     */
+    private function neuerAnsprechpartner(string $name, string $accountId): array
+    {
+        $institution = $accountId !== '' ? $this->entityManager->getEntityById('Account', $accountId) : null;
+
+        if ($name === '' || !$institution || !$this->acl->checkEntityRead($institution)) {
+            throw new BadRequest('Bitte Name und Institution angeben.');
+        }
+
+        if (!$this->acl->checkScope('Contact', Acl\Table::ACTION_CREATE)) {
+            throw new Forbidden('Keine Berechtigung, Kontakte anzulegen.');
+        }
+
+        $teile = preg_split('/\s+/u', $name);
+        $nachname = array_pop($teile);
+        $kontakt = $this->entityManager->createEntity('Contact', [
+            'firstName' => implode(' ', $teile) ?: null,
+            'lastName' => $nachname,
+            'accountId' => $institution->getId(),
+            'rolle' => 'Sachbearbeiter/in',
+            'assignedUserId' => $this->user->getId(),
+        ]);
+
+        return ['id' => $kontakt->getId(), 'name' => (string) $kontakt->get('name')];
+    }
+
+    /**
+     * Vorgangsvorschlag für ein Schreiben: 1. Vorgang, dem zuletzt Post von diesem Absender (oder seiner
+     * Organisation) für diese Person zugeordnet wurde; 2. offener Vorgang der Person mit dieser Institution;
+     * 3. offener Vorgang, in dem der Ansprechpartner Kontakt ist.
+     *
+     * @return ?array{id: string, name: string, grund: string}
+     * @throws Forbidden
+     */
+    public function vorgangVorschlag(string $betreuterId, string $absender, ?string $ansprechpartnerId): ?array
+    {
+        $this->checkAccess();
+
+        $person = $this->entityManager->getEntityById('Betreuter', $betreuterId);
+        $abs = $this->beteiligter($absender);
+
+        if (!$person || !$this->acl->checkEntityRead($person) || !$abs) {
+            return null;
+        }
+
+        $familie = $abs->getEntityType() === 'Account' ? $this->organisation($abs) : [];
+        $offen = ['betreuterId' => $person->getId(), 'status!=' => ['Closed', 'Rejected', 'Duplicate']];
+        $vorschlag = fn (?Entity $case, string $grund) => $case && $this->acl->checkEntityRead($case)
+            ? ['id' => $case->getId(), 'name' => (string) $case->get('name'), 'grund' => $grund] : null;
+
+        // 1. zuletzt zugeordnete Post dieses Absenders
+        $dokumente = $this->entityManager->getRDBRepository('Document')
+            ->distinct()
+            ->join('betreute')
+            ->where([
+                'betreute.id' => $person->getId(),
+                'vorgangId!=' => null,
+                'absenderType' => $abs->getEntityType(),
+                'absenderId' => $familie ?: [$abs->getId()],
+            ])
+            ->order('createdAt', 'DESC')
+            ->limit(0, 1)
+            ->find();
+
+        foreach ($dokumente as $d) {
+            $treffer = $vorschlag($this->entityManager->getEntityById('Case', $d->get('vorgangId')), 'zuletzt Post von diesem Absender');
+
+            if ($treffer) {
+                return $treffer;
+            }
+        }
+
+        // 2. offener Vorgang mit dieser Institution
+        if ($familie) {
+            $treffer = $vorschlag($this->entityManager->getRDBRepository('Case')
+                ->where($offen + ['accountId' => $familie])->order('createdAt', 'DESC')->findOne(), 'Vorgang mit dieser Institution');
+
+            if ($treffer) {
+                return $treffer;
+            }
+        }
+
+        // 3. offener Vorgang mit diesem Ansprechpartner
+        if ($ansprechpartnerId) {
+            $treffer = $vorschlag($this->entityManager->getRDBRepository('Case')
+                ->distinct()->join('contacts')
+                ->where($offen + ['contacts.id' => $ansprechpartnerId])->order('createdAt', 'DESC')->findOne(), 'Vorgang mit diesem Ansprechpartner');
+
+            if ($treffer) {
+                return $treffer;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Institution mit übergeordneter Organisation und allen Einheiten (eine Ebene darunter).
+     *
+     * @return string[]
+     */
+    private function organisation(Entity $account): array
+    {
+        $wurzel = $account->get('uebergeordnetId') ?: $account->getId();
+        $ids = [$wurzel];
+
+        foreach ($this->entityManager->getRDBRepository('Account')->select(['id'])->where(['uebergeordnetId' => $wurzel])->find() as $e) {
+            $ids[] = $e->getId();
+        }
+
+        return array_values(array_unique(array_merge($ids, [$account->getId()])));
+    }
+
+    /**
+     * „Typ:id“ aus dem Formular → lesbarer Eintrag des Adressbuchs.
+     */
+    private function beteiligter(string $wert): ?Entity
+    {
+        [$typ, $id] = array_pad(explode(':', $wert, 2), 2, '');
+
+        if (!in_array($typ, KorrespondentSync::TYPEN, true) || $id === '') {
+            return null;
+        }
+
+        $e = $this->entityManager->getEntityById($typ, $id);
+
+        return $e && $this->acl->checkEntityRead($e) ? $e : null;
+    }
+
+    private function wert(?Entity $e): ?string
+    {
+        return $e ? $e->getEntityType() . ':' . $e->getId() : null;
+    }
+
+    /**
+     * Neue Institution bzw. neuer Kontakt aus dem Posteingang (gleichnamige werden wiederverwendet).
+     *
+     * @return array{id: string, name: string, gruppe: string}
+     * @throws Forbidden
+     * @throws Error
+     */
+    private function neuerAdressbuchEintrag(string $typ, string $name): array
+    {
+        if (!$this->acl->checkScope($typ, Acl\Table::ACTION_CREATE)) {
+            throw new Forbidden('Keine Berechtigung, Einträge im Adressbuch anzulegen.');
+        }
+
+        $gruppe = $typ === 'Account' ? 'Institutionen' : 'Privatpersonen';
+
+        if ($typ === 'Account') {
+            $e = $this->entityManager->getRDBRepository('Account')->where(['name' => $name])->findOne()
+                ?? $this->entityManager->createEntity('Account', ['name' => $name, 'assignedUserId' => $this->user->getId()]);
+        } else {
+            $teile = preg_split('/\s+/u', $name);
+            $nachname = array_pop($teile);
+            $e = $this->entityManager->createEntity('Contact', [
+                'firstName' => implode(' ', $teile) ?: null,
+                'lastName' => $nachname,
+                'assignedUserId' => $this->user->getId(),
+            ]);
+        }
+
+        if (!$e->get('paperlessKorrespondentId')) {
+            $this->korrespondenten->sync($e);
+        }
+
+        return ['id' => "$typ:" . $e->getId(), 'name' => (string) $e->get('name'), 'gruppe' => $gruppe];
     }
 
     /**
@@ -455,7 +709,9 @@ class Service
             }
         }
 
-        return (object) ['count' => $count, 'errors' => $errors];
+        $adressbuch = $this->korrespondenten->abgleichen();
+
+        return (object) ['count' => $count, 'errors' => array_merge($errors, $adressbuch['fehler']), 'adressbuch' => $adressbuch];
     }
 
     private function getOpenAutoTask(int $docId): ?Entity
@@ -666,6 +922,16 @@ class Service
     }
 
     private ?int $vorgangFieldId = null;
+
+    /**
+     * Id des paperless-Felds „EspoCRM-Vorgang“ (wird bei Bedarf angelegt).
+     *
+     * @throws Error
+     */
+    public function vorgangFeldId(): int
+    {
+        return $this->getVorgangFieldId();
+    }
 
     /**
      * @return ($create is true ? int : ?int)

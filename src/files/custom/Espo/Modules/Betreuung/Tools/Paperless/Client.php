@@ -85,6 +85,75 @@ class Client
     }
 
     /**
+     * Id eines Tags nach Namen, auf Wunsch angelegt (für alle sichtbar).
+     *
+     * @throws Error
+     */
+    public function tagId(string $name, bool $anlegen = false): ?int
+    {
+        $tag = $this->json('GET', 'tags/', ['name__iexact' => $name, 'page_size' => 1])['results'][0] ?? null;
+
+        if (!$tag && $anlegen) {
+            $tag = $this->json('POST', 'tags/', [], ['name' => $name, 'matching_algorithm' => 0, 'owner' => null, 'color' => '#7f8c8d']);
+        }
+
+        return $tag ? (int) $tag['id'] : null;
+    }
+
+    /**
+     * Datei hochladen (multipart), z. B. documents/post_document/.
+     *
+     * @param array<string, scalar|list<scalar>> $felder
+     * @return string Antwort (bei post_document die Task-ID)
+     * @throws Error
+     */
+    public function upload(string $path, string $dateiname, string $inhalt, array $felder): string
+    {
+        $integration = $this->entityManager->getEntityById('Integration', 'Paperless');
+
+        if (!$integration || !$integration->get('enabled')) {
+            throw new Error('paperless-ngx ist nicht verbunden (Administration → Integrationen → paperless-ngx).');
+        }
+
+        // Multipart von Hand: paperless erwartet wiederholte Felder (tags=1&tags=2), was PHPs Array-Form nicht kann.
+        $grenze = 'betreuung' . bin2hex(random_bytes(8));
+        $teile = [];
+
+        foreach ($felder as $k => $v) {
+            foreach ((array) $v as $einzeln) {
+                $teile[] = "--$grenze\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$einzeln\r\n";
+            }
+        }
+
+        $name = str_replace(['"', "\r", "\n"], '', $dateiname);
+        $teile[] = "--$grenze\r\nContent-Disposition: form-data; name=\"document\"; filename=\"$name\"\r\n"
+            . "Content-Type: application/octet-stream\r\n\r\n$inhalt\r\n";
+        $body = implode('', $teile) . "--$grenze--\r\n";
+
+        $ch = curl_init(rtrim((string) $integration->get('url'), '/') . '/api/' . ltrim($path, '/'));
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json; version=' . self::API_VERSION,
+                'Authorization: Token ' . $integration->get('token'),
+                "Content-Type: multipart/form-data; boundary=$grenze",
+            ],
+            CURLOPT_TIMEOUT => 120,
+        ]);
+
+        $raw = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($raw === false || $status >= 400) {
+            throw new Error("paperless-ngx: Hochladen fehlgeschlagen (HTTP $status) " . mb_substr((string) $raw, 0, 300));
+        }
+
+        return trim((string) $raw, "\" \n");
+    }
+
+    /**
      * @return array{string, string} [contentType, body]
      * @throws Error
      */

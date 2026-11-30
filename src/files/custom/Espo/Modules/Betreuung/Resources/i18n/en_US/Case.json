@@ -6,7 +6,8 @@
         "abrechnungAb": "Eigene Bestellung ab",
         "betreuungEnde": "Betreuung/Amt endet am",
         "abrechnungsvorlage": "Abrechnungsvorlage",
-        "abrechnungen": "Vergütungsabrechnungen"
+        "abrechnungen": "Vergütungsabrechnungen",
+        "dokumente": "Dokumente"
     },
     "options": {
         "vorgangsart": {
@@ -31,7 +32,8 @@
     "links": {
         "betreuter": "Betreute Person",
         "abrechnungsvorlage": "Abrechnungsvorlage",
-        "abrechnungen": "Vergütungsabrechnungen"
+        "abrechnungen": "Vergütungsabrechnungen",
+        "dokumente": "Dokumente"
     },
     "tooltips": {
         "betreuungBeginn": "Wirksamwerden der ersten Bestellung (§ 287 FamFG). Maßgeblich für die Dauer der Betreuung (§ 9 Abs. 2 VBVG), auch nach einem Betreuerwechsel.",

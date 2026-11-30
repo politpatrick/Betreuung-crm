@@ -1,9 +1,33 @@
 {
     "fields": {
         "betreute": "Betreute Personen",
-        "onlyofficeKey": "ONLYOFFICE-Sitzung"
+        "onlyofficeKey": "ONLYOFFICE-Sitzung",
+        "vorgang": "Vorgang",
+        "richtung": "Richtung",
+        "absender": "Absender",
+        "empfaenger": "Empfänger",
+        "dokumentDatum": "Dokumentdatum",
+        "paperlessId": "paperless",
+        "ansprechpartner": "Ansprechpartner/in"
     },
     "links": {
-        "betreute": "Betreute Personen"
+        "betreute": "Betreute Personen",
+        "vorgang": "Vorgang",
+        "absender": "Absender",
+        "empfaenger": "Empfänger",
+        "ansprechpartner": "Ansprechpartner/in"
+    },
+    "options": {
+        "richtung": {
+            "Eingang": "Eingang",
+            "Ausgang": "Ausgang",
+            "Intern": "Intern"
+        }
+    },
+    "tooltips": {
+        "betreute": "Jedes Dokument gehört zu mindestens einer betreuten Person.",
+        "absender": "Institution bzw. Organisationseinheit, bei Privatleuten der Kontakt; bei eigenen Briefen du (Benutzer).",
+        "paperlessId": "Nummer des Dokuments in paperless-ngx. Scans liegen dort; Briefe kommen mit „In paperless ablegen“ dorthin.",
+        "ansprechpartner": "Wer bei der Institution zuständig ist bzw. unterschrieben hat (Kontakt der Institution). Bei Briefen: „z. Hd.“."
     }
 }

@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.6.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.6.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.7.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -65,6 +65,7 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 | Aufgabe | Feld *Fristart* |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
+| **Dokumente** (neu in 1.7) | Jedes Dokument gehört zu einer betreuten Person und hat Absender, Empfänger, Richtung (Eingang/Ausgang), optional Vorgang. Scans werden beim Zuordnen im Posteingang zu Dokumenten, Briefe lassen sich mit **In paperless ablegen** archivieren. Institutionen und Kontakte sind zugleich die Korrespondenten in paperless (siehe unten) |
 | **Briefe und ONLYOFFICE** (neu in 1.6) | *Brief schreiben* an Person und Vorgang aus Word-Vorlagen mit Platzhaltern, Bearbeiten von Word-, Excel- und PowerPoint-Dateien im Browser mit ONLYOFFICE Docs (Community Edition, kostenlos) |
 | **Vergütung** (neu in 1.6) | Vorgang *Rechtliche Betreuung* je Person, Abrechnungsvorlagen nach VBVG 2026 (Stufe 1 und 2, Verein) und § 1878 BGB, Vergütungsabrechnung je Quartal mit PDF-Antrag, Aufgaben vor dem Erlöschen (siehe unten) |
 | **Offene Fristen** (neu in 1.4) | Panel an der betreuten Person: alle offenen Aufgaben der Person **und ihrer Vorgänge**, nach Fälligkeit, Überfälliges rot |
@@ -188,6 +189,52 @@ setzen und am Vorgang die neue Vorlage wählen. Bereits beantragte Abrechnungen 
 
 Die Berechnung ersetzt nicht die eigene Prüfung. Maßgeblich ist, was das Betreuungsgericht festsetzt.
 
+## Dokumente, Adressbuch und paperless
+
+**Ein Dokument** in EspoCRM hat immer: betreute Person(en), **Absender**, **Empfänger** (jeweils Institution, Kontakt,
+betreute Person oder Benutzer), **Richtung** (Eingang, Ausgang, Intern), Dokumentdatum und optional einen **Vorgang**.
+Es erscheint an der Person und am Vorgang unter *Dokumente*.
+
+- **Scans:** Beim Zuordnen im Posteingang entsteht das Dokument automatisch (Richtung Eingang, Absender aus dem
+  Adressbuch, Empfänger du oder die betreute Person). Die Datei bleibt in paperless; am Dokument öffnet *paperless*
+  die PDF-Vorschau.
+- **Briefe:** *Brief schreiben* legt ein Dokument (Ausgang) mit Absender, Empfänger und Vorgang an; daraus füllt
+  der Standardbrief Briefkopf und Anschrift.
+- **In paperless ablegen** (Menü am Dokument): Office-Dateien werden über ONLYOFFICE in PDF umgewandelt und mit
+  Personen-Tag, Korrespondent (bei Eingang der Absender, sonst der Empfänger), Vorgang und Datum in paperless
+  abgelegt. Das Tag *EspoCRM-Ablage* sorgt dafür, dass das Dokument nicht im Posteingang erscheint und keine
+  Widerspruchsfrist auslöst. Abgelegt wird bewusst per Knopf, damit Entwürfe nicht im Archiv landen.
+
+**Adressbuch: Organisation, Einheit, Ansprechpartner, Privatperson**
+
+| Was | In EspoCRM | Beispiel |
+|---|---|---|
+| Organisation | Institution | Jobcenter Kreis Steinfurt |
+| Organisationseinheit | Institution mit *Gehört zu* | Geschäftsstelle Rheine (gehört zu Jobcenter Kreis Steinfurt) |
+| Ansprechpartner/in | Kontakt **mit** Institution (Funktion, Durchwahl) | Frau Schulz, Leistungsabteilung |
+| Privatperson | Kontakt **ohne** Institution, mit *Rolle* | Tochter, privater Vermieter |
+
+Absender und Empfänger eines Schreibens sind Institution bzw. Einheit oder Privatperson; wer zuständig ist oder
+unterschrieben hat, steht als *Ansprechpartner/in* am Dokument. Briefe an Ansprechpartner gehen an die Anschrift der
+Institution mit „z. Hd.“.
+
+**Adressbuch = Korrespondenten.** Institutionen, Einheiten („Organisation – Einheit“) und Privatpersonen haben in
+paperless je einen Korrespondenten; Ansprechpartner laufen über ihre Institution (bekommt ein Kontakt eine
+Institution, wird ein früherer eigener Korrespondent mit dem der Institution zusammengeführt). Neue oder umbenannte
+Einträge werden automatisch übertragen. Im Posteingang wählst du den Absender aus dem Adressbuch, bei Institutionen
+optional den Ansprechpartner; mit **+** legst du beides direkt an. paperless lernt aus den Zuordnungen und schlägt
+den Absender bei neuen Scans vor.
+
+**Vorgangsvorschlag im Posteingang** (★, solange du die Vorgang-Auswahl nicht änderst):
+1. der Vorgang, dem zuletzt Post von diesem Absender (oder seiner Organisation) für die Person zugeordnet wurde,
+2. ein offener Vorgang der Person mit dieser Institution bzw. Organisation (Feld *Firma* am Vorgang),
+3. ein offener Vorgang, in dem der Ansprechpartner als Kontakt eingetragen ist.
+
+Ein im Posteingang neu angelegter Vorgang bekommt Absender-Institution und Ansprechpartner, damit die Vorschläge
+mit der Zeit treffsicherer werden.
+**Mit paperless abgleichen** (Posteingang, Admin) gleicht Personen-Tags und Adressbuch ab und übernimmt
+Korrespondenten, die es nur in paperless gibt, als Institution.
+
 ## Briefe und ONLYOFFICE
 
 [ONLYOFFICE Docs](https://github.com/ONLYOFFICE/DocumentServer) Community Edition ist kostenlos (AGPL-3.0),
@@ -203,6 +250,11 @@ läuft auf dem eigenen Rechner oder Server und erlaubt bis zu 20 gleichzeitige V
 
 Auf einem Server läuft dieselbe Compose-Datei (`tools/dienste/compose.yaml`); die Adressen sind dann die
 öffentlichen Adressen von Document Server und EspoCRM, am besten mit HTTPS.
+
+**Neues Textdokument** (ohne Word-Vorlage hochzuladen): an der betreuten Person oder am Vorgang im Menü **▾** oder in
+der Liste *Dokumente* oben. Titel, Absender und Empfänger wählen (für Aktennotizen und Berichte „Ich (intern)“, dann
+ist die Richtung *Intern*); es entsteht ein leeres Word-Dokument (A4), das sich in ONLYOFFICE öffnet. Aus der
+Dokumentliste wählst du die betreute Person im Formular.
 
 **Brief schreiben**
 

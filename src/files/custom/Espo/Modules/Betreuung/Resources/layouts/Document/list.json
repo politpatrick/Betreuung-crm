@@ -1,0 +1,30 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "betreute",
+        "width": 15
+    },
+    {
+        "name": "richtung",
+        "width": 9
+    },
+    {
+        "name": "absender",
+        "width": 15
+    },
+    {
+        "name": "empfaenger",
+        "width": 15
+    },
+    {
+        "name": "dokumentDatum",
+        "width": 10
+    },
+    {
+        "name": "paperlessId",
+        "width": 8
+    }
+]

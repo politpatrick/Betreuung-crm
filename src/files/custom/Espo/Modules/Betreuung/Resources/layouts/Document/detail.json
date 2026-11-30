@@ -1,0 +1,57 @@
+[
+    {
+        "label": "",
+        "rows": [
+            [
+                {
+                    "name": "name",
+                    "fullWidth": true
+                }
+            ],
+            [
+                {
+                    "name": "betreute"
+                },
+                {
+                    "name": "vorgang"
+                }
+            ],
+            [
+                {
+                    "name": "richtung"
+                },
+                {
+                    "name": "dokumentDatum"
+                }
+            ],
+            [
+                {
+                    "name": "absender"
+                },
+                {
+                    "name": "empfaenger"
+                }
+            ],
+            [
+                {
+                    "name": "ansprechpartner"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "file"
+                },
+                {
+                    "name": "paperlessId"
+                }
+            ],
+            [
+                {
+                    "name": "description",
+                    "fullWidth": true
+                }
+            ]
+        ]
+    }
+]

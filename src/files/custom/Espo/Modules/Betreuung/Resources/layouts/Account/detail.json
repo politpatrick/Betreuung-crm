@@ -14,7 +14,9 @@
                 {
                     "name": "institutionsart"
                 },
-                false
+                {
+                    "name": "uebergeordnet"
+                }
             ],
             [
                 {
