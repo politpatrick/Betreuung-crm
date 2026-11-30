@@ -51,11 +51,11 @@
             "selectPrimaryFilterName": null
         },
         "institutionen": {
-            "layout": null,
+            "layout": "listForBetreuter",
             "selectPrimaryFilterName": null
         },
         "kontakte": {
-            "layout": null,
+            "layout": "listForBetreuter",
             "selectPrimaryFilterName": null
         },
         "vorgaenge": {
@@ -89,6 +89,16 @@
             "actionFunction": "neuesDokument",
             "checkVisibilityFunction": "isVerfuegbar",
             "iconClass": "fas fa-file-alt"
+        },
+        {
+            "name": "panelsAnordnen",
+            "label": "Panels anordnen",
+            "handler": "betreuung:handlers/panels",
+            "actionFunction": "anordnen",
+            "iconClass": "fas fa-sort"
         }
-    ]
+    ],
+    "recordViews": {
+        "detail": "betreuung:views/betreuter/record/detail"
+    }
 }

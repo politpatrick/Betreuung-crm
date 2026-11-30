@@ -1,0 +1,5 @@
+{
+    "betreuungPaperlessUrl": {
+        "className": "Espo\\Modules\\Betreuung\\Classes\\AppParams\\PaperlessUrl"
+    }
+}

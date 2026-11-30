@@ -6,6 +6,9 @@
         "list": {
             "module": "Betreuung"
         },
+        "listForBetreuter": {
+            "module": "Betreuung"
+        },
         "relationships": {
             "module": "Betreuung"
         }
@@ -35,6 +38,9 @@
             "module": "Betreuung"
         },
         "list": {
+            "module": "Betreuung"
+        },
+        "listForBetreuter": {
             "module": "Betreuung"
         }
     },

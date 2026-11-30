@@ -1,0 +1,24 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "account",
+        "width": 26
+    },
+    {
+        "name": "rolle",
+        "width": 18
+    },
+    {
+        "name": "phoneNumber",
+        "width": 16,
+        "notSortable": true
+    },
+    {
+        "name": "emailAddress",
+        "width": 20,
+        "notSortable": true
+    }
+]

@@ -1,0 +1,19 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "institutionsart",
+        "width": 20
+    },
+    {
+        "name": "uebergeordnet",
+        "width": 24
+    },
+    {
+        "name": "phoneNumber",
+        "width": 16,
+        "notSortable": true
+    }
+]

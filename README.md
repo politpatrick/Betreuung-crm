@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.1.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.2.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.7.1.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.7.2.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -196,8 +196,9 @@ betreute Person oder Benutzer), **Richtung** (Eingang, Ausgang, Intern), Dokumen
 Es erscheint an der Person und am Vorgang unter *Dokumente*.
 
 - **Scans:** Beim Zuordnen im Posteingang entsteht das Dokument automatisch (Richtung Eingang, Absender aus dem
-  Adressbuch, Empfänger du oder die betreute Person). Die Datei bleibt in paperless; am Dokument öffnet *paperless*
-  die PDF-Vorschau.
+  Adressbuch, Empfänger du oder die betreute Person). Die Datei bleibt in paperless; am Dokument öffnet das Feld
+  *paperless* die PDF-Vorschau, **In paperless öffnen** (Knopf neben *Bearbeiten* bzw. Link im Feld und in der Liste)
+  die Detailansicht in paperless mit Notizen, Fassungen und Verlauf.
 - **Briefe:** *Brief schreiben* legt ein Dokument (Ausgang) mit Absender, Empfänger und Vorgang an; daraus füllt
   der Standardbrief Briefkopf und Anschrift.
 - **In paperless ablegen** (Knopf am Dokument neben *Bearbeiten*): Office-Dateien werden über ONLYOFFICE in PDF umgewandelt und mit
@@ -229,6 +230,15 @@ Institution, wird ein früherer eigener Korrespondent mit dem der Institution zu
 Einträge werden automatisch übertragen. Im Posteingang wählst du den Absender aus dem Adressbuch, bei Institutionen
 optional den Ansprechpartner; mit **+** legst du beides direkt an. paperless lernt aus den Zuordnungen und schlägt
 den Absender bei neuen Scans vor.
+
+**An der betreuten Person** stehen unter *Institutionen* und *Kontaktpersonen* automatisch alle, mit denen sie zu
+tun hat: Absender, Empfänger und Ansprechpartner ihrer Dokumente sowie Institution und Kontakte ihrer Vorgänge
+(das Betreuungsgericht hat sein eigenes Feld). *Kontaktpersonen* zeigt die Institution mit – Ansprechpartner haben
+eine, Privatpersonen nicht.
+
+**Panels anordnen** (Menü ▾ an der betreuten Person): Reihenfolge und Sichtbarkeit der unteren Panels nur für dich,
+gespeichert in deinen Einstellungen (gilt auf allen Geräten). *Zurücksetzen* stellt die Reihenfolge des Büros wieder
+her, die ein Admin im Layout-Manager festlegt.
 
 **Vorgangsvorschlag im Posteingang** (★, solange du die Vorgang-Auswahl nicht änderst):
 1. der Vorgang, dem zuletzt Post von diesem Absender (oder seiner Organisation) für die Person zugeordnet wurde,

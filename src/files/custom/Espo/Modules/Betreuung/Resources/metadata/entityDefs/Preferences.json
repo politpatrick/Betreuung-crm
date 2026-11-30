@@ -1,0 +1,11 @@
+{
+    "fields": {
+        "betreuungPanels": {
+            "type": "jsonObject",
+            "layoutDetailDisabled": true,
+            "layoutListDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true
+        }
+    }
+}

@@ -149,6 +149,11 @@ class AfterInstall
 
         $this->ensureAuswahlwerte($container);
 
+        // Beteiligte vorhandener Dokumente und Vorgänge an den betreuten Personen aufführen
+        $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\PersonVerknuepfung::class)
+            ->alle();
+
         // ONLYOFFICE: Editor-Skript des Document Servers in der Content-Security-Policy erlauben
         $container->getByClass(InjectableFactory::class)
             ->create(\Espo\Modules\Betreuung\Tools\Onlyoffice\CspFreigabe::class)
