@@ -10,10 +10,13 @@ define('betreuung:handlers/panels', ['action-handler'], function (ActionHandler)
     return class extends ActionHandler {
 
         anordnen() {
-            const record = this.view.getRecordView ? this.view.getRecordView() : null;
-            const bottom = record ? record.getView('bottom') : null;
+            // Aktionen im Menü ▾ bekommen die Datensatz-Ansicht, Knöpfe oben die Hauptansicht.
+            const record = typeof this.view.getRecordView === 'function' ? this.view.getRecordView() : this.view;
+            const bottom = record && typeof record.getView === 'function' ? record.getView('bottom') : null;
 
-            if (!bottom || !bottom.getPanelUebersicht) {
+            if (!bottom || typeof bottom.getPanelUebersicht !== 'function') {
+                Espo.Ui.warning('Panels anordnen ist hier nicht verfügbar. Bitte die Seite neu laden (Cmd+Shift+R).');
+
                 return;
             }
 

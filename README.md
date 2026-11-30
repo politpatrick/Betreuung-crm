@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.2.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.3.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.7.2.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.7.3.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -236,7 +236,7 @@ tun hat: Absender, Empfänger und Ansprechpartner ihrer Dokumente sowie Institut
 (das Betreuungsgericht hat sein eigenes Feld). *Kontaktpersonen* zeigt die Institution mit – Ansprechpartner haben
 eine, Privatpersonen nicht.
 
-**Panels anordnen** (Menü ▾ an der betreuten Person): Reihenfolge und Sichtbarkeit der unteren Panels nur für dich,
+**Panels anordnen** (Menü ▾ an der betreuten Person und am Vorgang): Reihenfolge und Sichtbarkeit der unteren Panels nur für dich,
 gespeichert in deinen Einstellungen (gilt auf allen Geräten). *Zurücksetzen* stellt die Reihenfolge des Büros wieder
 her, die ein Admin im Layout-Manager festlegt.
 

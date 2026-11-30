@@ -142,6 +142,16 @@
             "actionFunction": "neuesDokument",
             "checkVisibilityFunction": "isVerfuegbar",
             "iconClass": "fas fa-file-alt"
+        },
+        {
+            "name": "panelsAnordnen",
+            "label": "Panels anordnen",
+            "handler": "betreuung:handlers/panels",
+            "actionFunction": "anordnen",
+            "iconClass": "fas fa-sort"
         }
-    ]
+    ],
+    "recordViews": {
+        "detail": "betreuung:views/case/record/detail"
+    }
 }
