@@ -5,25 +5,6 @@
             "selectPrimaryFilterName": null
         }
     },
-    "detailActionList": [
-        "__APPEND__",
-        {
-            "name": "onlyoffice",
-            "label": "In ONLYOFFICE öffnen",
-            "handler": "betreuung:handlers/onlyoffice",
-            "actionFunction": "oeffnen",
-            "checkVisibilityFunction": "isVerfuegbar",
-            "iconClass": "fas fa-pen"
-        },
-        {
-            "name": "ablegen",
-            "label": "In paperless ablegen",
-            "handler": "betreuung:handlers/ablegen",
-            "actionFunction": "ablegen",
-            "checkVisibilityFunction": "isVerfuegbar",
-            "iconClass": "fas fa-archive"
-        }
-    ],
     "menu": {
         "list": {
             "buttons": [
@@ -35,6 +16,28 @@
                     "handler": "betreuung:handlers/brief",
                     "actionFunction": "neuesDokumentListe",
                     "checkVisibilityFunction": "isVerfuegbarListe"
+                }
+            ]
+        },
+        "detail": {
+            "buttons": [
+                {
+                    "label": "In ONLYOFFICE bearbeiten",
+                    "name": "onlyoffice",
+                    "iconHtml": "<span class=\"fas fa-pen fa-sm\"></span>",
+                    "acl": "read",
+                    "handler": "betreuung:handlers/onlyoffice",
+                    "actionFunction": "oeffnen",
+                    "checkVisibilityFunction": "isVerfuegbar"
+                },
+                {
+                    "label": "In paperless ablegen",
+                    "name": "ablegen",
+                    "iconHtml": "<span class=\"fas fa-archive fa-sm\"></span>",
+                    "acl": "edit",
+                    "handler": "betreuung:handlers/ablegen",
+                    "actionFunction": "ablegen",
+                    "checkVisibilityFunction": "isVerfuegbar"
                 }
             ]
         }

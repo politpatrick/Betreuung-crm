@@ -71,6 +71,15 @@
             "type": "link",
             "audited": true,
             "tooltip": true
+        },
+        "paperlessDateiId": {
+            "type": "varchar",
+            "maxLength": 24,
+            "readOnly": true,
+            "layoutListDisabled": true,
+            "layoutDetailDisabled": true,
+            "layoutMassUpdateDisabled": true,
+            "layoutFiltersDisabled": true
         }
     },
     "links": {

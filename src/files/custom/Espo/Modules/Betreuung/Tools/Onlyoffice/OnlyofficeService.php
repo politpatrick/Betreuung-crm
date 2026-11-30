@@ -188,8 +188,14 @@ class OnlyofficeService
         }
 
         $userId = $daten['users'][0] ?? null;
-        $this->entityManager->saveEntity($doc, $userId && $this->entityManager->getEntityById('User', $userId)
-            ? ['modifiedById' => $userId] : []);
+        $bearbeiter = $userId ? $this->entityManager->getEntityById('User', $userId) : null;
+
+        // Sitzung beendet (Status 2): Liegt das Dokument in paperless, entsteht dort eine neue Fassung
+        // (Hook Document/PaperlessFassung). Zwischenspeichern (Status 6) erzeugt keine.
+        $this->entityManager->saveEntity($doc, array_filter([
+            'modifiedById' => $bearbeiter?->getId(),
+            'betreuungNeueFassung' => $status === 2 ? ($bearbeiter?->get('name') ?? true) : null,
+        ]));
     }
 
     /**

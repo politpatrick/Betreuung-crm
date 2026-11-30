@@ -21,6 +21,8 @@ use Espo\ORM\EntityManager;
  * „In paperless ablegen“: Die Datei eines Dokuments kommt als PDF (Office-Dateien über ONLYOFFICE
  * umgewandelt) nach paperless – mit Personen-Tags, Korrespondent (Gegenseite), Vorgang und Datum,
  * gekennzeichnet als „EspoCRM-Ablage“, damit es weder im Posteingang landet noch eine Frist auslöst.
+ * Liegt das Dokument schon dort und hat sich die Datei geändert, entsteht eine neue Fassung
+ * (paperless 3: update_version), Metadaten und frühere Fassungen bleiben.
  */
 class DokumentArchiv
 {
@@ -58,7 +60,7 @@ class DokumentArchiv
         }
 
         if ($doc->get('paperlessId')) {
-            throw new BadRequest('Das Dokument liegt schon in paperless (Nr. ' . $doc->get('paperlessId') . ').');
+            return $this->neueFassung($doc);
         }
 
         $att = $doc->get('fileId') ? $this->entityManager->getEntityById('Attachment', $doc->get('fileId')) : null;
@@ -110,10 +112,50 @@ class DokumentArchiv
 
         $this->client->json('PATCH', "documents/$paperlessId/", [], $patch);
 
-        $doc->set('paperlessId', $paperlessId);
-        $this->entityManager->saveEntity($doc);
+        $doc->set(['paperlessId' => $paperlessId, 'paperlessDateiId' => $att->getId()]);
+        $this->entityManager->saveEntity($doc, ['skipHooks' => true]);
 
         return ['paperlessId' => $paperlessId];
+    }
+
+    /**
+     * Geänderte Datei eines schon abgelegten Dokuments als neue Fassung in paperless ablegen.
+     *
+     * @return array{paperlessId: int, fassung: true}
+     * @throws BadRequest
+     * @throws Error
+     */
+    public function neueFassung(Entity $doc, ?string $bearbeiter = null): array
+    {
+        $paperlessId = (int) $doc->get('paperlessId');
+        $att = $doc->get('fileId') ? $this->entityManager->getEntityById('Attachment', $doc->get('fileId')) : null;
+
+        if (!$paperlessId || !$att) {
+            throw new BadRequest('Das Dokument liegt nicht in paperless oder hat keine Datei.');
+        }
+
+        if ($doc->get('paperlessDateiId') === $att->getId()) {
+            throw new BadRequest("Die Datei in paperless (Nr. $paperlessId) ist schon aktuell.");
+        }
+
+        [$name, $inhalt] = $this->alsPdf($att);
+        $label = 'Fassung vom ' . date('d.m.Y H:i') . ($bearbeiter ? " – $bearbeiter" : '');
+
+        $taskId = $this->client->upload("documents/$paperlessId/update_version/", $name, $inhalt, ['version_label' => mb_substr($label, 0, 100)]);
+        $this->warteAufDokument($taskId);
+
+        // Neue Fassungen dürfen das Dokument nicht in den Posteingang holen.
+        $neu = $this->client->json('GET', "documents/$paperlessId/", ['fields' => 'id,tags']);
+        $ohneEingang = array_values(array_diff($neu['tags'] ?? [], $this->inboxTagIds()));
+
+        if ($ohneEingang !== array_values($neu['tags'] ?? [])) {
+            $this->client->json('PATCH', "documents/$paperlessId/", [], ['tags' => $ohneEingang]);
+        }
+
+        $doc->set('paperlessDateiId', $att->getId());
+        $this->entityManager->saveEntity($doc, ['skipHooks' => true]);
+
+        return ['paperlessId' => $paperlessId, 'fassung' => true];
     }
 
     /**

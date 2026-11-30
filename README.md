@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.1.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.7.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.7.1.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -200,10 +200,15 @@ Es erscheint an der Person und am Vorgang unter *Dokumente*.
   die PDF-Vorschau.
 - **Briefe:** *Brief schreiben* legt ein Dokument (Ausgang) mit Absender, Empfänger und Vorgang an; daraus füllt
   der Standardbrief Briefkopf und Anschrift.
-- **In paperless ablegen** (Menü am Dokument): Office-Dateien werden über ONLYOFFICE in PDF umgewandelt und mit
+- **In paperless ablegen** (Knopf am Dokument neben *Bearbeiten*): Office-Dateien werden über ONLYOFFICE in PDF umgewandelt und mit
   Personen-Tag, Korrespondent (bei Eingang der Absender, sonst der Empfänger), Vorgang und Datum in paperless
   abgelegt. Das Tag *EspoCRM-Ablage* sorgt dafür, dass das Dokument nicht im Posteingang erscheint und keine
   Widerspruchsfrist auslöst. Abgelegt wird bewusst per Knopf, damit Entwürfe nicht im Archiv landen.
+- **Neue Fassungen:** Liegt ein Dokument schon in paperless, wird jede in ONLYOFFICE geänderte Datei beim Schließen
+  des Editors (wenn alle Bearbeitenden ihn verlassen haben) als neue **Fassung** desselben paperless-Dokuments
+  abgelegt, beschriftet mit Datum, Uhrzeit und Bearbeiter (paperless 3: Dokumentfassungen). Zwischenspeichern
+  erzeugt keine Fassung. Ist die Datei in EspoCRM neuer als in paperless, zeigt das Feld *paperless* einen Hinweis
+  und **In paperless ablegen** legt die Fassung von Hand nach.
 
 **Adressbuch: Organisation, Einheit, Ansprechpartner, Privatperson**
 
@@ -262,7 +267,7 @@ An der betreuten Person oder am Vorgang im Menü oben rechts **Brief schreiben**
 Person, Gericht, verknüpfte Institutionen und Kontaktpersonen) und Betreff wählen. Der Brief entsteht als
 Dokument der Person und öffnet sich in ONLYOFFICE. Gespeichert wird automatisch; jede Speicherung hängt eine
 neue Fassung an das Dokument. Vorhandene Word-, Excel- und PowerPoint-Dateien öffnest du am Dokument mit
-**In ONLYOFFICE öffnen** (andere Formate und PDF nur zum Ansehen).
+**In ONLYOFFICE bearbeiten** (Knopf neben *Bearbeiten*; andere Formate und PDF nur zum Ansehen).
 
 **Briefvorlagen** sind Word-Dateien mit Platzhaltern in doppelten geschweiften Klammern. Mitgeliefert ist ein
 Standardbrief nach DIN 5008. Eigene Vorlagen: in Word gestalten (Briefkopf, Logo, Fußzeile) und unter

@@ -5,7 +5,7 @@
  *
  * Posteingang: paperless-ngx documents tagged as inbox, processed one after another.
  */
-define('betreuung:views/posteingang', ['view'], function (View) {
+define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Select) {
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -88,6 +88,8 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                            background: rgba(127,127,127,.15); cursor:pointer; font-size:12px; }
                 .bt-excerpt { font-size:12px; opacity:.8; max-height:120px; overflow:auto; white-space:pre-wrap; }
                 .bt-buttons { display:flex; gap:8px; margin-top:12px; }
+                .bt-form .input-group > .selectize-control { display:table-cell; width:100%; }
+                .bt-form .input-group > .selectize-control .selectize-input { border-top-right-radius:0; border-bottom-right-radius:0; }
                 .bt-form .input-group-btn .btn { padding-top:4px; padding-bottom:4px; }
                 .bt-form .bt-new-option { margin-top:4px; }
                 .bt-label-row { display:flex; justify-content:space-between; align-items:baseline; }
@@ -489,7 +491,37 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             this.ladeAnsprechpartner();
             this.vorgangVorschlagen();
 
-            $f.find('[name="betreuterId"]').trigger('focus');
+            // Auswahlfelder mit Textsuche
+            ['betreuterId', 'correspondentId', 'documentTypeId', 'ansprechpartnerId', 'vorgangId', 'vorgangsart', 'fristart']
+                .forEach(n => this.suchbar($f.find(`select[name="${n}"]`)));
+
+            Select.focus($f.find('[name="betreuterId"]').get(0));
+        }
+
+        /**
+         * Auswahlfeld mit Textsuche (EspoCRM ui/select) einrichten bzw. mit neuen Optionen neu aufbauen.
+         * Die Suche muss vor dem Ändern der Optionen entfernt werden, sonst stellt sie die alten wieder her.
+         */
+        suchbar($sel, html = null, value = undefined) {
+            const el = $sel.get(0);
+
+            if (!el) {
+                return;
+            }
+
+            if (el.selectize) {
+                Select.destroy(el);
+            }
+
+            if (html !== null) {
+                $sel.html(html);
+            }
+
+            if (value !== undefined) {
+                $sel.val(value);
+            }
+
+            Select.init(el, {matchAnyWord: true});
         }
 
         optionsHtml(list, value) {
@@ -525,7 +557,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                 // Bei schon vorhandenem Wert (andere Schreibweise) den vorhandenen wählen.
                 const value = r.options.find(v => v.toLowerCase() === name.toLowerCase()) || name;
 
-                this.$form.find(`[name="${feld}"]`).html(this.auswahlHtml(feld, value, $box.data('placeholder')));
+                this.suchbar(this.$form.find(`select[name="${feld}"]`), this.auswahlHtml(feld, value, $box.data('placeholder')));
                 $box.addClass('hidden').find('input').val('');
             }).catch(xhr => this.handleError(xhr));
         }
@@ -565,7 +597,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             // Angelegenheit: Freitext des neuen bzw. Name des bestehenden Vorgangs, ohne den Absender davor.
             const mode = $f.find('[name="vorgangMode"]:checked').val();
             let angelegenheit = mode === 'new' ? $name.val()
-                : mode === 'existing' ? ($f.find('[name="vorgangId"] option:selected').attr('data-name') || '') : '';
+                : mode === 'existing' ? ((this.vorgangNamen || {})[$f.find('[name="vorgangId"]').val()] || '') : '';
 
             if (absender && angelegenheit.startsWith(absender)) {
                 angelegenheit = angelegenheit.substring(absender.length);
@@ -655,7 +687,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                     return;
                 }
 
-                this.$form.find(`[name="${field}"]`).html(this.optionsHtml(list, o.id));
+                this.suchbar(this.$form.find(`select[name="${field}"]`), this.optionsHtml(list, o.id));
                 $box.addClass('hidden').find('input').val('');
                 this.applySuggestions();
             }).catch(xhr => this.handleError(xhr));
@@ -672,7 +704,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             if (typ !== 'Account') {
                 $box.addClass('hidden');
-                $sel.html('<option value="">–</option>');
+                this.suchbar($sel, '<option value="">–</option>');
 
                 return;
             }
@@ -686,7 +718,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
                         return;
                     }
 
-                    $sel.html('<option value="">–</option>' + r.list.map(c =>
+                    this.suchbar($sel, '<option value="">–</option>' + r.list.map(c =>
                         `<option value="${esc(c.id)}" ${c.id === auswahl ? 'selected' : ''}>${esc(c.name)}</option>`).join(''));
                 })
                 .catch(xhr => this.handleError(xhr));
@@ -765,38 +797,33 @@ define('betreuung:views/posteingang', ['view'], function (View) {
             const $sel = $f.find('[name="vorgangId"]');
 
             if (!betreuterId) {
-                $sel.html('<option value="">Erst Person wählen</option>');
+                this.suchbar($sel, '<option value="">Erst Person wählen</option>');
 
                 return;
             }
 
-            $sel.html('<option value="">Lade …</option>');
+            this.suchbar($sel, '<option value="">Lade …</option>');
 
             Espo.Ajax.getRequest(`Betreuter/${betreuterId}/vorgaenge`, {
                 select: 'id,name,status,vorgangsart', orderBy: 'name', order: 'asc', maxSize: 200,
                 where: [{type: 'notEquals', attribute: 'status', value: 'Duplicate'}],
             }).then(r => {
-                const option = c => `<option value="${esc(c.id)}" data-name="${esc(c.name)}">${esc(c.name)}` +
+                // Vorschlag vorauswählen und mit ★ kennzeichnen
+                const stern = this.vorschlag && !this.touched.vorgang && r.list.some(c => c.id === this.vorschlag.id)
+                    ? this.vorschlag.id : null;
+                const option = c => `<option value="${esc(c.id)}" data-name="${esc(c.name)}">${c.id === stern ? '★ ' : ''}${esc(c.name)}` +
                     `${c.vorgangsart ? ' (' + esc(c.vorgangsart) + ')' : ''}</option>`;
                 const geschlossen = c => ['Closed', 'Rejected'].includes(c.status);
+                // Namen ohne ★/Vorgangsart für den Titelvorschlag (die Suche behält nur den gewählten Eintrag)
+                this.vorgangNamen = Object.fromEntries(r.list.map(c => [c.id, c.name]));
                 const offen = r.list.filter(c => !geschlossen(c));
                 const zu = r.list.filter(geschlossen);
 
                 // Offene zuerst; abgeschlossene bleiben wählbar, falls zu einer Angelegenheit noch Post kommt.
-                $sel.html(!r.list.length ? '<option value="">Keine Vorgänge</option>'
+                this.suchbar($sel, !r.list.length ? '<option value="">Keine Vorgänge</option>'
                     : !zu.length ? offen.map(option).join('')
                     : `<optgroup label="Offen">${offen.map(option).join('')}</optgroup>` +
-                        `<optgroup label="Abgeschlossen">${zu.map(option).join('')}</optgroup>`);
-
-                // Vorschlag vorauswählen und mit ★ kennzeichnen
-                if (this.vorschlag && !this.touched.vorgang) {
-                    const $o = $sel.find(`option[value="${this.vorschlag.id}"]`);
-
-                    if ($o.length) {
-                        $sel.val(this.vorschlag.id);
-                        $o.text('★ ' + $o.text());
-                    }
-                }
+                        `<optgroup label="Abgeschlossen">${zu.map(option).join('')}</optgroup>`, stern ?? undefined);
 
                 this.applySuggestions();
             }).catch(xhr => this.handleError(xhr));
@@ -813,7 +840,7 @@ define('betreuung:views/posteingang', ['view'], function (View) {
 
             if (!betreuterId) {
                 Espo.Ui.warning('Bitte eine betreute Person auswählen.');
-                $f.find('[name="betreuterId"]').trigger('focus');
+                Select.focus($f.find('[name="betreuterId"]').get(0));
 
                 return;
             }

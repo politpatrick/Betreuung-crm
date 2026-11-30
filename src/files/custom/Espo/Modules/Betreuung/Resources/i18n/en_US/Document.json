@@ -8,7 +8,8 @@
         "empfaenger": "Empfänger",
         "dokumentDatum": "Dokumentdatum",
         "paperlessId": "paperless",
-        "ansprechpartner": "Ansprechpartner/in"
+        "ansprechpartner": "Ansprechpartner/in",
+        "paperlessDateiId": "In paperless abgelegte Datei"
     },
     "links": {
         "betreute": "Betreute Personen",

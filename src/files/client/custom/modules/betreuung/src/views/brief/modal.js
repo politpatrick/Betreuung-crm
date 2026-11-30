@@ -7,7 +7,7 @@
  * und Titel wählen; das Dokument entsteht bei der betreuten Person und öffnet sich in ONLYOFFICE.
  * Ohne betreute Person (Aufruf aus der Dokumentliste) wird sie im Formular gewählt.
  */
-define('betreuung:views/brief/modal', ['views/modal'], function (ModalView) {
+define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (ModalView, Select) {
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -54,6 +54,8 @@ define('betreuung:views/brief/modal', ['views/modal'], function (ModalView) {
                         this.betreuterId = e.currentTarget.value || null;
                         this.ladeOptionen();
                     });
+
+                Select.init(this.$el.find('select[name="betreuterId"]').get(0), {matchAnyWord: true});
             }
 
             this.ladeOptionen();
@@ -110,6 +112,10 @@ define('betreuung:views/brief/modal', ['views/modal'], function (ModalView) {
                     $box.find('[name="empfaenger"]').val(gericht.id);
                 }
             }
+
+            // Auswahlfelder mit Textsuche (nach dem Vorbelegen)
+            ['vorlageId', 'absender', 'empfaenger'].forEach(n =>
+                Select.init($box.find(`select[name="${n}"]`).get(0), {matchAnyWord: true}));
 
             this.enableButton('erstellen');
             $box.find('[name="betreff"]').trigger('focus');

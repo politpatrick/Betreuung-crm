@@ -4,6 +4,7 @@
 #
 # Aufruf:
 #   bash install-espocrm.sh              # installieren
+#   bash install-espocrm.sh --cron       # nur Hintergrundjobs (cron.php jede Minute) einrichten
 #   bash install-espocrm.sh --uninstall  # alles wieder entfernen
 #
 # Anpassbar über Umgebungsvariablen:
@@ -29,13 +30,47 @@ NGINX_CONF="$BREW_PREFIX/etc/nginx/servers/espocrm.conf"
 PHP_INI_DIR="$BREW_PREFIX/etc/php/8.4/conf.d"
 PHP_INI="$PHP_INI_DIR/99-espocrm.ini"
 
+# ---------------------------------------------------------------- Hintergrundjobs (cron)
+# EspoCRM braucht für geplante Aufgaben (Fristen nachholen, Vergütungsanträge, E-Mail-Abruf) einen Aufruf
+# von cron.php jede Minute. Auf dem Mac übernimmt das ein LaunchAgent des Benutzers.
+CRON_LABEL="de.betreuung.espocrm.cron"
+CRON_PLIST="$HOME/Library/LaunchAgents/$CRON_LABEL.plist"
+
+cron_einrichten() {
+  local php_bin="$1"
+  mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+  cat > "$CRON_PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$CRON_LABEL</string>
+  <key>ProgramArguments</key><array><string>$php_bin</string><string>-f</string><string>cron.php</string></array>
+  <key>WorkingDirectory</key><string>$ESPO_DIR</string>
+  <key>StartInterval</key><integer>60</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/espocrm-cron.log</string>
+</dict></plist>
+PLIST
+  launchctl bootout "gui/$(id -u)/$CRON_LABEL" >/dev/null 2>&1 || true
+  launchctl bootstrap "gui/$(id -u)" "$CRON_PLIST"
+  echo "Hintergrundjobs laufen jede Minute ($CRON_PLIST, Fehler: ~/Library/Logs/espocrm-cron.log)."
+}
+
+if [[ "${1:-}" == "--cron" ]]; then
+  [[ -f "$ESPO_DIR/cron.php" ]] || die "Keine EspoCRM-Installation in $ESPO_DIR."
+  log "Richte Hintergrundjobs ein"
+  cron_einrichten "$(brew --prefix "$PHP_FORMULA")/bin/php"
+  exit 0
+fi
+
 # ---------------------------------------------------------------- Deinstallation
 if [[ "${1:-}" == "--uninstall" ]]; then
   log "Entferne EspoCRM-Testinstallation"
   if command -v mariadb >/dev/null && mariadb-admin ping >/dev/null 2>&1; then
     mariadb -u "$(whoami)" -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; DROP USER IF EXISTS '$DB_USER'@'localhost';" || warn "DB konnte nicht entfernt werden."
   fi
-  rm -f "$NGINX_CONF" "$PHP_INI"
+  launchctl bootout "gui/$(id -u)/$CRON_LABEL" >/dev/null 2>&1 || true
+  rm -f "$NGINX_CONF" "$PHP_INI" "$CRON_PLIST"
   rm -rf "$ESPO_DIR"
   brew services stop nginx        >/dev/null 2>&1 || true
   brew services stop "$PHP_FORMULA" >/dev/null 2>&1 || true
@@ -188,6 +223,9 @@ for _ in $(seq 1 15); do
   sleep 1
 done
 
+log "Richte Hintergrundjobs ein"
+cron_einrichten "$PHP_BIN"
+
 if [[ "$CODE" =~ ^(200|302)$ ]]; then
   log "Fertig – EspoCRM antwortet (HTTP $CODE)"
 else
@@ -203,8 +241,7 @@ cat <<EOF
     Benutzer:   $DB_USER
     Passwort:   $DB_PASS
 
-  Optional (Hintergrundjobs, E-Mail-Abruf) – per 'crontab -e' eintragen:
-    * * * * * cd "$ESPO_DIR" && "$PHP_BIN" -f cron.php > /dev/null 2>&1
+  Hintergrundjobs (cron.php) laufen jede Minute über den LaunchAgent $CRON_LABEL.
 
   Wieder entfernen:  bash $0 --uninstall
 EOF
