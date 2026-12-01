@@ -1,0 +1,43 @@
+# EspoCRM 9: Fallstricke in diesem Projekt
+
+Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, überholte streichen.
+
+## Metadaten und Layouts
+
+- Arrays in Modul-Metadaten **ersetzen** die von EspoCRM; anhängen nur mit `"__APPEND__"` als erstem Element.
+- Modul-Layouts greifen nur mit Eintrag in `metadata/app/layouts.json` (`{"Scope": {"layout": {"module": "Betreuung"}}}`),
+  sonst gewinnt das Modul des Objekts (Crm).
+- `custom/Espo/Custom` (Entity Manager, Layout-Manager des Nutzers) schlägt alles aus dem Modul. Werte dort nur per
+  Migration in `AfterInstall.php` anpassen (siehe `ensureAuswahlwerte`).
+- `bottomPanelsDetail`-Layout schaltet aufgeführte Panels **ein**: `activities`/`history` dort mit `"disabled": true`
+  führen, sonst stehen sie doppelt (unten und in der Seitenspalte).
+- Objekt abschalten: `metadata/scopes/<Objekt>.json` mit `"disabled": true` – sperrt per ACL überall.
+- Standardansicht je Feldtyp: `metadata/fields/<typ>.json` `{"view": …}` (genutzt für `link`, `linkMultiple`, `linkParent`).
+- Primärfilter: Klasse unter `Classes/Select/<Objekt>/PrimaryFilters` + `selectDefs`; eingebaute Filter, die alte Werte
+  abfragen (z. B. Case „closed“), dort überschreiben. Schnellsuche: `textFilterClassName` in `selectDefs`.
+
+## Server
+
+- `config.php` liefert Objekte (`stdClass`), nicht Arrays.
+- In `afterSave` liefert `getFetched()` noch die alten Werte (erst danach `updateFetchedValues`).
+- Namen von `linkParent`-Feldern lädt `find()` nicht: `loadParentNameField('parent')`.
+- Hook-Reihenfolge über `public static int $order` (kleiner = früher).
+- Dienste: `getByClass(InjectableFactory::class)->create(Klasse::class)`; ACL-Manager über `$container->get('aclManager')`;
+  `LayoutProvider` per `create`, nicht `getByClass`.
+- Datenbank-Zugang für Prüfungen: Passwort aus `data/config-internal.php`, Tabellen in snake_case (`` `case` `` quoten).
+
+## Browser
+
+- Bottom-Panels bekommen ihren Namen als `this.options.panelName`, nicht `this.name`.
+- `detailActionList`-Handler erhalten die Record-View, `menu.detail.buttons` die Haupt-View.
+- Eigene Spalten-Anordnung: Record-View setzt `bottomView`/`sideView` auf `betreuung:views/record/detail-*-persoenlich`.
+- CSP: fremde Skripte (ONLYOFFICE `api.js`) über `clientCspScriptSourceList` freigeben (`CspFreigabe`).
+- Nach Installation Browser-Cache mit Cmd+Shift+R leeren; Favicons hängen länger.
+
+## Nebendienste
+
+- paperless-ngx 3.x: Tasks-Endpunkt paginiert, Status klein geschrieben, `related_document_ids`; Tags beim Upload als
+  wiederholte Multipart-Felder; Tag- und Korrespondentennamen müssen eindeutig sein.
+- ONLYOFFICE ruft EspoCRM über `host.docker.internal` (Colima) zurück; JWT-Geheimnis in `dienste.env`.
+- Testseiten außerhalb EspoCRM: jQuery steckt in `client/lib/espo.js`; Headless-Chromium unter
+  `~/Library/Caches/ms-playwright/chromium_headless_shell-*`.

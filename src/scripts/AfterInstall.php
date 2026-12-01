@@ -83,6 +83,12 @@ class AfterInstall
             }
         }
 
+        // Name der Anwendung (Browser-Tab, Anmeldeseite), sofern noch der von EspoCRM
+        if (in_array($config->get('applicationName'), [null, '', 'EspoCRM'], true)) {
+            $configWriter->set('applicationName', 'Betreuung');
+            $configWriter->save();
+        }
+
         // Standard-Dashboard für neue Benutzer (nur statt des unveränderten Dashboards von EspoCRM)
         $ids = array_column(json_decode(json_encode($config->get('dashboardLayout') ?? []), true)[0]['layout'] ?? [], 'id');
 

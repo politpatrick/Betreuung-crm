@@ -1,0 +1,6 @@
+# Für den Wissensgraphen ohne Bedeutung: Bilder, Pakete, Trennblatt, Ausgaben
+assets/
+dist/
+tools/*.pdf
+src/files/client/custom/modules/betreuung/img/
+graphify-out/

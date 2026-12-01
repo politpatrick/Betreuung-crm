@@ -1,0 +1,119 @@
+# Betreuung
+
+Aktenführung für die rechtliche Betreuung (§§ 1814 ff. BGB) in einem Berufsbetreuungsbüro: betreute Personen, ihre
+Themen, die zu erledigenden Schritte, Schriftverkehr und die Vergütung nach VBVG.
+
+## Akte
+
+**Betreute Person**:
+Der Mensch, für den das Büro eine rechtliche Betreuung führt; Mittelpunkt jeder Akte.
+_Avoid_: Klient, Mandant, Betreuter (als Feld- oder Menüname), Kunde
+
+**Betreuer**:
+Die Person im Büro, die die Betreuung führt; erscheint als Absender von Briefen und Vergütungsanträgen.
+_Avoid_: Benutzer (wenn die Rolle gemeint ist), Sachbearbeiter
+
+**Büro-Namen**:
+Die Namen, unter denen das Büro in Schreiben auftaucht (Benutzer, Absender der Abrechnungsvorlagen); sie stehen in
+fast jeder Anschrift und kennzeichnen daher weder eine betreute Person noch einen Absender.
+
+**Vorgang**:
+Ein Thema der Akte (Aktenregister) einer betreuten Person, z. B. „Bürgergeld“ oder „Haftpflichtversicherung“; bündelt
+Schriftverkehr und Aufgaben zu diesem Thema.
+_Avoid_: Fall, Case, Angelegenheit (als Objektname), Akte
+
+**Vorgangsart**:
+Das Themengebiet eines Vorgangs (Gesundheitssorge, Wohnen, Behörden und Sozialleistungen …). Nie ein Arbeitsschritt.
+_Avoid_: Typ, Kategorie
+
+**Rechtliche Betreuung (Vorgang)**:
+Der Vorgang, der das Betreuungsverfahren selbst abbildet; jede betreute Person hat genau einen. Seine Institution ist
+das Betreuungsgericht; an ihm hängen Berichtspflichten und Vergütung.
+_Avoid_: Betreuungsverfahren (als eigenes Objekt)
+
+**Vorgangsstatus**:
+Offen, Ruhend oder Abgeschlossen.
+_Avoid_: Neu, Zugewiesen, Geschlossen, Abgelehnt
+
+**Aufgabe**:
+Etwas, das abzuarbeiten ist – Antrag, Widerspruch, Klage, Genehmigung, Schriftverkehr, Bericht –, mit Fälligkeit; hängt
+nach Möglichkeit an einem Vorgang.
+_Avoid_: Frist (für die Aufgabe selbst), To-do, Ticket
+
+**Aufgabenart**:
+Die Art einer Aufgabe (Antrag, Widerspruch, Jahresbericht, Vergütungsantrag …).
+_Avoid_: Fristart
+
+**Frist**:
+Das Fälligkeitsdatum einer Aufgabe, z. B. das Ende einer Widerspruchsfrist.
+
+**Berichtspflichten**:
+Die gesetzlich vorgegebenen Aufgaben gegenüber dem Betreuungsgericht: Vermögensverzeichnis, Anfangsbericht,
+Jahresbericht, Rechnungslegung, Überprüfung/Verlängerung; sie gehören zum Vorgang „Rechtliche Betreuung“.
+
+**Aktenzeichen**:
+Das gerichtliche Aktenzeichen des Betreuungsverfahrens; unterscheidet gleichnamige betreute Personen.
+
+## Adressbuch
+
+**Adressbuch**:
+Alle Institutionen und Kontakte, mit denen das Büro schreibt; zugleich die Liste der Absender und Empfänger.
+_Avoid_: Korrespondenten (außerhalb von paperless), Firmen, Accounts
+
+**Institution**:
+Oberbegriff für Organisation und Organisationseinheit.
+_Avoid_: Firma, Konto, Account
+
+**Organisation**:
+Eine eigenständige Institution, z. B. „Jobcenter Kreis Musterland“ oder „Amtsgericht Musterstadt“.
+
+**Organisationseinheit**:
+Ein Teil einer Organisation mit eigener Anschrift oder Zuständigkeit, z. B. „Geschäftsstelle Musterstadt“; trägt ihre
+Organisation im Namen.
+_Avoid_: Abteilung, Filiale, Unterkonto
+
+**Ansprechpartner**:
+Ein Kontakt, der zu einer Institution gehört, z. B. die zuständige Sachbearbeiterin.
+_Avoid_: Kontakt (wenn die Zugehörigkeit gemeint ist), Mitarbeiter
+
+**Privatperson**:
+Ein Kontakt ohne Institution, z. B. Vermieter oder Angehörige.
+_Avoid_: Kontaktperson (als Objektname), Privatkontakt
+
+**Betreuungsgericht**:
+Das für das Betreuungsverfahren zuständige Gericht bzw. dessen Betreuungsabteilung; Institution des Vorgangs
+„Rechtliche Betreuung“.
+
+## Schriftverkehr
+
+**Dokument**:
+Ein Schriftstück in der Akte – eingegangene Post oder eigenes Schreiben – mit betroffener Person, Absender, Empfänger
+und optional Vorgang und Ansprechpartner.
+_Avoid_: Datei, Anhang, Scan (für das abgelegte Schriftstück)
+
+**Posteingang**:
+Die noch nicht zugeordneten Scans, die einer betreuten Person, einem Absender und einem Vorgang zugeordnet werden.
+_Avoid_: Inbox, Eingangskorb
+
+**Absender** / **Empfänger**:
+Wer ein Dokument geschrieben bzw. erhalten hat: Eintrag des Adressbuchs, betreute Person oder Betreuer.
+
+**Fassung**:
+Ein gespeicherter Stand eines bearbeiteten Dokuments; jede neue Fassung wird im Archiv abgelegt.
+_Avoid_: Version (für Dokumentstände)
+
+**Briefvorlage**:
+Eine Word-Vorlage mit Platzhaltern, aus der ein Schreiben an einen Empfänger entsteht.
+
+## Vergütung
+
+**Abrechnung**:
+Ein Vergütungsantrag für einen Abrechnungszeitraum einer betreuten Person nach VBVG bzw. § 1878 BGB.
+_Avoid_: Rechnung (für den Antrag), Liquidation
+
+**Abrechnungsvorlage**:
+Die Sätze und Absenderangaben, nach denen abgerechnet wird (Berufsbetreuer Stufe 1/2, Verein, Ehrenamt).
+_Avoid_: Tarif, Preisliste
+
+**Ausschlussfrist**:
+Die Frist, nach deren Ablauf der Vergütungsanspruch erlischt; vor ihr entsteht eine Aufgabe „Vergütungsantrag“.
