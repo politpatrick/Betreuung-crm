@@ -2,6 +2,7 @@
     "fields": {
         "institutionsart": {
             "type": "enum",
+            "erweiterbar": true,
             "options": [
                 "",
                 "Betreuungsgericht",

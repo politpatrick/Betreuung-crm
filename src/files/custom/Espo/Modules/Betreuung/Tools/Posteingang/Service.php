@@ -9,12 +9,10 @@ namespace Espo\Modules\Betreuung\Tools\Posteingang;
 
 use Espo\Core\Acl;
 use Espo\Modules\Betreuung\Tools\Adressbuch\Organisation;
-use Espo\Core\DataManager;
 use Espo\Core\Exceptions\BadRequest;
 use Espo\Core\Exceptions\Error;
 use Espo\Core\Exceptions\Forbidden;
 use Espo\Core\Exceptions\NotFound;
-use Espo\Core\Utils\Metadata;
 use Espo\Entities\User;
 use Espo\Modules\Betreuung\Tools\Fristen\FristRechner;
 use Espo\Modules\Betreuung\Tools\Fristen\WebhookService;
@@ -49,8 +47,6 @@ class Service
         private WebhookService $webhookService,
         private FristRechner $fristRechner,
         private DokumentDatum $dokumentDatum,
-        private Metadata $metadata,
-        private DataManager $dataManager,
         private KorrespondentSync $korrespondenten,
         private VorgangVorschlag $vorschlag,
         private AbsenderErkennung $absenderErkennung,
@@ -241,45 +237,6 @@ class Service
         return ['id' => (int) $item['id'], 'name' => (string) $item['name']];
     }
 
-    /**
-     * Neuer Auswahlwert für Vorgangsart oder Fristart, gilt für alle im Büro. Ergänzen dürfen alle mit
-     * Posteingang; Umbenennen und Löschen bleibt dem Entity Manager vorbehalten.
-     *
-     * @param 'vorgangsart'|'fristart' $feld
-     * @return string[] alle Werte des Felds
-     * @throws BadRequest
-     * @throws Forbidden
-     */
-    public function addAuswahlwert(string $feld, string $name): array
-    {
-        $this->checkAccess();
-
-        $scope = ['vorgangsart' => 'Case', 'fristart' => 'Task'][$feld] ?? null;
-        $name = mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 100);
-
-        if (!$scope || $name === '') {
-            throw new BadRequest('Bitte einen Namen angeben.');
-        }
-
-        $options = $this->metadata->get(['entityDefs', $scope, 'fields', $feld, 'options']) ?? [''];
-
-        foreach ($options as $option) {
-            if (mb_strtolower($option) === mb_strtolower($name)) {
-                return $options;
-            }
-        }
-
-        // Neue Arten vor „Sonstiges“, sonst ans Ende.
-        $pos = array_search('Sonstiges', $options, true);
-        array_splice($options, $pos === false ? count($options) : $pos, 0, [$name]);
-
-        $this->metadata->set('entityDefs', $scope, ['fields' => [$feld => ['options' => $options]]]);
-        $this->metadata->save();
-        $this->dataManager->clearCache();
-        $this->dataManager->updateCacheTimestamp();
-
-        return $options;
-    }
 
     /**
      * Assign one inbox document to a betreute Person; optionally create a Vorgang and a Frist.

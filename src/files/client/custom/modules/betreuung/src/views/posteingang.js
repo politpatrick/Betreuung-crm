@@ -555,7 +555,7 @@ define('betreuung:views/posteingang', ['view', 'betreuung:suchauswahl'], functio
 
             Espo.Ui.notify('Lege an …');
 
-            Espo.Ajax.postRequest('Betreuung/auswahlwert', {feld: feld, name: name}).then(r => {
+            Espo.Ajax.postRequest('Betreuung/auswahlwert', {scope: {vorgangsart: 'Case', fristart: 'Task'}[feld], feld: feld, name: name}).then(r => {
                 Espo.Ui.notify(false);
                 this.auswahl[feld] = r.options;
                 // Bei schon vorhandenem Wert (andere Schreibweise) den vorhandenen wählen.

@@ -2,6 +2,7 @@
     "fields": {
         "vorgangsart": {
             "type": "enum",
+            "erweiterbar": true,
             "options": [
                 "",
                 "Rechtliche Betreuung",
@@ -54,6 +55,9 @@
                 "Abgeschlossen": "success"
             },
             "audited": true
+        },
+        "contacts": {
+            "view": "betreuung:views/fields/link-multiple-with-primary"
         }
     },
     "links": {

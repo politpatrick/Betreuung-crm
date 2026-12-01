@@ -6,9 +6,11 @@
  * Formular „Neues Dokument“: Vorlage (oder leeres Dokument), Absender, Empfänger und Titel wählen; das
  * Dokument entsteht bei der betreuten Person und öffnet sich in ONLYOFFICE. Empfänger-Vorschlag folgt der
  * Vorlage: leer → „Ich (intern)“, Briefvorlage → Gericht (solange der Empfänger nicht selbst gewählt wurde).
- * Ohne betreute Person (Aufruf aus der Dokumentliste) wird sie im Formular gewählt.
+ * Ohne betreute Person (Aufruf aus der Dokumentliste) wird sie im Formular gewählt. Empfänger: zuerst die der Person,
+ * dann das übrige Adressbuch; „+“ legt eine fehlende Institution oder einen Kontakt an.
  */
-define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl'], function (ModalView, Suche) {
+define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl', 'helpers/record-modal'],
+    function (ModalView, Suche, RecordModal) {
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -93,11 +95,22 @@ define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl'], 
                     <select class="form-control" name="absender">${o.absender.map(e =>
                         `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></div>
                 <div class="form-group"><label>Empfänger</label>
-                    <select class="form-control" name="empfaenger">${o.empfaenger.map(e =>
-                        `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>
-                    <div class="small text-muted">Gericht, Institutionen und Kontaktpersonen der Person${this.options.vorgangId
-                        ? ' sowie Institution und Kontakte des Vorgangs' : ''}; „Ich (intern)“ für Aktennotizen. Fehlt jemand:
-                        an der Person unter „Institutionen“ bzw. „Kontaktpersonen“ verknüpfen.</div></div>`);
+                    <div class="input-group">
+                        <select class="form-control" name="empfaenger">${this.empfaengerHtml(o.empfaenger)}</select>
+                        <span class="input-group-btn">
+                            <button type="button" class="btn btn-default btn-icon dropdown-toggle" data-toggle="dropdown"
+                                title="Neu im Adressbuch anlegen"><span class="fas fa-plus"></span></button>
+                            <ul class="dropdown-menu pull-right">
+                                <li><a role="button" data-neu="Account">Neue Institution</a></li>
+                                <li><a role="button" data-neu="Contact">Neuer Kontakt</a></li>
+                            </ul>
+                        </span>
+                    </div>
+                    <div class="small text-muted">Zuerst Gericht, Institutionen und Kontaktpersonen der Person${this.options.vorgangId
+                        ? ' sowie Institution und Kontakte des Vorgangs' : ''}, dann das übrige Adressbuch; „Ich (intern)“ für
+                        Aktennotizen. Der Brief verknüpft den Empfänger mit der Person.</div></div>`);
+
+            $box.find('[data-neu]').on('click', e => this.empfaengerAnlegen(e.currentTarget.dataset.neu));
 
             // Empfänger passend zur Vorlage vorschlagen: leer → intern, Briefvorlage → Gericht
             const ich = o.empfaenger.find(e => e.name.startsWith('Ich'));
@@ -122,6 +135,40 @@ define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl'], 
 
             this.enableButton('erstellen');
             $box.find('[name="betreff"]').trigger('focus');
+        }
+
+        empfaengerHtml(liste) {
+            const option = e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`;
+            const adressbuch = liste.filter(e => e.gruppe === 'Adressbuch');
+
+            return liste.filter(e => e.gruppe !== 'Adressbuch').map(option).join('')
+                + (adressbuch.length ? `<optgroup label="Adressbuch">${adressbuch.map(option).join('')}</optgroup>` : '');
+        }
+
+        /** Fehlenden Empfänger anlegen (getippter Text als Name) und auswählen. */
+        async empfaengerAnlegen(scope) {
+            const el = this.$el.find('select[name="empfaenger"]').get(0);
+            const text = $(el).next('.bt-such').find('input').val().trim();
+            const gewaehlt = $(el).find('option:selected').text().trim();
+            const name = text && text !== gewaehlt ? text : '';
+            const woerter = name.split(/\s+/).filter(Boolean);
+            const attribute = !name ? {} : scope === 'Contact'
+                ? {lastName: woerter.pop(), firstName: woerter.join(' ') || null}
+                : {name: name};
+
+            await new RecordModal().showCreate(this, {
+                entityType: scope,
+                fullFormDisabled: true,
+                attributes: attribute,
+                afterSave: model => {
+                    const art = scope === 'Account' ? 'Institution' : (model.get('accountId') ? 'Ansprechpartner' : 'Kontakt');
+                    const id = scope + ':' + model.id;
+
+                    $(el).prepend($('<option>').val(id).text(art + ': ' + model.get('name')));
+                    Suche.init(el);
+                    Suche.setValue(el, id);
+                },
+            });
         }
 
         actionErstellen() {

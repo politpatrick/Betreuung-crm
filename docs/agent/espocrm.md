@@ -12,7 +12,11 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
 - `bottomPanelsDetail`-Layout schaltet aufgeführte Panels **ein**: `activities`/`history` dort mit `"disabled": true`
   führen, sonst stehen sie doppelt (unten und in der Seitenspalte).
 - Objekt abschalten: `metadata/scopes/<Objekt>.json` mit `"disabled": true` – sperrt per ACL überall.
-- Standardansicht je Feldtyp: `metadata/fields/<typ>.json` `{"view": …}` (genutzt für `link`, `linkMultiple`, `linkParent`).
+- Standardansicht je Feldtyp: `metadata/fields/<typ>.json` `{"view": …}` (genutzt für `link`, `linkMultiple`, `linkParent`,
+  `enum`, `personName`). Enum-Suchfeld: `nativeSelect` nur während `super.afterRender()` setzen, sonst bricht der Filter.
+- „+“ an Verknüpfungen: eingebaut (`createButton`, Schnellerfassung); Vorbelegung über `getCreateAttributes()`.
+- Neue Auswahlwerte schreibt `Auswahlwerte` nach `custom/Espo/Custom` – die Liste dort ersetzt danach die des Moduls;
+  neue Werte aus dem Modul darum per Migration ergänzen (`ensureAuswahlwerte`).
 - Primärfilter: Klasse unter `Classes/Select/<Objekt>/PrimaryFilters` + `selectDefs`; eingebaute Filter, die alte Werte
   abfragen (z. B. Case „closed“), dort überschreiben. Schnellsuche: `textFilterClassName` in `selectDefs`.
 
@@ -45,6 +49,7 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
   Schrift; ausgeblendeter Text (`w:vanish`) wird mitgedruckt. VBA-Makros laufen nicht (werden beim Brief entfernt).
   Auch das Zeichen ☐ fehlt (nicht in Arial/Liberation Sans) – Kästchen als □ in Arial setzen. Hinweise für den Ausfüllenden
   als Word-Kommentare (nicht gedruckt). Formelfelder (`=SUM`) rechnet weder die PDF-Umwandlung noch
-  `UpdateAllFields()` im docbuilder neu; nur Word (F9) bzw. „Feld aktualisieren“ im Editor.
+  `UpdateAllFields()` im docbuilder neu; nur Word (F9) bzw. „Feld aktualisieren“ im Editor (im ONLYOFFICE-Editor mit
+  deutschen Beträgen und Textmarken-Formeln vom Nutzer bestätigt, 1.8.6).
 - Testseiten außerhalb EspoCRM: jQuery steckt in `client/lib/espo.js`; Headless-Chromium unter
   `~/Library/Caches/ms-playwright/chromium_headless_shell-*`.

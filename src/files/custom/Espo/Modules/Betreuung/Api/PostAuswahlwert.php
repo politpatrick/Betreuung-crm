@@ -11,18 +11,22 @@ use Espo\Core\Api\Action;
 use Espo\Core\Api\Request;
 use Espo\Core\Api\Response;
 use Espo\Core\Api\ResponseComposer;
-use Espo\Modules\Betreuung\Tools\Posteingang\Service;
+use Espo\Modules\Betreuung\Tools\Auswahl\Auswahlwerte;
 
 class PostAuswahlwert implements Action
 {
-    public function __construct(private Service $service) {}
+    public function __construct(private Auswahlwerte $auswahlwerte) {}
 
     public function process(Request $request): Response
     {
         $data = $request->getParsedBody();
 
         return ResponseComposer::json([
-            'options' => $this->service->addAuswahlwert((string) ($data->feld ?? ''), (string) ($data->name ?? '')),
+            'options' => $this->auswahlwerte->hinzufuegen(
+                (string) ($data->scope ?? ''),
+                (string) ($data->feld ?? ''),
+                (string) ($data->name ?? '')
+            ),
         ]);
     }
 }

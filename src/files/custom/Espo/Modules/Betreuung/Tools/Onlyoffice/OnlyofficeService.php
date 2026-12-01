@@ -276,6 +276,22 @@ class OnlyofficeService
             $eindeutig[$e['id']] ??= $e;
         }
 
+        // Übriges Adressbuch, damit auch noch nicht verknüpfte Empfänger zu finden sind (der Brief verknüpft sie dann)
+        foreach ($repo('Account')->order('name')->find() as $a) {
+            if (!isset($eindeutig['Account:' . $a->getId()]) && $this->acl->checkEntityRead($a)) {
+                $eindeutig['Account:' . $a->getId()] = ['id' => 'Account:' . $a->getId(), 'name' => 'Institution: ' . $a->get('name'),
+                    'gruppe' => 'Adressbuch'];
+            }
+        }
+
+        foreach ($repo('Contact')->order('lastName')->find() as $k) {
+            if (!isset($eindeutig['Contact:' . $k->getId()]) && $this->acl->checkEntityRead($k)) {
+                $eindeutig['Contact:' . $k->getId()] = ['id' => 'Contact:' . $k->getId(), 'name' => ($k->get('accountId')
+                    ? 'Ansprechpartner: ' . $k->get('name') . ' (' . $k->get('accountName') . ')' : 'Kontakt: ' . $k->get('name')),
+                    'gruppe' => 'Adressbuch'];
+            }
+        }
+
         return (object) [
             'absender' => [
                 ['id' => 'User:' . $this->user->getId(), 'name' => 'Ich: ' . $this->user->get('name')],

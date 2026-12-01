@@ -17,8 +17,18 @@ Gesammelt aus der Zusammenarbeit; beim Bauen neuer Masken gilt alles hier. Neue 
 - **Jedes Auswahlfeld ist ein Suchfeld**: sichtbares Textfeld, Treffer darunter, jedes Wort zählt, Umlaute egal, Pfeile
   und Enter, Escape verwirft. Eigene Masken nutzen `betreuung:suchauswahl` (`Suche.init/focus/setValue`), keine
   `<select>` ohne das. Mehrwortsuche auch serverseitig (Vorgänge: Wort für Wort über Name, Beschreibung, Nummer, Person).
+  In EspoCRM-Masken gilt das global: Auswahlfelder (enum) über `fields.enum.view` → `betreuung:views/fields/enum`,
+  Anrede im Namensfeld über `fields.personName.view`; Verknüpfungen (link) sind ohnehin Suchfelder. Filter bleiben EspoCRM.
 - **Vorschläge vorausfüllen**, nie still überschreiben: Was der Nutzer von Hand geändert hat, bleibt.
-- Erweiterbare Auswahllisten (Vorgangsart, Aufgabenart) mit **+** direkt in der Maske.
+- **Fehlendes direkt aus dem Feld anlegen**: erweiterbare Auswahllisten (Feldparameter `erweiterbar`: Vorgangsart,
+  Aufgabenart, Art der Institution, Rolle, Wohnform) mit **+** und „„…“ neu anlegen“ unter den Treffern – gilt dann
+  für alle. Verknüpfungen zu Institution, Kontakt, betreuter Person und Vorgang mit **+** (Schnellerfassung, getippter
+  Name und die Person des Datensatzes vorbelegt; `betreuung:anlegen`, für Verknüpfungen mit eigener EspoCRM-Ansicht
+  `betreuung:link-erweiterung`). Absender/Empfänger (link-parent): Art als Suchfeld, „+“ für die gewählte Art.
+  Brief-Dialog: Empfänger der Person, dann das übrige Adressbuch, „+“ Institution/Kontakt. Feste Listen (Status,
+  Vergütung, Anrede) ohne +.
+- **Bewusst ohne Suchfeld**: Filter der Listen (EspoCRM), Aufgabenkreise (Mehrfachauswahl mit Tippen, feste Liste),
+  ja/nein-Spalten der Abrechnung, Einstellungen/Administration außer enum.
 
 ## Panels und Masken
 

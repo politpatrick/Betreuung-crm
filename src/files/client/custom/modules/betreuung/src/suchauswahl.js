@@ -7,6 +7,9 @@
  * vorkommen, Groß-/Kleinschreibung und Umlaute egal). Auswahl per Klick, Pfeiltasten und Enter; Escape
  * verwirft. Das <select> bleibt unsichtbar bestehen und trägt den Wert (val(), 'change') – Code, der mit dem
  * Auswahlfeld arbeitet, bleibt unverändert.
+ *
+ * Mit der Option „anlegen“ (Funktion Text → Promise mit neuem Wert) steht unter den Treffern
+ * „„…“ neu anlegen“, sobald der eingegebene Text keinem Eintrag genau entspricht.
  */
 define('betreuung:suchauswahl', [], function () {
 
@@ -36,16 +39,19 @@ define('betreuung:suchauswahl', [], function () {
 
     class Suchauswahl {
 
-        constructor(select) {
+        constructor(select, optionen = {}) {
             stil();
+
+            this.anlegen = optionen.anlegen || null;
 
             this.$sel = $(select);
             this.klein = this.$sel.hasClass('input-sm');
             this.leer = this.$sel.find('option[value=""]').first().text().trim();
 
             this.$box = $('<div class="bt-such"></div>');
+            this.platzhalter = this.leer && this.leer !== '–' ? this.leer : 'Tippen zum Suchen …';
             this.$input = $(`<input type="text" class="form-control${this.klein ? ' input-sm' : ''}" autocomplete="off">`)
-                .attr('placeholder', this.leer && this.leer !== '–' ? this.leer : 'Tippen zum Suchen …')
+                .attr('placeholder', this.platzhalter)
                 .attr('title', this.$sel.attr('title') || null);
             this.$liste = $('<ul class="dropdown-menu"></ul>');
             this.$box.append(this.$input, '<span class="fas fa-chevron-down bt-such-pfeil"></span>', this.$liste);
@@ -107,6 +113,12 @@ define('betreuung:suchauswahl', [], function () {
 
             this.treffer = this.eintraege.filter(e => woerter.every(w => e.such.includes(w)));
 
+            const eingabe = String(text ?? '').trim();
+
+            if (this.anlegen && eingabe && !this.eintraege.some(e => normal(e.text) === normal(eingabe))) {
+                this.treffer.push({neu: true, text: eingabe});
+            }
+
             const aktuell = this.$sel.val();
             let html = '';
             let gruppe;
@@ -117,7 +129,9 @@ define('betreuung:suchauswahl', [], function () {
                 }
 
                 gruppe = e.gruppe;
-                html += `<li data-i="${i}"${e.wert === aktuell ? ' class="selected"' : ''}><a>${esc(e.text)}</a></li>`;
+                html += e.neu
+                    ? `<li data-i="${i}"><a><span class="fas fa-plus text-muted"></span> „${esc(e.text)}“ neu anlegen</a></li>`
+                    : `<li data-i="${i}"${e.wert === aktuell ? ' class="selected"' : ''}><a>${esc(e.text)}</a></li>`;
             });
 
             this.$liste.html(html || '<li class="bt-such-leer text-muted">Keine Treffer</li>').show();
@@ -151,7 +165,8 @@ define('betreuung:suchauswahl', [], function () {
                 e.stopPropagation();
                 this.schliessen();
                 this.zeigeWert();
-            } else if (e.key === 'Tab' && offen && this.$input.val() !== this.textZumWert() && this.aktiv >= 0) {
+            } else if (e.key === 'Tab' && offen && this.$input.val() !== this.textZumWert() && this.aktiv >= 0
+                && !this.treffer[this.aktiv].neu) {
                 this.waehlen(this.treffer[this.aktiv]);
             }
         }
@@ -164,6 +179,12 @@ define('betreuung:suchauswahl', [], function () {
 
         waehlen(e) {
             if (!e) {
+                return;
+            }
+
+            if (e.neu) {
+                this.neuAnlegen(e.text);
+
                 return;
             }
 
@@ -182,6 +203,7 @@ define('betreuung:suchauswahl', [], function () {
             }
 
             this.schliessen();
+            this.$input.attr('placeholder', this.platzhalter);
 
             if (this.$input.val().trim() === '' && this.$sel.find('option[value=""]').length && this.$sel.val() !== '') {
                 this.$sel.val('').trigger('change');
@@ -194,6 +216,43 @@ define('betreuung:suchauswahl', [], function () {
             this.$liste.hide();
         }
 
+        /** Neuen Eintrag über „anlegen“ erzeugen, als Option ergänzen und wählen. */
+        neuAnlegen(text) {
+            this.schliessen();
+
+            Promise.resolve(this.anlegen(text)).then(wert => {
+                if (wert === null || wert === undefined || wert === '') {
+                    this.zeigeWert();
+
+                    return;
+                }
+
+                if (!this.$sel.find('option').filter((_, o) => o.value === wert).length) {
+                    this.$sel.append($('<option>').val(wert).text(wert));
+                }
+
+                this.lesen();
+                this.$sel.val(wert).trigger('change');
+                this.zeigeWert();
+            }).catch(() => this.zeigeWert());
+        }
+
+        /** „+“: eingegebenen Text anlegen, sonst ins Feld springen und zum Eingeben auffordern. */
+        neu() {
+            const text = this.$input.val().trim();
+
+            if (text && text !== this.textZumWert() && !this.eintraege.some(e => normal(e.text) === normal(text))) {
+                this.neuAnlegen(text);
+
+                return;
+            }
+
+            this.$input.val('').attr('placeholder', 'Neuen Eintrag eingeben …');
+            this.stumm = true;
+            this.$input.get(0).focus();
+            setTimeout(() => this.stumm = false);
+        }
+
         entfernen() {
             this.$sel.off('.suchauswahl').show();
             this.$box.remove();
@@ -203,14 +262,24 @@ define('betreuung:suchauswahl', [], function () {
     const instanz = el => $(el).data('suchauswahl');
 
     return {
-        /** <select> in ein Suchfeld verwandeln (bzw. nach geänderten Optionen neu aufbauen). */
-        init(el) {
+        /**
+         * <select> in ein Suchfeld verwandeln (bzw. nach geänderten Optionen neu aufbauen).
+         * optionen.anlegen: Text → Promise mit dem Wert eines neu angelegten Eintrags.
+         */
+        init(el, optionen) {
             if (!el) {
                 return;
             }
 
             this.destroy(el);
-            $(el).data('suchauswahl', new Suchauswahl(el));
+            $(el).data('suchauswahl', new Suchauswahl(el, optionen));
+        },
+
+        /** Wie das „+“ neben dem Feld: eingegebenen Text anlegen bzw. zur Eingabe auffordern. */
+        neu(el) {
+            const s = el && instanz(el);
+
+            s && s.anlegen && s.neu();
         },
 
         destroy(el) {

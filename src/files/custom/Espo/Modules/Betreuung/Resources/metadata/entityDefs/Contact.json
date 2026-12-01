@@ -2,6 +2,7 @@
     "fields": {
         "rolle": {
             "type": "enum",
+            "erweiterbar": true,
             "options": [
                 "",
                 "Angehörige/r",
@@ -21,6 +22,9 @@
             "layoutDetailDisabled": true,
             "layoutMassUpdateDisabled": true,
             "layoutFiltersDisabled": true
+        },
+        "accounts": {
+            "view": "betreuung:views/contact/fields/accounts"
         }
     },
     "links": {

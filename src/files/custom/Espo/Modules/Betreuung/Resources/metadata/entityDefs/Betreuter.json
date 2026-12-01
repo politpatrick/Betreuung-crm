@@ -154,6 +154,7 @@
         },
         "wohnform": {
             "type": "enum",
+            "erweiterbar": true,
             "options": [
                 "",
                 "Eigene Wohnung",

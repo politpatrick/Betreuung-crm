@@ -8,6 +8,7 @@
         },
         "fristart": {
             "type": "enum",
+            "erweiterbar": true,
             "options": [
                 "",
                 "Antrag",

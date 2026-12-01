@@ -3,22 +3,9 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Standardansicht für Felder vom Typ „link“: Vorschläge mit grauem Zusatz (siehe auswahl-zusatz).
+ * Standardansicht für Felder vom Typ „link“: grauer Zusatz und „+“ (siehe link-erweiterung).
  */
-define('betreuung:views/fields/link', ['views/fields/link', 'betreuung:auswahl-zusatz'], function (Feld, Zusatz) {
+define('betreuung:views/fields/link', ['views/fields/link', 'betreuung:link-erweiterung'], function (Feld, Erweiterung) {
 
-    return class extends Feld {
-
-        getMandatorySelectAttributeList() {
-            return Zusatz.attribute(super.getMandatorySelectAttributeList(), this.foreignScope);
-        }
-
-        afterRender() {
-            super.afterRender();
-
-            if (this.isEditMode()) {
-                Zusatz.anzeigen(this, this.$elementName);
-            }
-        }
-    };
+    return Erweiterung.erweitern(Feld, false);
 });
