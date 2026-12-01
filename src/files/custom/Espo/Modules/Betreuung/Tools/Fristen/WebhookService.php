@@ -43,6 +43,8 @@ class WebhookService
         private FristRechner $rechner,
         private Config $config,
         private Log $log,
+        private \Espo\Modules\Betreuung\Tools\Paperless\KorrespondentSync $korrespondenten,
+        private \Espo\Modules\Betreuung\Tools\Posteingang\VorgangVorschlag $vorschlag,
     ) {}
 
     /**
@@ -81,7 +83,7 @@ class WebhookService
             return (object) ['status' => 'vorhanden', 'taskId' => $existing->getId()];
         }
 
-        $doc = $this->client->json('GET', "documents/$docId/", ['fields' => 'id,title,created,added,tags']);
+        $doc = $this->client->json('GET', "documents/$docId/", ['fields' => 'id,title,created,added,tags,correspondent']);
 
         $ablage = $this->client->tagId(\Espo\Modules\Betreuung\Tools\Posteingang\Service::ABLAGE_TAG);
 
@@ -117,7 +119,22 @@ class WebhookService
             'createdById' => 'system',
         ];
 
-        if ($person) {
+        // Vorgang, wenn möglich: wie der Posteingang ihn für Post dieses Absenders vorschlagen würde
+        $vorgang = null;
+        $absender = $person ? $this->korrespondenten->eintragFuer($doc['correspondent'] ?? null) : null;
+
+        if ($absender) {
+            $vorgang = $this->vorschlag->vorschlag($person, $absender)['case'] ?? null;
+        }
+
+        if ($vorgang) {
+            $data += [
+                'parentType' => 'Case',
+                'parentId' => $vorgang->getId(),
+                'assignedUserId' => $person->get('assignedUserId'),
+                'teamsIds' => $person->getLinkMultipleIdList('teams'),
+            ];
+        } elseif ($person) {
             $data += [
                 'parentType' => 'Betreuter',
                 'parentId' => $person->getId(),

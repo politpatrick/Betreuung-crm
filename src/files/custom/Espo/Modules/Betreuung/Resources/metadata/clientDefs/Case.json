@@ -128,16 +128,8 @@
     "detailActionList": [
         "__APPEND__",
         {
-            "name": "briefSchreiben",
-            "label": "Brief schreiben",
-            "handler": "betreuung:handlers/brief",
-            "actionFunction": "schreiben",
-            "checkVisibilityFunction": "isVerfuegbar",
-            "iconClass": "fas fa-file-signature"
-        },
-        {
-            "name": "neuesTextdokument",
-            "label": "Neues Textdokument",
+            "name": "neuesDokument",
+            "label": "Neues Dokument",
             "handler": "betreuung:handlers/brief",
             "actionFunction": "neuesDokument",
             "checkVisibilityFunction": "isVerfuegbar",
@@ -153,5 +145,11 @@
     ],
     "recordViews": {
         "detail": "betreuung:views/case/record/detail"
-    }
+    },
+    "filterList": [
+        "__APPEND__",
+        {
+            "name": "ruhend"
+        }
+    ]
 }

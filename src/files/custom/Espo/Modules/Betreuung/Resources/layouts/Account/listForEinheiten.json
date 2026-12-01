@@ -1,0 +1,19 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "institutionsart",
+        "width": 20
+    },
+    {
+        "name": "billingAddressCity",
+        "width": 18
+    },
+    {
+        "name": "phoneNumber",
+        "width": 18,
+        "notSortable": true
+    }
+]

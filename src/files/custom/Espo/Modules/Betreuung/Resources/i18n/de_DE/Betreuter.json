@@ -18,7 +18,8 @@
         "vorgaenge": "Vorgänge",
         "dokumente": "Dokumente",
         "paperlessTagId": "paperless-Tag (ID)",
-        "abrechnungen": "Vergütungsabrechnungen"
+        "abrechnungen": "Vergütungsabrechnungen",
+        "aufgaben": "Aufgaben"
     },
     "links": {
         "calls": "Anrufe",
@@ -28,12 +29,14 @@
         "kontakte": "Kontaktpersonen",
         "vorgaenge": "Vorgänge",
         "dokumente": "Dokumente",
-        "abrechnungen": "Vergütungsabrechnungen"
+        "abrechnungen": "Vergütungsabrechnungen",
+        "aufgaben": "Aufgaben"
     },
     "labels": {
         "Create Betreuter": "Erstellen Betreute Person",
         "Schriftstücke": "Schriftstücke",
-        "Offene Fristen": "Offene Fristen"
+        "Offene Fristen": "Offene Fristen",
+        "Offene Aufgaben": "Offene Aufgaben"
     },
     "options": {
         "status": {
@@ -71,6 +74,8 @@
     },
     "tooltips": {
         "bestellungsdatum": "Beim ersten Eintragen werden die Fristen als Aufgaben angelegt.",
-        "ueberpruefungBis": "Laut Beschluss. Eine Aufgabe wird 3 Monate vorher angelegt."
+        "ueberpruefungBis": "Laut Beschluss. Eine Aufgabe wird 3 Monate vorher angelegt.",
+        "institutionen": "Organisationen, mit denen die Person zu tun hat. Einheiten und Ansprechpartner stehen in der Institution.",
+        "kontakte": "Privatpersonen (Angehörige, Vermieter …). Ansprechpartner von Institutionen stehen dort."
     }
 }

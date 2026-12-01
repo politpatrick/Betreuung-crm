@@ -39,7 +39,8 @@
             "type": "hasMany",
             "foreign": "betreuungsgericht",
             "entity": "Betreuter",
-            "audited": false
+            "audited": false,
+            "layoutRelationshipsDisabled": true
         },
         "betreute": {
             "type": "hasMany",

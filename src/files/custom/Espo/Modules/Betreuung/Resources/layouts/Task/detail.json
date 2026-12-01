@@ -14,7 +14,9 @@
                 {
                     "name": "fristart"
                 },
-                false
+                {
+                    "name": "betreuter"
+                }
             ],
             [
                 {

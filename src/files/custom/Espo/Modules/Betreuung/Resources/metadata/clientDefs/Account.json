@@ -1,15 +1,49 @@
 {
     "relationshipPanels": {
-        "betreuteAmGericht": {
-            "layout": null,
-            "selectPrimaryFilterName": null
-        },
         "betreute": {
             "layout": null,
             "selectPrimaryFilterName": null
         },
         "einheiten": {
-            "layout": null
+            "layout": "listForEinheiten"
+        },
+        "cases": {
+            "layout": "listForAccount"
         }
+    },
+    "recordViews": {
+        "detail": "betreuung:views/account/record/detail"
+    },
+    "detailActionList": [
+        "__APPEND__",
+        {
+            "name": "panelsAnordnen",
+            "label": "Panels anordnen",
+            "handler": "betreuung:handlers/panels",
+            "actionFunction": "anordnen",
+            "iconClass": "fas fa-sort"
+        }
+    ],
+    "filterList": [
+        "__APPEND__",
+        {
+            "name": "organisationen"
+        },
+        {
+            "name": "einheiten"
+        }
+    ],
+    "defaultFilterData": {
+        "primary": "organisationen"
+    },
+    "bottomPanels": {
+        "detail": [
+            "__APPEND__",
+            {
+                "name": "ansprechpartner",
+                "label": "Ansprechpartner",
+                "view": "betreuung:views/account/panels/ansprechpartner"
+            }
+        ]
     }
 }

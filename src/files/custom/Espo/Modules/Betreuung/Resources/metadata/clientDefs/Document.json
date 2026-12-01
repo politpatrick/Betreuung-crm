@@ -9,8 +9,8 @@
         "list": {
             "buttons": [
                 {
-                    "label": "Neues Textdokument",
-                    "name": "neuesTextdokument",
+                    "label": "Neues Dokument",
+                    "name": "neuesDokument",
                     "iconHtml": "<span class=\"fas fa-file-alt fa-sm\"></span>",
                     "acl": "create",
                     "handler": "betreuung:handlers/brief",

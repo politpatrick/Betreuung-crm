@@ -5,15 +5,15 @@
     },
     {
         "name": "institutionsart",
-        "width": 20
+        "width": 22
     },
     {
-        "name": "uebergeordnet",
-        "width": 24
+        "name": "billingAddressCity",
+        "width": 18
     },
     {
         "name": "phoneNumber",
-        "width": 16,
+        "width": 18,
         "notSortable": true
     }
 ]

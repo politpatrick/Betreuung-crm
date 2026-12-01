@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Panel „Offene Fristen“: Aufgaben der betreuten Person und ihrer Vorgänge, nach Fälligkeit.
+ * Panel „Offene Aufgaben“: Aufgaben der betreuten Person und ihrer Vorgänge, nach Fälligkeit.
  */
 define('betreuung:views/betreuter/panels/fristen', ['views/record/panels/bottom'], function (BottomPanel) {
 
@@ -54,7 +54,7 @@ define('betreuung:views/betreuter/panels/fristen', ['views/record/panels/bottom'
                     if (xhr) {
                         xhr.errorIsHandled = true;
                     }
-                    this.$box.html('<span class="text-danger">Fristen konnten nicht geladen werden.</span>');
+                    this.$box.html('<span class="text-danger">Aufgaben konnten nicht geladen werden.</span>');
                 });
         }
 
@@ -63,7 +63,7 @@ define('betreuung:views/betreuter/panels/fristen', ['views/record/panels/bottom'
                 ? `<div class="bt-sub" style="margin-top:6px">${r.hidden} weitere Aufgabe(n) ohne Leserecht.</div>` : '';
 
             if (!r.list.length) {
-                this.$box.html(`<span class="text-muted">Keine offenen Fristen.</span>${hidden}`);
+                this.$box.html(`<span class="text-muted">Keine offenen Aufgaben.</span>${hidden}`);
 
                 return;
             }

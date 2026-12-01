@@ -18,5 +18,11 @@
         "BetreuungAbrechnung": "Vergütungsabrechnungen",
         "BetreuungBriefvorlage": "Briefvorlagen",
         "BetreuungEditor": "ONLYOFFICE"
+    },
+    "links": {
+        "cases": "Vorgänge"
+    },
+    "dashlets": {
+        "Cases": "Meine Vorgänge"
     }
 }

@@ -51,6 +51,8 @@ class Service
         private Metadata $metadata,
         private DataManager $dataManager,
         private KorrespondentSync $korrespondenten,
+        private VorgangVorschlag $vorschlag,
+        private AbsenderErkennung $absenderErkennung,
     ) {}
 
     /**
@@ -118,15 +120,19 @@ class Service
         unset($doc['content']);
 
         $erkannt = $this->dokumentDatum->find($content);
+
+        // Absender aus dem Briefkopf (zuerst unter Institutionen/Kontakten der Person), sonst paperless
+        $person = count($persons) === 1 ? $this->entityManager->getEntityById('Betreuter', $persons[0]['id']) : null;
+        $ausText = $this->absenderErkennung->erkennen($content, $person);
+        $vonPaperless = $this->korrespondenten->eintragFuer($doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null));
         $paperlessDatum = !empty($doc['created']) ? substr((string) $doc['created'], 0, 10) : null;
 
         return (object) [
             'document' => $doc,
             'excerpt' => mb_substr($content, 0, 600),
             'betreute' => $persons,
-            'correspondentId' => $this->wert($this->korrespondenten->eintragFuer(
-                $doc['correspondent'] ?? ($suggestions['correspondents'][0] ?? null)
-            )),
+            'correspondentId' => $this->wert($ausText ?? $vonPaperless),
+            'absenderQuelle' => $ausText ? 'text' : ($vonPaperless ? 'paperless' : null),
             'documentTypeId' => $doc['document_type'] ?? ($suggestions['document_types'][0] ?? null),
             'dates' => $suggestions['dates'] ?? [],
             'dokumentDatum' => $erkannt ?? $paperlessDatum,
@@ -160,17 +166,9 @@ class Service
 
         // Absender: Institutionen/Einheiten und Privatpersonen; Ansprechpartner wählt man separat.
         if ($this->acl->checkScope('Account', Acl\Table::ACTION_READ)) {
-            $namen = [];
-            $institutionen = iterator_to_array($this->entityManager->getRDBRepository('Account')->order('name')->find());
-
-            foreach ($institutionen as $e) {
-                $namen[$e->getId()] = $e->get('name');
-            }
-
-            foreach ($institutionen as $e) {
-                $oben = $namen[$e->get('uebergeordnetId')] ?? null;
-                $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $oben ? "$oben – " . $e->get('name') : $e->get('name'),
-                    'gruppe' => 'Institutionen'];
+            // Einheiten tragen ihre Organisation im Namen
+            foreach ($this->entityManager->getRDBRepository('Account')->order('name')->find() as $e) {
+                $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Institutionen'];
             }
 
             usort($adressbuch, fn ($a, $b) => strcoll($a['name'], $b['name']));
@@ -361,14 +359,14 @@ class Service
             $case = $this->entityManager->createEntity('Case', [
                 'name' => mb_substr($name, 0, 255),
                 'vorgangsart' => $vorgang->vorgangsart ?? null,
-                'status' => 'New',
+                'status' => 'Offen',
                 'betreuterId' => $betreuter->getId(),
                 'assignedUserId' => $this->user->getId(),
                 'teamsIds' => $teamsIds,
                 'description' => "Schriftstück: $title\n$docUrl",
-                // Institution und Ansprechpartner am Vorgang: Grundlage für spätere Vorgangsvorschläge
+                // Absender am Vorgang (Organisation bzw. Privatperson): Grundlage für spätere Vorgangsvorschläge
                 'accountId' => $absender->getEntityType() === 'Account' ? $absender->getId() : null,
-                'contactsIds' => $ansprechpartner ? [$ansprechpartner->getId()] : [],
+                'contactsIds' => $absender->getEntityType() === 'Contact' ? [$absender->getId()] : [],
             ]);
         } elseif (($vorgang->mode ?? 'none') === 'existing' && !empty($vorgang->id)) {
             $case = $this->entityManager->getEntityById('Case', (string) $vorgang->id);
@@ -541,9 +539,7 @@ class Service
     }
 
     /**
-     * Vorgangsvorschlag für ein Schreiben: 1. Vorgang, dem zuletzt Post von diesem Absender (oder seiner
-     * Organisation) für diese Person zugeordnet wurde; 2. offener Vorgang der Person mit dieser Institution;
-     * 3. offener Vorgang, in dem der Ansprechpartner Kontakt ist.
+     * Vorgangsvorschlag für ein Schreiben (siehe VorgangVorschlag), nur lesbare Vorgänge.
      *
      * @return ?array{id: string, name: string, grund: string}
      * @throws Forbidden
@@ -559,72 +555,10 @@ class Service
             return null;
         }
 
-        $familie = $abs->getEntityType() === 'Account' ? $this->organisation($abs) : [];
-        $offen = ['betreuterId' => $person->getId(), 'status!=' => ['Closed', 'Rejected', 'Duplicate']];
-        $vorschlag = fn (?Entity $case, string $grund) => $case && $this->acl->checkEntityRead($case)
-            ? ['id' => $case->getId(), 'name' => (string) $case->get('name'), 'grund' => $grund] : null;
+        $t = $this->vorschlag->vorschlag($person, $abs, $ansprechpartnerId);
 
-        // 1. zuletzt zugeordnete Post dieses Absenders
-        $dokumente = $this->entityManager->getRDBRepository('Document')
-            ->distinct()
-            ->join('betreute')
-            ->where([
-                'betreute.id' => $person->getId(),
-                'vorgangId!=' => null,
-                'absenderType' => $abs->getEntityType(),
-                'absenderId' => $familie ?: [$abs->getId()],
-            ])
-            ->order('createdAt', 'DESC')
-            ->limit(0, 1)
-            ->find();
-
-        foreach ($dokumente as $d) {
-            $treffer = $vorschlag($this->entityManager->getEntityById('Case', $d->get('vorgangId')), 'zuletzt Post von diesem Absender');
-
-            if ($treffer) {
-                return $treffer;
-            }
-        }
-
-        // 2. offener Vorgang mit dieser Institution
-        if ($familie) {
-            $treffer = $vorschlag($this->entityManager->getRDBRepository('Case')
-                ->where($offen + ['accountId' => $familie])->order('createdAt', 'DESC')->findOne(), 'Vorgang mit dieser Institution');
-
-            if ($treffer) {
-                return $treffer;
-            }
-        }
-
-        // 3. offener Vorgang mit diesem Ansprechpartner
-        if ($ansprechpartnerId) {
-            $treffer = $vorschlag($this->entityManager->getRDBRepository('Case')
-                ->distinct()->join('contacts')
-                ->where($offen + ['contacts.id' => $ansprechpartnerId])->order('createdAt', 'DESC')->findOne(), 'Vorgang mit diesem Ansprechpartner');
-
-            if ($treffer) {
-                return $treffer;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Institution mit übergeordneter Organisation und allen Einheiten (eine Ebene darunter).
-     *
-     * @return string[]
-     */
-    private function organisation(Entity $account): array
-    {
-        $wurzel = $account->get('uebergeordnetId') ?: $account->getId();
-        $ids = [$wurzel];
-
-        foreach ($this->entityManager->getRDBRepository('Account')->select(['id'])->where(['uebergeordnetId' => $wurzel])->find() as $e) {
-            $ids[] = $e->getId();
-        }
-
-        return array_values(array_unique(array_merge($ids, [$account->getId()])));
+        return $t && $this->acl->checkEntityRead($t['case'])
+            ? ['id' => $t['case']->getId(), 'name' => (string) $t['case']->get('name'), 'grund' => $t['grund']] : null;
     }
 
     /**

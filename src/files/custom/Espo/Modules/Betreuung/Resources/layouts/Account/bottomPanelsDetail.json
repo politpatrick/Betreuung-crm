@@ -1,0 +1,36 @@
+{
+    "ansprechpartner": {
+        "index": 0
+    },
+    "einheiten": {
+        "index": 1
+    },
+    "betreute": {
+        "index": 2
+    },
+    "cases": {
+        "index": 3
+    },
+    "documents": {
+        "index": 4
+    },
+    "activities": {
+        "index": 5,
+        "disabled": true
+    },
+    "history": {
+        "index": 6,
+        "disabled": true
+    },
+    "stream": {
+        "index": 7
+    },
+    "contacts": {
+        "index": 9,
+        "disabled": true
+    },
+    "opportunities": {
+        "index": 10,
+        "disabled": true
+    }
+}

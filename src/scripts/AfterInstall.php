@@ -70,6 +70,19 @@ class AfterInstall
             $configWriter->save();
         }
 
+        // Vertrieb und Marketing gibt es nicht (Objekte abgeschaltet): aus Schnellerfassung, Suche und Menü nehmen
+        $abgeschaltet = ['Opportunity', 'Lead', 'Campaign', 'TargetList', 'MassEmail'];
+
+        foreach (['tabList', 'quickCreateList', 'globalSearchEntityList'] as $liste) {
+            $werte = $config->get($liste) ?? [];
+            $ohne = array_values(array_filter($werte, fn ($w) => !in_array($w, $abgeschaltet, true)));
+
+            if ($ohne !== $werte) {
+                $configWriter->set($liste, $ohne);
+                $configWriter->save();
+            }
+        }
+
         $tabList = $config->get('tabList') ?? [];
 
         if (!in_array('BetreuungAbrechnung', $tabList, true) && !in_array('BetreuungAbrechnungsvorlage', $tabList, true)) {
@@ -152,6 +165,16 @@ class AfterInstall
         // Beteiligte vorhandener Dokumente und Vorgänge an den betreuten Personen aufführen
         $container->getByClass(InjectableFactory::class)
             ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\PersonVerknuepfung::class)
+            ->alle();
+
+        // Berichtsaufgaben und Vergütungsanträge an den Vorgang „Rechtliche Betreuung“
+        $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Fristen\VorgangZuordnung::class)
+            ->alle();
+
+        // „Betreute Person“ an allen Aufgaben (auch an Vorgängen) nachtragen
+        $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Fristen\AufgabePerson::class)
             ->alle();
 
         // ONLYOFFICE: Editor-Skript des Document Servers in der Content-Security-Policy erlauben
@@ -276,7 +299,17 @@ class AfterInstall
         $metadata = $container->getByClass(Metadata::class);
         $changed = false;
 
-        foreach ([['Case', 'vorgangsart', 'Rechtliche Betreuung'], ['Task', 'fristart', 'Vergütungsantrag']] as [$scope, $field, $value]) {
+        $em = $container->getByClass(EntityManager::class);
+        $neu = [
+            ['Case', 'vorgangsart', 'Rechtliche Betreuung'],
+            ['Task', 'fristart', 'Vergütungsantrag'],
+        ];
+
+        foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Schriftverkehr'] as $art) {
+            $neu[] = ['Task', 'fristart', $art];
+        }
+
+        foreach ($neu as [$scope, $field, $value]) {
             $options = $metadata->getCustom('entityDefs', $scope)?->fields?->$field?->options ?? null;
 
             if (!is_array($options) || in_array($value, $options, true)) {
@@ -288,6 +321,48 @@ class AfterInstall
             $metadata->set('entityDefs', $scope, ['fields' => [$field => ['options' => $options]]]);
             $changed = true;
         }
+
+        // Vorgänge sind Themen (Aktenregister): Arbeitsschritte aus der eigenen Liste der Vorgangsarten,
+        // sofern kein Vorgang sie nutzt – sie sind jetzt Aufgabenarten.
+        $vorgangsarten = $metadata->getCustom('entityDefs', 'Case')?->fields?->vorgangsart?->options ?? null;
+
+        if (is_array($vorgangsarten)) {
+            $ohne = array_values(array_filter($vorgangsarten, fn ($o) =>
+                !in_array($o, ['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Schriftverkehr'], true)
+                || $em->getRDBRepository('Case')->where(['vorgangsart' => $o])->count() > 0));
+
+            if ($ohne !== $vorgangsarten) {
+                $metadata->set('entityDefs', 'Case', ['fields' => ['vorgangsart' => ['options' => $ohne]]]);
+                $changed = true;
+            }
+        }
+
+        // Organisationseinheiten: Organisation im Namen („Einheit (Organisation)“)
+        $organisation = $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\Organisation::class);
+
+        foreach ($em->getRDBRepository('Account')->where(['uebergeordnetId!=' => null])->find() as $einheit) {
+            $org = $em->getEntityById('Account', $einheit->get('uebergeordnetId'));
+            $soll = $org ? $organisation->einheitMitOrganisation((string) $einheit->get('name'), (string) $org->get('name')) : null;
+
+            if ($soll && $soll !== $einheit->get('name')) {
+                $einheit->set('name', $soll);
+                $em->saveEntity($einheit);
+            }
+        }
+
+        // Betreuungsgericht der Person = Institution des Vorgangs „Rechtliche Betreuung“
+        $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\Betreuungsgericht::class)
+            ->alle();
+
+        // Status der Vorgänge: Offen / Ruhend / Abgeschlossen
+        $em->getPDO()->exec("UPDATE `case` SET status = CASE
+            WHEN status IN ('New', 'Assigned') THEN 'Offen'
+            WHEN status = 'Pending' THEN 'Ruhend'
+            WHEN status IN ('Closed', 'Rejected', 'Duplicate') THEN 'Abgeschlossen'
+            ELSE status END
+            WHERE status IN ('New', 'Assigned', 'Pending', 'Closed', 'Rejected', 'Duplicate')");
 
         if ($changed) {
             $metadata->save();

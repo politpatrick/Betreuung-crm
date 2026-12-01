@@ -1,0 +1,22 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "betreuter",
+        "width": 24
+    },
+    {
+        "name": "vorgangsart",
+        "width": 20
+    },
+    {
+        "name": "status",
+        "width": 14
+    },
+    {
+        "name": "account",
+        "width": 22
+    }
+]

@@ -19,7 +19,8 @@
         },
         "vorgang": {
             "type": "link",
-            "audited": true
+            "audited": true,
+            "view": "betreuung:views/fields/vorgang"
         },
         "richtung": {
             "type": "enum",

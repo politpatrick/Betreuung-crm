@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Aktionen „Brief schreiben“ und „Neues Textdokument“ an Person, Vorgang und in der Dokumentliste.
+ * Aktion „Neues Dokument“ (leer oder aus Briefvorlage) an Person, Vorgang und in der Dokumentliste.
  */
 define('betreuung:handlers/brief', ['action-handler'], function (ActionHandler) {
 
@@ -16,12 +16,8 @@ define('betreuung:handlers/brief', ['action-handler'], function (ActionHandler) 
             return !!betreuterId && this.view.getAcl().check('Document', 'create');
         }
 
-        schreiben() {
-            this.oeffne({titel: 'Brief schreiben'});
-        }
-
         neuesDokument() {
-            this.oeffne({titel: 'Neues Textdokument', leer: true});
+            this.oeffne({titel: 'Neues Dokument'});
         }
 
         /** Dokumentliste: ohne Person, sie wird im Formular gewählt. */
@@ -30,7 +26,7 @@ define('betreuung:handlers/brief', ['action-handler'], function (ActionHandler) 
         }
 
         neuesDokumentListe() {
-            this.view.createView('briefModal', 'betreuung:views/brief/modal', {titel: 'Neues Textdokument', leer: true},
+            this.view.createView('briefModal', 'betreuung:views/brief/modal', {titel: 'Neues Dokument'},
                 view => view.render());
         }
 

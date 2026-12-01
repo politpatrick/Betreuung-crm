@@ -11,13 +11,20 @@ use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
 /**
- * Wer mit einer betreuten Person zu tun hat, steht an ihr unter „Institutionen“ bzw. „Kontaktpersonen“:
- * Absender, Empfänger und Ansprechpartner ihrer Dokumente sowie Institution und Kontakte ihrer Vorgänge.
- * Das Betreuungsgericht hat ein eigenes Feld und wird nicht zusätzlich als Institution verknüpft.
+ * Wer mit einer betreuten Person zu tun hat, steht an ihr: unter „Institutionen“ die Organisationen (für
+ * Einheiten und Ansprechpartner deren Organisation), unter „Kontaktpersonen“ nur Privatpersonen. Einheiten und
+ * Ansprechpartner erscheinen in der Maske der Institution. Quellen: Absender, Empfänger und Ansprechpartner der
+ * Dokumente, Institution und Kontakte der Vorgänge – auch das Gericht, als Institution des Vorgangs
+ * „Rechtliche Betreuung“.
+ *
+ * Vorgänge tragen dieselbe Regel: als Institution die Organisation, als Kontakte nur Privatpersonen.
  */
 class PersonVerknuepfung
 {
-    public function __construct(private EntityManager $entityManager) {}
+    public function __construct(
+        private EntityManager $entityManager,
+        private Organisation $organisation,
+    ) {}
 
     public function fuerDokument(Entity $doc): void
     {
@@ -59,17 +66,79 @@ class PersonVerknuepfung
     }
 
     /**
-     * Bestand nachtragen (Installation/Update).
+     * Vorgang auf die Regel bringen (vor dem Speichern): Einheit → Organisation, Ansprechpartner raus.
+     */
+    public function vorgangBereinigen(Entity $case): void
+    {
+        $account = $case->get('accountId') ? $this->entityManager->getEntityById('Account', $case->get('accountId')) : null;
+
+        if ($account && $account->get('uebergeordnetId')) {
+            $org = $this->organisation->wurzel($account);
+            $case->set(['accountId' => $org->getId(), 'accountName' => $org->get('name')]);
+        }
+
+        if ($case->isNew() || $case->isAttributeChanged('contactsIds')) {
+            $ids = $case->getLinkMultipleIdList('contacts');
+            $privat = array_values(array_filter($ids, function (string $id) {
+                $k = $this->entityManager->getEntityById('Contact', $id);
+
+                return $k && !$this->organisation->istAnsprechpartner($k);
+            }));
+
+            if ($privat !== $ids) {
+                $case->set('contactsIds', $privat);
+            }
+        }
+    }
+
+    /**
+     * Bestand umstellen und nachtragen (Installation/Update).
      */
     public function alle(): void
     {
-        foreach ($this->entityManager->getRDBRepository('Document')->where(['absenderId!=' => null])->find() as $doc) {
-            $this->fuerDokument($doc);
+        $repo = $this->entityManager->getRDBRepository('Betreuter');
+
+        foreach ($repo->find() as $person) {
+            // Einheiten → Organisation, Ansprechpartner → Organisation ihrer Institution
+            foreach ($repo->getRelation($person, 'institutionen')->find() as $account) {
+                if ($account->get('uebergeordnetId')) {
+                    $repo->getRelation($person, 'institutionen')->unrelate($account);
+                    $this->verknuepfe($person, 'Account', $account->getId());
+                }
+            }
+
+            foreach ($repo->getRelation($person, 'kontakte')->find() as $kontakt) {
+                if ($this->organisation->istAnsprechpartner($kontakt)) {
+                    $repo->getRelation($person, 'kontakte')->unrelate($kontakt);
+                    $this->verknuepfe($person, 'Contact', $kontakt->getId());
+                }
+            }
         }
 
-        foreach ($this->entityManager->getRDBRepository('Case')->where(['betreuterId!=' => null])->find() as $case) {
+        $caseRepo = $this->entityManager->getRDBRepository('Case');
+
+        foreach ($caseRepo->find() as $case) {
+            // Institution: Einheit → Organisation
+            $vorher = $case->get('accountId');
+            $this->vorgangBereinigen($case);
+
+            if ($case->get('accountId') !== $vorher) {
+                $this->entityManager->saveEntity($case, ['skipHooks' => true, 'silent' => true]);
+            }
+
+            // Kontakte: Ansprechpartner lösen (stehen in der Institution)
+            foreach ($caseRepo->getRelation($case, 'contacts')->find() as $kontakt) {
+                if ($this->organisation->istAnsprechpartner($kontakt)) {
+                    $caseRepo->getRelation($case, 'contacts')->unrelate($kontakt);
+                }
+            }
+
             $case->loadLinkMultipleField('contacts');
             $this->fuerVorgang($case);
+        }
+
+        foreach ($this->entityManager->getRDBRepository('Document')->where(['absenderId!=' => null])->find() as $doc) {
+            $this->fuerDokument($doc);
         }
     }
 
@@ -79,26 +148,19 @@ class PersonVerknuepfung
             return;
         }
 
-        if ($typ === 'Account' && $id === $person->get('betreuungsgerichtId')) {
-            return;
-        }
-
         $eintrag = $this->entityManager->getEntityById($typ, $id);
 
         if (!$eintrag) {
             return;
         }
 
-        $beziehung = $this->entityManager->getRDBRepository('Betreuter')
-            ->getRelation($person, $typ === 'Account' ? 'institutionen' : 'kontakte');
+        $org = $this->organisation->organisationVon($eintrag);
+        [$link, $ziel] = $org ? ['institutionen', $org] : ['kontakte', $eintrag];
 
-        if (!$beziehung->isRelated($eintrag)) {
-            $beziehung->relate($eintrag);
-        }
+        $beziehung = $this->entityManager->getRDBRepository('Betreuter')->getRelation($person, $link);
 
-        // Ansprechpartner: auch dessen Institution
-        if ($typ === 'Contact' && $eintrag->get('accountId')) {
-            $this->verknuepfe($person, 'Account', (string) $eintrag->get('accountId'));
+        if (!$beziehung->isRelated($ziel)) {
+            $beziehung->relate($ziel);
         }
     }
 }

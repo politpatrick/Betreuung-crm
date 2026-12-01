@@ -193,16 +193,11 @@ class KorrespondentSync
     }
 
     /**
-     * Organisationseinheiten mit ihrer Organisation: „Jobcenter Kreis Steinfurt – Geschäftsstelle Rheine“.
+     * Name wie im Adressbuch; Einheiten tragen ihre Organisation schon im Namen.
      */
     private function name(Entity $e): string
     {
         $name = trim((string) $e->get('name'));
-
-        if ($e->getEntityType() === 'Account' && $e->get('uebergeordnetId')) {
-            $oben = $this->entityManager->getEntityById('Account', $e->get('uebergeordnetId'));
-            $name = $oben ? $oben->get('name') . ' – ' . $name : $name;
-        }
 
         return mb_substr($name !== '' ? $name : 'Ohne Namen', 0, 128);
     }

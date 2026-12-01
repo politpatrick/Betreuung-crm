@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.7.3.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.8.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.7.3.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.8.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -61,14 +61,14 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 | Verknüpfungen | Betreuungsgericht, Institutionen, Kontaktpersonen, Vorgänge, Dokumente; Aufgaben, Termine, Anrufe und E-Mails können der Person zugeordnet werden |
 | Institution (= Firma) | Feld *Art der Institution* (Gericht, Jobcenter, Krankenkasse …) |
 | Kontakt | Feld *Rolle* (Angehörige/r, Arzt/Ärztin, Sachbearbeiter/in …) |
-| Vorgang (= Fall) | Eine **Angelegenheit** der Person, z. B. „Haftpflichtversicherung“. Feld *Vorgangsart* als Bereich (Gesundheitssorge, Versicherungen, Wohnen …; die alten Arten wie Antrag oder Widerspruch bleiben wählbar). Panel *Schriftstücke* mit allen zugeordneten paperless-Dokumenten. Jeder Vorgang gehört zu einer betreuten Person (Pflichtfeld *Betreute Person*; ältere Vorgänge ohne Person verlangen es beim nächsten Speichern) und erscheint dort in der Liste *Vorgänge*, offene wie abgeschlossene |
-| Aufgabe | Feld *Fristart* |
+| Vorgang | Ein **Thema der Akte** (Aktenregister), z. B. „AOK – Pflegegrad“ oder „Haftpflichtversicherung“. Feld *Vorgangsart* als Thema (Gesundheitssorge, Versicherungen, Wohnen …). Status *Offen*, *Ruhend*, *Abgeschlossen*. Was abzuarbeiten ist – Antrag, Widerspruch, Klage, Genehmigung, Schriftverkehr, Berichte – ist eine **Aufgabe** im Vorgang. Panel *Schriftstücke* mit allen zugeordneten paperless-Dokumenten. Jeder Vorgang gehört zu einer betreuten Person (Pflichtfeld *Betreute Person*; ältere Vorgänge ohne Person verlangen es beim nächsten Speichern) und erscheint dort in der Liste *Vorgänge*, offene wie abgeschlossene |
+| Aufgabe | Feld *Aufgabenart* (Antrag, Widerspruch, Klage, Genehmigung Betreuungsgericht, Schriftverkehr, Berichte, Fristen …); das Fälligkeitsdatum ist die Frist. Aufgaben hängen, wenn möglich, an einem Vorgang: Berichtspflichten und Vergütungsanträge immer an „Rechtliche Betreuung“ (auch die automatischen und Folgefristen; wird der Vorgang später angelegt, ziehen offene Berichtsaufgaben um), Widerspruchsfristen aus eingelesenen Bescheiden an den Vorgang, den der Posteingang für diesen Absender vorschlägt, Aufgaben aus dem Posteingang an den gewählten Vorgang. Jede Aufgabe trägt automatisch das Feld *Betreute Person* (aus Vorgang oder Person): Spalte und Filter in der Aufgabenliste; das Aufgaben-Panel an der Person zeigt auch die Aufgaben ihrer Vorgänge; wechselt ein Vorgang die Person, wechseln seine Aufgaben mit. Das Aufgaben-Panel sortiert nach Fälligkeit (früheste zuerst, ohne Datum am Ende). Bei jeder Vorgangsauswahl (Bezieht sich auf, Vorgang am Dokument) steht die betreute Person grau hinter dem Vorgang; die Schnellsuche der Vorgänge sucht Wort für Wort in Name, Beschreibung, Nummer und Vor-/Nachname der Person („Max Mustermann“, „Mustermann Bürgergeld“) |
 | Rollen | *Betreuer/in* (eigenes Team), *Büro/Verwaltung* (alles), *Nur lesen (Vertretung/Praktikum)* |
 | Team | *Vertretungsgruppe A* als Beispiel |
 | **Dokumente** (neu in 1.7) | Jedes Dokument gehört zu einer betreuten Person und hat Absender, Empfänger, Richtung (Eingang/Ausgang), optional Vorgang. Scans werden beim Zuordnen im Posteingang zu Dokumenten, Briefe lassen sich mit **In paperless ablegen** archivieren. Institutionen und Kontakte sind zugleich die Korrespondenten in paperless (siehe unten) |
-| **Briefe und ONLYOFFICE** (neu in 1.6) | *Brief schreiben* an Person und Vorgang aus Word-Vorlagen mit Platzhaltern, Bearbeiten von Word-, Excel- und PowerPoint-Dateien im Browser mit ONLYOFFICE Docs (Community Edition, kostenlos) |
+| **Briefe und ONLYOFFICE** (neu in 1.6) | *Neues Dokument* an Person und Vorgang, leer oder aus Word-Vorlagen mit Platzhaltern, Bearbeiten von Word-, Excel- und PowerPoint-Dateien im Browser mit ONLYOFFICE Docs (Community Edition, kostenlos) |
 | **Vergütung** (neu in 1.6) | Vorgang *Rechtliche Betreuung* je Person, Abrechnungsvorlagen nach VBVG 2026 (Stufe 1 und 2, Verein) und § 1878 BGB, Vergütungsabrechnung je Quartal mit PDF-Antrag, Aufgaben vor dem Erlöschen (siehe unten) |
-| **Offene Fristen** (neu in 1.4) | Panel an der betreuten Person: alle offenen Aufgaben der Person **und ihrer Vorgänge**, nach Fälligkeit, Überfälliges rot |
+| **Offene Aufgaben** (neu in 1.4) | Panel an der betreuten Person: alle offenen Aufgaben der Person **und ihrer Vorgänge**, nach Fälligkeit, Überfälliges rot |
 | **Fristen beim Einlesen** (neu in 1.3) | Bescheide mit Rechtsbehelfsbelehrung erzeugen sofort eine Widerspruchsfrist als Aufgabe (paperless-Webhook) |
 | **Schriftstücke** (neu in 1.2) | Panel an der betreuten Person: alle ihr zugeordneten paperless-Dokumente, Volltextsuche, PDF-Vorschau |
 | **Posteingang** (neu in 1.1) | Scans aus paperless-ngx nacheinander einer Person zuordnen, mit Vorgang und Frist (siehe unten) |
@@ -180,7 +180,7 @@ nicht berechnet.
   unter **Administration → PDF-Vorlagen** an. Eine angepasste PDF-Vorlage überschreiben spätere Updates nicht.
 
 **Fristen.** Ein täglicher Job (6:30 Uhr) legt für jeden abgelaufenen, nicht abgerechneten Zeitraum eine Aufgabe
-*Vergütung abrechnen …* (Fristart *Vergütungsantrag*) am Vorgang an. Die Aufgabe nennt das Datum, an dem der
+*Vergütung abrechnen …* (Aufgabenart *Vergütungsantrag*) am Vorgang an. Die Aufgabe nennt das Datum, an dem der
 Anspruch erlischt (15 Monate nach Monatsende, § 15 Abs. 3 VBVG; bei Ehrenamtlichen 30.06. des Folgejahres,
 § 1878 Abs. 4 BGB). Zwei Monate vorher wird sie dringend. Wird die Abrechnung beantragt, ist die Aufgabe erledigt.
 
@@ -199,7 +199,7 @@ Es erscheint an der Person und am Vorgang unter *Dokumente*.
   Adressbuch, Empfänger du oder die betreute Person). Die Datei bleibt in paperless; am Dokument öffnet das Feld
   *paperless* die PDF-Vorschau, **In paperless öffnen** (Knopf neben *Bearbeiten* bzw. Link im Feld und in der Liste)
   die Detailansicht in paperless mit Notizen, Fassungen und Verlauf.
-- **Briefe:** *Brief schreiben* legt ein Dokument (Ausgang) mit Absender, Empfänger und Vorgang an; daraus füllt
+- **Briefe:** *Neues Dokument* mit Briefvorlage legt ein Dokument (Ausgang) mit Absender, Empfänger und Vorgang an; daraus füllt
   der Standardbrief Briefkopf und Anschrift.
 - **In paperless ablegen** (Knopf am Dokument neben *Bearbeiten*): Office-Dateien werden über ONLYOFFICE in PDF umgewandelt und mit
   Personen-Tag, Korrespondent (bei Eingang der Absender, sonst der Empfänger), Vorgang und Datum in paperless
@@ -224,21 +224,32 @@ Absender und Empfänger eines Schreibens sind Institution bzw. Einheit oder Priv
 unterschrieben hat, steht als *Ansprechpartner/in* am Dokument. Briefe an Ansprechpartner gehen an die Anschrift der
 Institution mit „z. Hd.“.
 
-**Adressbuch = Korrespondenten.** Institutionen, Einheiten („Organisation – Einheit“) und Privatpersonen haben in
+**Adressbuch = Korrespondenten.** Institutionen, Einheiten (Name immer mit Organisation dahinter, z. B. „Geschäftsstelle Musterstadt (Jobcenter Kreis Musterland)“; zieht beim Umbenennen oder Wechsel der Organisation automatisch nach, im Brief steht die Organisation über der Einheit) und Privatpersonen haben in
 paperless je einen Korrespondenten; Ansprechpartner laufen über ihre Institution (bekommt ein Kontakt eine
 Institution, wird ein früherer eigener Korrespondent mit dem der Institution zusammengeführt). Neue oder umbenannte
 Einträge werden automatisch übertragen. Im Posteingang wählst du den Absender aus dem Adressbuch, bei Institutionen
 optional den Ansprechpartner; mit **+** legst du beides direkt an. paperless lernt aus den Zuordnungen und schlägt
 den Absender bei neuen Scans vor.
 
-**An der betreuten Person** stehen unter *Institutionen* und *Kontaktpersonen* automatisch alle, mit denen sie zu
-tun hat: Absender, Empfänger und Ansprechpartner ihrer Dokumente sowie Institution und Kontakte ihrer Vorgänge
-(das Betreuungsgericht hat sein eigenes Feld). *Kontaktpersonen* zeigt die Institution mit – Ansprechpartner haben
-eine, Privatpersonen nicht.
+**Wo was erscheint:** Organisationseinheiten und Ansprechpartner stehen nur in der Maske der Institution, in zwei
+getrennten Panels *Organisationseinheiten* und *Ansprechpartner* (an der Organisation auch die Ansprechpartner ihrer
+Einheiten, mit Spalte *Einheit*; **+** legt einen neuen an). An der betreuten Person zeigt *Institutionen* die
+Organisationen, *Kontaktpersonen* die Privatpersonen – automatisch aus Absender, Empfänger und Ansprechpartner ihrer
+Dokumente sowie Institution und Kontakten ihrer Vorgänge (Post von einer Einheit oder einem Ansprechpartner verknüpft
+die Organisation). Am Vorgang steht als Institution die Organisation, als Kontakte nur Privatpersonen.
+**Das Betreuungsverfahren ist der Vorgang „Rechtliche Betreuung“**, das Gericht seine Institution: Das Feld
+*Betreuungsgericht* an der Person (genaue Stelle, z. B. die Einheit „Betreuungsgericht (Amtsgericht Musterstadt)“, für
+Vergütungsantrag und Briefe) und die Institution des Vorgangs gleichen sich automatisch ab. Am Amtsgericht zeigen
+*Vorgänge* (mit Spalte *Betreute Person*) und *Betreute Personen* alle Verfahren dort – Betreuungsverfahren wie
+z. B. Strafverfahren als eigene Vorgänge. Die Listen *Institutionen* und *Kontakte* zeigen standardmäßig Organisationen bzw.
+Privatpersonen; die Filter *Organisationseinheiten* bzw. *Ansprechpartner* zeigen den Rest. Als Absender im
+Posteingang und als Empfänger von Briefen bleiben Einheiten und Ansprechpartner wählbar.
 
-**Panels anordnen** (Menü ▾ an der betreuten Person und am Vorgang): Reihenfolge und Sichtbarkeit der unteren Panels nur für dich,
-gespeichert in deinen Einstellungen (gilt auf allen Geräten). *Zurücksetzen* stellt die Reihenfolge des Büros wieder
-her, die ein Admin im Layout-Manager festlegt.
+**Panels anordnen** (Menü ▾ an betreuter Person, Vorgang und Institution): Haupt- und Seitenspalte frei belegen –
+Reihenfolge mit Pfeilen, Panels in die andere Spalte verschieben (z. B. *Offene Aufgaben* nach rechts, *Aufgaben*
+nach unten), per Häkchen ausblenden. Gilt nur für dich, für alle Einträge des Bereichs, auf allen Geräten
+(gespeichert in deinen Einstellungen). *Zurücksetzen* stellt die Anordnung des Büros wieder her, die ein Admin im
+Layout-Manager festlegt. Das Panel mit Zuständigkeit und Teams bleibt oben in der Seitenspalte.
 
 **Vorgangsvorschlag im Posteingang** (★, solange du die Vorgang-Auswahl nicht änderst):
 1. der Vorgang, dem zuletzt Post von diesem Absender (oder seiner Organisation) für die Person zugeordnet wurde,
@@ -266,17 +277,17 @@ läuft auf dem eigenen Rechner oder Server und erlaubt bis zu 20 gleichzeitige V
 Auf einem Server läuft dieselbe Compose-Datei (`tools/dienste/compose.yaml`); die Adressen sind dann die
 öffentlichen Adressen von Document Server und EspoCRM, am besten mit HTTPS.
 
-**Neues Textdokument** (ohne Word-Vorlage hochzuladen): an der betreuten Person oder am Vorgang im Menü **▾** oder in
-der Liste *Dokumente* oben. Titel, Absender und Empfänger wählen (für Aktennotizen und Berichte „Ich (intern)“, dann
-ist die Richtung *Intern*); es entsteht ein leeres Word-Dokument (A4), das sich in ONLYOFFICE öffnet. Aus der
-Dokumentliste wählst du die betreute Person im Formular.
+**Neues Dokument** an der betreuten Person oder am Vorgang im Menü **▾**, oder in der Liste *Dokumente* oben (dort
+wählst du die Person im Formular): Vorlage, Titel, Absender und Empfänger wählen.
 
-**Brief schreiben**
+- *Leeres Textdokument* (Voreinstellung): leeres Word-Dokument (A4), Empfänger „Ich (intern)“ – für Aktennotizen und
+  Berichte, Richtung *Intern*.
+- *Briefvorlage* (z. B. Standardbrief): Platzhalter werden gefüllt, Empfänger springt aufs Gericht, solange du ihn
+  nicht selbst geändert hast. Zur Wahl stehen betreute Person, Gericht, verknüpfte Institutionen und
+  Kontaktpersonen (am Vorgang auch dessen Institution und Kontakte).
 
-An der betreuten Person oder am Vorgang im Menü oben rechts **Brief schreiben**: Vorlage, Empfänger (betreute
-Person, Gericht, verknüpfte Institutionen und Kontaktpersonen) und Betreff wählen. Der Brief entsteht als
-Dokument der Person und öffnet sich in ONLYOFFICE. Gespeichert wird automatisch; jede Speicherung hängt eine
-neue Fassung an das Dokument. Vorhandene Word-, Excel- und PowerPoint-Dateien öffnest du am Dokument mit
+Das Dokument entsteht bei der Person und öffnet sich in ONLYOFFICE. Gespeichert wird automatisch; jede Speicherung
+hängt eine neue Fassung an das Dokument. Vorhandene Word-, Excel- und PowerPoint-Dateien öffnest du am Dokument mit
 **In ONLYOFFICE bearbeiten** (Knopf neben *Bearbeiten*; andere Formate und PDF nur zum Ansehen).
 
 **Briefvorlagen** sind Word-Dateien mit Platzhaltern in doppelten geschweiften Klammern. Mitgeliefert ist ein
@@ -302,10 +313,10 @@ in EspoCRM zeigt alle Dokumente, die in paperless das Posteingangs-Tag tragen, u
 
 - **Vorschau:** Links steht die Liste, in der Mitte die PDF und rechts das Formular.
 - **Personenvorschlag:** paperless schlägt die Person vor, erkennbar an ★. Die Erkennung läuft über Aktenzeichen oder Namen im Text.
-- **Formular:** Absender, Dokumenttyp, Dokumentdatum und Titel. Fehlt ein Absender oder Dokumenttyp, legst du ihn mit **+** direkt in paperless an. Optional legst du einen **neuen Vorgang** an oder wählst einen **bestehenden**, und optional eine **Frist** als Aufgabe. Für die Frist gibt es Vorschläge aus dem Datum im Schreiben plus einen Monat.
+- **Formular:** Absender, Dokumenttyp, Dokumentdatum und Titel. Den **Absender** liest der Posteingang aus dem Briefkopf: zuerst unter den Institutionen und Kontakten der erkannten Person und ihrer Vorgänge, sonst im ganzen Adressbuch (nennt der Brief auch eine Organisationseinheit, wird sie gewählt); erst ohne Treffer gilt der Vorschlag von paperless. Aus Person und Absender wird der **Vorgang vorausgewählt** (★). Fehlt ein Absender oder Dokumenttyp, legst du ihn mit **+** direkt in paperless an. Optional legst du einen **neuen Vorgang** an oder wählst einen **bestehenden**, und optional eine **Aufgabe** mit Aufgabenart und Frist. Für Widerspruchsfristen gibt es Vorschläge aus dem Datum im Schreiben plus einen Monat.
 - **Dokumentdatum:** wird aus dem Text gelesen. Vorrang haben „Datum: …“ und „Ort, den …“; Geburtsdaten, Bezüge wie „Ihr Schreiben vom …“ und künftige Daten zählen nicht. Ohne Treffer gilt das Datum aus paperless. Änderst du das Datum, wird die Widerspruchsfrist neu berechnet. Eine beim Einlesen schon angelegte Frist bleibt stehen; weicht sie ab, erscheint ein Hinweis mit dem neuen Fristende zum Anklicken.
 - **Titelvorschlag:** Der Titel entsteht aus Dokumenttyp, Absender, Angelegenheit des Vorgangs und Datum, z. B. „Beitragsrechnung HUK-Coburg – Haftpflichtversicherung vom 12.11.2026“. Ein neuer Vorgang beginnt mit dem Absender, dahinter tippst du die Angelegenheit, z. B. „HUK-Coburg – Haftpflichtversicherung“. Wechselst du den Absender, wird nur der vordere Teil ersetzt. Sobald du ein Feld selbst änderst, bleibt es so; „Vorschlag übernehmen“ setzt den Titel zurück.
-- **Angelegenheiten:** Wählst du einen bestehenden oder neuen Vorgang, wird das Schriftstück dort abgelegt und erscheint im Panel *Schriftstücke* des Vorgangs, weiterhin auch bei der Person. paperless merkt sich das im Dokumentfeld *EspoCRM-Vorgang*, das beim ersten Mal angelegt wird. Fehlt eine Vorgangsart oder Fristart, legst du sie mit **+** für alle an. Umbenennen oder löschen kann sie nur ein Admin im Entity Manager (Fall → Vorgangsart bzw. Aufgabe → Fristart); ab der ersten Ergänzung gilt die eigene Liste, auch bei späteren Updates.
+- **Angelegenheiten:** Wählst du einen bestehenden oder neuen Vorgang, wird das Schriftstück dort abgelegt und erscheint im Panel *Schriftstücke* des Vorgangs, weiterhin auch bei der Person. paperless merkt sich das im Dokumentfeld *EspoCRM-Vorgang*, das beim ersten Mal angelegt wird. Fehlt eine Vorgangsart oder Aufgabenart, legst du sie mit **+** für alle an. Umbenennen oder löschen kann sie nur ein Admin im Entity Manager (Vorgang → Vorgangsart bzw. Aufgabe → Aufgabenart); ab der ersten Ergänzung gilt die eigene Liste, auch bei späteren Updates.
 - **Zuordnen & weiter** (Strg/Cmd + Enter) setzt in paperless das Tag der Person und nimmt das Dokument aus dem Posteingang. In EspoCRM entstehen dabei Vorgang und Frist im Team der Person, dazu ein Eintrag im Verlauf mit Link zum Dokument. Danach öffnet sich das nächste Dokument.
 
 ### Einrichten
@@ -364,9 +375,9 @@ Voraussetzung ist der **Cron** von EspoCRM. Läuft er nicht, fehlt das Sicherhei
 Der Webhook überträgt nur die Dokumentnummer. Alles Weitere liest EspoCRM selbst über die paperless-API.
 Ohne den geheimen Schlüssel lehnt EspoCRM jeden Aufruf ab, und ein doppelter Aufruf erzeugt keine zweite Aufgabe.
 
-### Offene Fristen an der betreuten Person
+### Offene Aufgaben an der betreuten Person
 
-Das Panel **Offene Fristen** steht ganz oben unter der Detailansicht der Person. Es zeigt alle offenen Aufgaben, die direkt an der Person hängen, **und** alle, die an einem ihrer **Vorgänge** hängen. Das eingebaute Aufgaben-Panel von EspoCRM zeigt nur die direkten.
+Das Panel **Offene Aufgaben** steht ganz oben unter der Detailansicht der Person. Es zeigt alle offenen Aufgaben, die direkt an der Person hängen, **und** alle, die an einem ihrer **Vorgänge** hängen. Das eingebaute Aufgaben-Panel von EspoCRM zeigt nur die direkten.
 
 - **Sortierung:** nach Fälligkeit, ohne Datum ans Ende.
 - **Farben:** Überfälliges steht **rot**, alles in den nächsten 7 Tagen **orange**. Eine laufende Vorfrist wird angezeigt.

@@ -306,7 +306,9 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-6"><label>Absender</label>
-                        ${select('correspondentId', 'correspondent', this.options.correspondents, r.correspondentId)}</div>
+                        ${select('correspondentId', 'correspondent', this.options.correspondents, r.correspondentId)}
+                        ${r.absenderQuelle ? `<div class="bt-hint">${r.absenderQuelle === 'text'
+                            ? 'Aus dem Briefkopf erkannt.' : 'Vorschlag von paperless, bitte prüfen.'}</div>` : ''}</div>
                     <div class="form-group col-sm-6"><label>Dokumenttyp</label>
                         ${select('documentTypeId', 'documentType', this.options.documentTypes, r.documentTypeId)}</div>
                 </div>
@@ -360,12 +362,12 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
                     </div>
                 </div>
                 <div class="form-group">
-                    <label><input type="checkbox" name="taskEnabled"> Frist anlegen</label>
+                    <label><input type="checkbox" name="taskEnabled"> Aufgabe anlegen</label>
                     <div class="bt-sub bt-task hidden">
                         <input class="form-control input-sm" name="taskName" placeholder="z. B. Widerspruch einlegen">
                         <input type="date" class="form-control input-sm" name="taskDate" style="margin-top:6px"
                             value="${standard ? standard.fristende : ''}">
-                        <div style="margin-top:6px">${auswahl('fristart', '– Fristart –', 'Fristart')}</div>
+                        <div style="margin-top:6px">${auswahl('fristart', '– Aufgabenart –', 'Aufgabenart')}</div>
                         ${dateChips ? `<div class="bt-hint" style="margin-top:4px">Widerspruchsfrist bei Datum im Schreiben: ${dateChips}</div>` : ''}
                         <div class="bt-hint bt-auto-frist hidden" style="margin-top:6px"></div>
                         <div class="bt-hint text-warning bt-frist-abweichung hidden" style="margin-top:6px"></div>
@@ -806,14 +808,13 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
 
             Espo.Ajax.getRequest(`Betreuter/${betreuterId}/vorgaenge`, {
                 select: 'id,name,status,vorgangsart', orderBy: 'name', order: 'asc', maxSize: 200,
-                where: [{type: 'notEquals', attribute: 'status', value: 'Duplicate'}],
             }).then(r => {
                 // Vorschlag vorauswählen und mit ★ kennzeichnen
                 const stern = this.vorschlag && !this.touched.vorgang && r.list.some(c => c.id === this.vorschlag.id)
                     ? this.vorschlag.id : null;
                 const option = c => `<option value="${esc(c.id)}" data-name="${esc(c.name)}">${c.id === stern ? '★ ' : ''}${esc(c.name)}` +
                     `${c.vorgangsart ? ' (' + esc(c.vorgangsart) + ')' : ''}</option>`;
-                const geschlossen = c => ['Closed', 'Rejected'].includes(c.status);
+                const geschlossen = c => c.status === 'Abgeschlossen';
                 // Namen ohne ★/Vorgangsart für den Titelvorschlag (die Suche behält nur den gewählten Eintrag)
                 this.vorgangNamen = Object.fromEntries(r.list.map(c => [c.id, c.name]));
                 const offen = r.list.filter(c => !geschlossen(c));

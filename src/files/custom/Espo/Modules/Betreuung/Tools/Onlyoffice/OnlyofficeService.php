@@ -51,6 +51,7 @@ class OnlyofficeService
         private Log $log,
         private Jwt $jwt,
         private DocxMerge $merge,
+        private \Espo\Modules\Betreuung\Tools\Adressbuch\Organisation $organisation,
     ) {}
 
     /**
@@ -209,30 +210,58 @@ class OnlyofficeService
         $p = $this->lesbar('Betreuter', $betreuterId);
         $eintrag = fn (Entity $e, string $label) => ['id' => $e->getEntityType() . ':' . $e->getId(), 'name' => "$label: " . $e->get('name')];
         $empfaenger = [$eintrag($p, 'Betreute Person')];
-
-        $gericht = $p->get('betreuungsgerichtId') ? $this->entityManager->getEntityById('Account', $p->get('betreuungsgerichtId')) : null;
-
-        if ($gericht && $this->acl->checkEntityRead($gericht)) {
-            $empfaenger[] = $eintrag($gericht, 'Gericht');
-        }
-
         $vorgang = $vorgangId ? $this->lesbar('Case', $vorgangId) : null;
-        $quellen = [[$p, 'Betreuter', 'institutionen', 'Institution'], [$p, 'Betreuter', 'kontakte', 'Kontakt']];
+        $repo = fn (string $typ) => $this->entityManager->getRDBRepository($typ);
 
-        if ($vorgang) {
-            $quellen[] = [$vorgang, 'Case', 'account', 'Vorgang'];
-            $quellen[] = [$vorgang, 'Case', 'contacts', 'Vorgang'];
+        // Organisationen von Person (Gericht, Institutionen) und Vorgang – jeweils mit Einheiten und Ansprechpartnern
+        $organisationen = [];
+
+        foreach (array_filter([$p->get('betreuungsgerichtId'), $vorgang?->get('accountId')]) as $id) {
+            $organisationen[$id] = $this->entityManager->getEntityById('Account', $id);
         }
 
-        $empfaenger[] = ['id' => 'User:' . $this->user->getId(), 'name' => 'Ich (intern, z. B. Aktennotiz)'];
+        foreach ($repo('Betreuter')->getRelation($p, 'institutionen')->find() as $a) {
+            $organisationen[$a->getId()] = $a;
+        }
 
-        foreach ($quellen as [$von, $typ, $link, $label]) {
-            foreach ($this->entityManager->getRDBRepository($typ)->getRelation($von, $link)->find() as $e) {
-                if ($this->acl->checkEntityRead($e)) {
-                    $empfaenger[] = $eintrag($e, $label);
+        foreach (array_filter($organisationen) as $org) {
+            if (!$this->acl->checkEntityRead($org)) {
+                continue;
+            }
+
+            $istGericht = $org->getId() === $p->get('betreuungsgerichtId');
+            $empfaenger[] = $eintrag($org, $istGericht ? 'Gericht' : 'Institution');
+            $einheiten = iterator_to_array($repo('Account')->where(['uebergeordnetId' => $org->getId()])->order('name')->find());
+
+            foreach ($einheiten as $einheit) {
+                if ($this->acl->checkEntityRead($einheit)) {
+                    $empfaenger[] = ['id' => 'Account:' . $einheit->getId(), 'name' => 'Institution: ' . $einheit->get('name')];
+                }
+            }
+
+            foreach ([$org, ...$einheiten] as $stelle) {
+                foreach ($repo('Contact')->where(['accountId' => $stelle->getId()])->order('lastName')->find() as $k) {
+                    if ($this->acl->checkEntityRead($k)) {
+                        $empfaenger[] = ['id' => 'Contact:' . $k->getId(), 'name' => 'Ansprechpartner: ' . $k->get('name') . ' (' . $stelle->get('name') . ')'];
+                    }
                 }
             }
         }
+
+        // Privatpersonen von Person und Vorgang
+        $privat = iterator_to_array($repo('Betreuter')->getRelation($p, 'kontakte')->find());
+
+        if ($vorgang) {
+            $privat = [...$privat, ...iterator_to_array($repo('Case')->getRelation($vorgang, 'contacts')->find())];
+        }
+
+        foreach ($privat as $k) {
+            if ($this->acl->checkEntityRead($k)) {
+                $empfaenger[] = $eintrag($k, 'Kontakt');
+            }
+        }
+
+        $empfaenger[] = ['id' => 'User:' . $this->user->getId(), 'name' => 'Ich (intern, z. B. Aktennotiz)'];
 
         $vorlagen = [];
 
@@ -537,17 +566,25 @@ class OnlyofficeService
             $institution = $this->entityManager->getEntityById('Account', $e->get('accountId'));
 
             if ($institution) {
+                // „z. Hd.“ unter Organisation bzw. Organisation + Einheit
                 $zeilen = explode("\n", $this->anschrift($institution));
-                array_splice($zeilen, 1, 0, ['z. Hd. ' . $e->get('name')]);
+                array_splice($zeilen, $institution->get('uebergeordnetId') ? 2 : 1, 0, ['z. Hd. ' . $e->get('name')]);
 
                 return implode("\n", $zeilen);
             }
         }
 
         $feld = $e->getEntityType() === 'Account' ? 'billingAddress' : 'address';
+        $kopf = [(string) $e->get('name')];
+
+        // Einheit: Organisation über der Einheit
+        if ($e->getEntityType() === 'Account' && $e->get('uebergeordnetId')) {
+            $org = $this->entityManager->getEntityById('Account', $e->get('uebergeordnetId'));
+            $kopf = $org ? [(string) $org->get('name'), $this->organisation->einheitName($e)] : $kopf;
+        }
 
         return implode("\n", array_filter(array_map('trim', [
-            (string) $e->get('name'),
+            ...$kopf,
             (string) $e->get($feld . 'Street'),
             trim($e->get($feld . 'PostalCode') . ' ' . $e->get($feld . 'City')),
         ])));

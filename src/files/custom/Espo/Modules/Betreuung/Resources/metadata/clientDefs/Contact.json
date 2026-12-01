@@ -4,5 +4,17 @@
             "layout": null,
             "selectPrimaryFilterName": null
         }
+    },
+    "filterList": [
+        "__APPEND__",
+        {
+            "name": "privatpersonen"
+        },
+        {
+            "name": "ansprechpartner"
+        }
+    ],
+    "defaultFilterData": {
+        "primary": "privatpersonen"
     }
 }

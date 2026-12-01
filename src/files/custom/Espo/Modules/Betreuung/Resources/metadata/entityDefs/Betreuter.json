@@ -258,6 +258,12 @@
             "type": "hasMany",
             "entity": "BetreuungAbrechnung",
             "foreign": "betreuter"
+        },
+        "aufgaben": {
+            "type": "hasMany",
+            "entity": "Task",
+            "foreign": "betreuter",
+            "layoutRelationshipsDisabled": true
         }
     },
     "collection": {

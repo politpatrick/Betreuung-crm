@@ -4,18 +4,23 @@
             "entityList": [
                 "__APPEND__",
                 "Betreuter"
-            ]
+            ],
+            "view": "betreuung:views/fields/bezieht-sich-auf"
         },
         "fristart": {
             "type": "enum",
             "options": [
                 "",
-                "Anfangsbericht",
+                "Antrag",
+                "Widerspruch",
+                "Klage",
+                "Genehmigung Betreuungsgericht",
+                "Schriftverkehr",
                 "Vermögensverzeichnis",
+                "Anfangsbericht",
                 "Jahresbericht",
                 "Rechnungslegung",
                 "Überprüfung/Verlängerung",
-                "Antrag",
                 "Widerspruchsfrist",
                 "Klagefrist",
                 "Vergütungsantrag",
@@ -28,6 +33,26 @@
             "readOnly": true,
             "layoutAvailabilityList": [],
             "customizationDisabled": true
+        },
+        "betreuter": {
+            "type": "link",
+            "readOnly": true,
+            "tooltip": true
+        }
+    },
+    "links": {
+        "betreuter": {
+            "type": "belongsTo",
+            "entity": "Betreuter",
+            "foreign": "aufgaben"
+        }
+    },
+    "indexes": {
+        "betreuter": {
+            "columns": [
+                "betreuterId",
+                "deleted"
+            ]
         }
     }
 }

@@ -1,5 +1,8 @@
 {
     "Account": {
+        "bottomPanelsDetail": {
+            "module": "Betreuung"
+        },
         "detail": {
             "module": "Betreuung"
         },
@@ -7,6 +10,12 @@
             "module": "Betreuung"
         },
         "listForBetreuter": {
+            "module": "Betreuung"
+        },
+        "listForEinheiten": {
+            "module": "Betreuung"
+        },
+        "listSmall": {
             "module": "Betreuung"
         },
         "relationships": {
@@ -26,7 +35,13 @@
         "list": {
             "module": "Betreuung"
         },
+        "listForAccount": {
+            "module": "Betreuung"
+        },
         "listForBetreuter": {
+            "module": "Betreuung"
+        },
+        "listSmall": {
             "module": "Betreuung"
         },
         "relationships": {
@@ -63,6 +78,9 @@
     },
     "Task": {
         "detail": {
+            "module": "Betreuung"
+        },
+        "filters": {
             "module": "Betreuung"
         },
         "list": {

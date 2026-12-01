@@ -3,8 +3,9 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Formular „Brief schreiben“ / „Neues Textdokument“: Vorlage (oder leeres Dokument), Absender, Empfänger
- * und Titel wählen; das Dokument entsteht bei der betreuten Person und öffnet sich in ONLYOFFICE.
+ * Formular „Neues Dokument“: Vorlage (oder leeres Dokument), Absender, Empfänger und Titel wählen; das
+ * Dokument entsteht bei der betreuten Person und öffnet sich in ONLYOFFICE. Empfänger-Vorschlag folgt der
+ * Vorlage: leer → „Ich (intern)“, Briefvorlage → Gericht (solange der Empfänger nicht selbst gewählt wurde).
  * Ohne betreute Person (Aufruf aus der Dokumentliste) wird sie im Formular gewählt.
  */
 define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (ModalView, Select) {
@@ -30,7 +31,7 @@ define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (Mo
             <div class="bt-brief"></div>`
 
         setup() {
-            this.headerText = this.options.titel || 'Brief schreiben';
+            this.headerText = this.options.titel || 'Neues Dokument';
             this.betreuterId = this.options.betreuterId || null;
             this.buttonList = [
                 {name: 'erstellen', label: 'Erstellen und öffnen', style: 'primary', disabled: true},
@@ -98,24 +99,26 @@ define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (Mo
                         ? ' sowie Institution und Kontakte des Vorgangs' : ''}; „Ich (intern)“ für Aktennotizen. Fehlt jemand:
                         an der Person unter „Institutionen“ bzw. „Kontaktpersonen“ verknüpfen.</div></div>`);
 
-            // Brief: erste Briefvorlage und Gericht; neues Textdokument: leer und intern
-            if (this.options.leer) {
-                $box.find('[name="empfaenger"]').val(o.empfaenger.find(e => e.name.startsWith('Ich'))?.id);
-            } else {
-                if (o.vorlagen.length) {
-                    $box.find('[name="vorlageId"]').val(o.vorlagen[0].id);
-                }
+            // Empfänger passend zur Vorlage vorschlagen: leer → intern, Briefvorlage → Gericht
+            const ich = o.empfaenger.find(e => e.name.startsWith('Ich'));
+            const gericht = o.empfaenger.find(e => e.name.startsWith('Gericht:'));
+            const vorschlag = vorlage => (vorlage === 'leer' ? ich : gericht || ich)?.id;
+            this.empfaengerGewaehlt = false;
 
-                const gericht = o.empfaenger.find(e => e.name.startsWith('Gericht:'));
-
-                if (gericht) {
-                    $box.find('[name="empfaenger"]').val(gericht.id);
-                }
-            }
+            $box.find('[name="empfaenger"]').val(vorschlag('leer'));
 
             // Auswahlfelder mit Textsuche (nach dem Vorbelegen)
             ['vorlageId', 'absender', 'empfaenger'].forEach(n =>
                 Select.init($box.find(`select[name="${n}"]`).get(0), {matchAnyWord: true}));
+
+            $box.find('select[name="empfaenger"]').on('change', () => this.empfaengerGewaehlt = true);
+            $box.find('select[name="vorlageId"]').on('change', e => {
+                const id = vorschlag(e.currentTarget.value);
+
+                if (!this.empfaengerGewaehlt && id) {
+                    Select.setValue($box.find('select[name="empfaenger"]').get(0), id);
+                }
+            });
 
             this.enableButton('erstellen');
             $box.find('[name="betreff"]').trigger('focus');

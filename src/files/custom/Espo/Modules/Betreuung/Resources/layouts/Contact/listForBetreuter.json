@@ -4,21 +4,21 @@
         "link": true
     },
     {
-        "name": "account",
-        "width": 26
+        "name": "rolle",
+        "width": 20
     },
     {
-        "name": "rolle",
+        "name": "addressCity",
         "width": 18
     },
     {
         "name": "phoneNumber",
-        "width": 16,
+        "width": 18,
         "notSortable": true
     },
     {
         "name": "emailAddress",
-        "width": 20,
+        "width": 22,
         "notSortable": true
     }
 ]

@@ -25,7 +25,6 @@ class PaperlessKorrespondent implements AfterSave
     public function __construct(
         private KorrespondentSync $sync,
         private Log $log,
-        private \Espo\ORM\EntityManager $entityManager,
     ) {}
 
     public function afterSave(Entity $entity, SaveOptions $options): void
@@ -40,15 +39,9 @@ class PaperlessKorrespondent implements AfterSave
             return;
         }
 
+        // Einheiten ziehen beim Umbenennen der Organisation selbst nach (EinheitName)
         try {
             $this->sync->sync($entity);
-
-            // Einheiten tragen den Namen der Organisation im Korrespondenten
-            if (!$entity->isNew() && $entity->isAttributeChanged('name')) {
-                foreach ($this->entityManager->getRDBRepository('Account')->where(['uebergeordnetId' => $entity->getId()])->find() as $einheit) {
-                    $this->sync->sync($einheit);
-                }
-            }
         } catch (Throwable $e) {
             $this->log->warning('Betreuung: paperless-Korrespondent für ' . $entity->get('name') . ' nicht abgeglichen: ' . $e->getMessage());
         }

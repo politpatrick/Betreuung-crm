@@ -13,11 +13,6 @@
                 "Aufenthalt und Unterbringung",
                 "Rechtsangelegenheiten",
                 "Post und Kommunikation",
-                "Antrag",
-                "Widerspruch",
-                "Klage",
-                "Genehmigung Betreuungsgericht",
-                "Schriftverkehr",
                 "Sonstiges"
             ],
             "maxLength": 100
@@ -40,6 +35,24 @@
         },
         "abrechnungsvorlage": {
             "type": "link",
+            "audited": true
+        },
+        "status": {
+            "type": "enum",
+            "options": [
+                "Offen",
+                "Ruhend",
+                "Abgeschlossen"
+            ],
+            "default": "Offen",
+            "notActualOptions": [
+                "Abgeschlossen"
+            ],
+            "style": {
+                "Offen": "primary",
+                "Ruhend": "warning",
+                "Abgeschlossen": "success"
+            },
             "audited": true
         }
     },
@@ -65,15 +78,5 @@
             "entity": "Document",
             "foreign": "vorgang"
         }
-    },
-    "collection": {
-        "textFilterFields": [
-            "name",
-            "number",
-            "description",
-            "betreuter.lastName",
-            "betreuter.firstName",
-            "betreuter.aktenzeichen"
-        ]
     }
 }

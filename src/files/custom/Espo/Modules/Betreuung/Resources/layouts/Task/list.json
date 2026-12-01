@@ -4,8 +4,16 @@
         "link": true
     },
     {
-        "name": "fristart",
+        "name": "betreuter",
         "width": 16
+    },
+    {
+        "name": "parent",
+        "width": 18
+    },
+    {
+        "name": "fristart",
+        "width": 14
     },
     {
         "name": "status",

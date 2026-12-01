@@ -15,7 +15,8 @@
             },
             {
                 "name": "tasks",
-                "reference": "tasks"
+                "reference": "tasks",
+                "view": "betreuung:views/betreuter/panels/aufgaben"
             }
         ]
     },
@@ -23,7 +24,7 @@
         "detail": [
             {
                 "name": "fristen",
-                "label": "Offene Fristen",
+                "label": "Offene Aufgaben",
                 "view": "betreuung:views/betreuter/panels/fristen"
             },
             {
@@ -75,16 +76,8 @@
     },
     "detailActionList": [
         {
-            "name": "briefSchreiben",
-            "label": "Brief schreiben",
-            "handler": "betreuung:handlers/brief",
-            "actionFunction": "schreiben",
-            "checkVisibilityFunction": "isVerfuegbar",
-            "iconClass": "fas fa-file-signature"
-        },
-        {
-            "name": "neuesTextdokument",
-            "label": "Neues Textdokument",
+            "name": "neuesDokument",
+            "label": "Neues Dokument",
             "handler": "betreuung:handlers/brief",
             "actionFunction": "neuesDokument",
             "checkVisibilityFunction": "isVerfuegbar",

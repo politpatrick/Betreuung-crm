@@ -1,0 +1,7 @@
+{
+    "primaryFilterClassNameMap": {
+        "closed": "Espo\\Modules\\Betreuung\\Classes\\Select\\CaseObj\\PrimaryFilters\\Abgeschlossen",
+        "ruhend": "Espo\\Modules\\Betreuung\\Classes\\Select\\CaseObj\\PrimaryFilters\\Ruhend"
+    },
+    "textFilterClassName": "Espo\\Modules\\Betreuung\\Classes\\Select\\CaseObj\\TextFilter"
+}

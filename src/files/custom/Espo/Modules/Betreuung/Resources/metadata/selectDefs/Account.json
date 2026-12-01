@@ -1,0 +1,6 @@
+{
+    "primaryFilterClassNameMap": {
+        "organisationen": "Espo\\Modules\\Betreuung\\Classes\\Select\\Account\\PrimaryFilters\\Organisationen",
+        "einheiten": "Espo\\Modules\\Betreuung\\Classes\\Select\\Account\\PrimaryFilters\\Einheiten"
+    }
+}

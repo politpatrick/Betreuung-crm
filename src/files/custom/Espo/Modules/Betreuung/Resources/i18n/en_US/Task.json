@@ -1,21 +1,32 @@
 {
     "fields": {
-        "fristart": "Fristart",
-        "paperlessDokumentId": "paperless-Dokument (ID)"
+        "fristart": "Aufgabenart",
+        "paperlessDokumentId": "paperless-Dokument (ID)",
+        "betreuter": "Betreute Person"
     },
     "options": {
         "fristart": {
             "": "",
-            "Anfangsbericht": "Anfangsbericht",
+            "Antrag": "Antrag",
+            "Widerspruch": "Widerspruch",
+            "Klage": "Klage",
+            "Genehmigung Betreuungsgericht": "Genehmigung Betreuungsgericht",
+            "Schriftverkehr": "Schriftverkehr",
             "Vermögensverzeichnis": "Vermögensverzeichnis",
+            "Anfangsbericht": "Anfangsbericht",
             "Jahresbericht": "Jahresbericht",
             "Rechnungslegung": "Rechnungslegung",
             "Überprüfung/Verlängerung": "Überprüfung/Verlängerung",
-            "Antrag": "Antrag",
             "Widerspruchsfrist": "Widerspruchsfrist",
             "Klagefrist": "Klagefrist",
-            "Sonstiges": "Sonstiges",
-            "Vergütungsantrag": "Vergütungsantrag"
+            "Vergütungsantrag": "Vergütungsantrag",
+            "Sonstiges": "Sonstiges"
         }
+    },
+    "links": {
+        "betreuter": "Betreute Person"
+    },
+    "tooltips": {
+        "betreuter": "Wird automatisch gesetzt: aus dem Vorgang bzw. der Person, auf die sich die Aufgabe bezieht."
     }
 }
