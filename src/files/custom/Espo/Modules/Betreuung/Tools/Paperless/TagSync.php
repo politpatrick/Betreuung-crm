@@ -51,6 +51,7 @@ class TagSync
 
         if ($tagId) {
             try {
+                $data['name'] = $this->freierName($data['name'], (int) $tagId);
                 $this->client->json('PATCH', "tags/$tagId/", [], $data);
 
                 return (int) $tagId;
@@ -65,6 +66,13 @@ class TagSync
         $existing = $this->client->json('GET', 'tags/', ['name__iexact' => $data['name'], 'page_size' => 1]);
         $tag = $existing['results'][0] ?? null;
 
+        // Gleichnamiger Tag einer anderen Person (gleicher Name, kein Aktenzeichen): nie übernehmen,
+        // sonst sähen beide Personen die Schriftstücke der jeweils anderen.
+        if ($tag && $this->vergeben((int) $tag['id'], $betreuter)) {
+            $tag = null;
+            $data['name'] = $this->freierName($data['name']);
+        }
+
         if ($tag) {
             $this->client->json('PATCH', "tags/{$tag['id']}/", [], $data);
         } else {
@@ -78,6 +86,28 @@ class TagSync
         $this->entityManager->saveEntity($betreuter, ['skipHooks' => true, 'silent' => true]);
 
         return $tagId;
+    }
+
+    private function vergeben(int $tagId, Entity $betreuter): bool
+    {
+        return (bool) $this->entityManager->getRDBRepository('Betreuter')
+            ->where(['paperlessTagId' => $tagId, 'id!=' => $betreuter->getId()])
+            ->findOne();
+    }
+
+    /**
+     * paperless verlangt eindeutige Tag-Namen: bei Gleichnamigen eine Nummer anhängen.
+     */
+    private function freierName(string $name, ?int $eigeneId = null): string
+    {
+        for ($i = 1; ; $i++) {
+            $kandidat = $i === 1 ? $name : mb_substr($name, 0, 120) . " ($i)";
+            $treffer = $this->client->json('GET', 'tags/', ['name__iexact' => $kandidat, 'page_size' => 1])['results'][0] ?? null;
+
+            if (!$treffer || (int) $treffer['id'] === $eigeneId) {
+                return $kandidat;
+            }
+        }
     }
 
     private function buildName(Entity $betreuter): string

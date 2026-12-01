@@ -83,6 +83,16 @@ class AfterInstall
             }
         }
 
+        // Standard-Dashboard für neue Benutzer (nur statt des unveränderten Dashboards von EspoCRM)
+        $ids = array_column(json_decode(json_encode($config->get('dashboardLayout') ?? []), true)[0]['layout'] ?? [], 'id');
+
+        if (!$ids || in_array('default-activities', $ids, true)) {
+            [$layout, $optionen] = $this->dashboard();
+            $configWriter->set('dashboardLayout', $layout);
+            $configWriter->set('dashletsOptions', $optionen);
+            $configWriter->save();
+        }
+
         $tabList = $config->get('tabList') ?? [];
 
         if (!in_array('BetreuungAbrechnung', $tabList, true) && !in_array('BetreuungAbrechnungsvorlage', $tabList, true)) {
@@ -429,5 +439,45 @@ class AfterInstall
                 'Contact' => $read('all'),
             ],
         ];
+    }
+
+    /**
+     * Zwei Spalten: links Aufgaben (nach Fälligkeit) und Kalender, rechts offene Vorgänge und E-Mails.
+     *
+     * @return array{0: array<int, mixed>, 1: array<string, mixed>}
+     */
+    private function dashboard(): array
+    {
+        $layout = [(object) ['name' => 'My Espo', 'layout' => [
+            (object) ['id' => 'bt-aufgaben', 'name' => 'Tasks', 'x' => 0, 'y' => 0, 'width' => 2, 'height' => 4],
+            (object) ['id' => 'bt-vorgaenge', 'name' => 'Cases', 'x' => 2, 'y' => 0, 'width' => 2, 'height' => 4],
+            (object) ['id' => 'bt-kalender', 'name' => 'Calendar', 'x' => 0, 'y' => 4, 'width' => 2, 'height' => 4],
+            (object) ['id' => 'bt-emails', 'name' => 'Emails', 'x' => 2, 'y' => 4, 'width' => 2, 'height' => 4],
+        ]]];
+
+        $zeilen = fn (array ...$r) => (object) ['rows' => array_map(fn ($z) => array_map(fn ($f) => (object) $f, $z), $r)];
+
+        $optionen = (object) [
+            'bt-aufgaben' => (object) [
+                'title' => 'Meine Aufgaben', 'orderBy' => 'dateUpcoming', 'order' => 'asc', 'displayRecords' => 10,
+                'expandedLayout' => $zeilen([['name' => 'name', 'link' => true]],
+                    [['name' => 'dateEnd', 'soft' => true], ['name' => 'betreuter'], ['name' => 'parent']]),
+                'searchData' => (object) ['bool' => (object) ['onlyMy' => true], 'primary' => 'actualStartingNotInFuture'],
+            ],
+            'bt-vorgaenge' => (object) [
+                'title' => 'Meine Vorgänge', 'orderBy' => 'modifiedAt', 'order' => 'desc', 'displayRecords' => 10,
+                'expandedLayout' => $zeilen([['name' => 'name', 'link' => true]],
+                    [['name' => 'betreuter'], ['name' => 'vorgangsart'], ['name' => 'status']]),
+                'searchData' => (object) ['bool' => (object) ['onlyMy' => true], 'primary' => 'open'],
+            ],
+            'bt-kalender' => (object) [
+                'title' => 'Kalender', 'mode' => 'basicWeek', 'enabledScopeList' => ['Meeting', 'Call', 'Task'],
+            ],
+            'bt-emails' => (object) [
+                'title' => 'E-Mails', 'orderBy' => 'dateSent', 'order' => 'desc', 'displayRecords' => 10,
+            ],
+        ];
+
+        return [$layout, $optionen];
     }
 }

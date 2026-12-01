@@ -18,11 +18,16 @@ use Espo\ORM\EntityManager;
  *     (an der Person und an ihren Vorgängen), im ganzen Text,
  *  2. sonst im ganzen Adressbuch, nur im Briefkopf (Anfang des Textes).
  * Nennt der Text bei einer Organisation auch eine ihrer Einheiten, ist die Einheit der Absender.
+ * Namen, die auch eine betreute Person oder ein Benutzer trägt (Angehörige gleichen Namens, der Betreuer in
+ * der Anschrift), zählen nicht – sie stehen in fast jedem Brief.
  */
 class AbsenderErkennung
 {
     private const BRIEFKOPF = 400;
     private const MIN_LAENGE = 3;
+
+    /** @var ?array<string, true> */
+    private ?array $gesperrt = null;
 
     public function __construct(
         private EntityManager $entityManager,
@@ -55,13 +60,14 @@ class AbsenderErkennung
         $best = null;
         $bestPos = PHP_INT_MAX;
         $bestLaenge = 0;
+        $gesperrt = $this->gesperrteNamen();
 
         foreach ($eintraege as $e) {
             // Einheiten stehen im Text ohne Organisation in Klammern
             $name = $e->getEntityType() === 'Account' && $e->get('uebergeordnetId')
                 ? $this->organisation->einheitName($e) : trim((string) $e->get('name'));
 
-            if (mb_strlen($name) < self::MIN_LAENGE) {
+            if (mb_strlen($name) < self::MIN_LAENGE || isset($gesperrt[$this->normal($name)])) {
                 continue;
             }
 
@@ -80,6 +86,39 @@ class AbsenderErkennung
         }
 
         return $best;
+    }
+
+    /**
+     * Namen betreuter Personen und Benutzer („Vorname Nachname“ und „Nachname, Vorname“).
+     *
+     * @return array<string, true>
+     */
+    private function gesperrteNamen(): array
+    {
+        if ($this->gesperrt !== null) {
+            return $this->gesperrt;
+        }
+
+        $this->gesperrt = [];
+
+        foreach (['Betreuter', 'User'] as $typ) {
+            foreach ($this->entityManager->getRDBRepository($typ)->select(['id', 'firstName', 'lastName'])->find() as $e) {
+                $vor = trim((string) $e->get('firstName'));
+                $nach = trim((string) $e->get('lastName'));
+
+                if ($vor !== '' && $nach !== '') {
+                    $this->gesperrt[$this->normal("$vor $nach")] = true;
+                    $this->gesperrt[$this->normal("$nach, $vor")] = true;
+                }
+            }
+        }
+
+        return $this->gesperrt;
+    }
+
+    private function normal(string $name): string
+    {
+        return mb_strtolower(preg_replace('/\s+/u', ' ', trim($name)));
     }
 
     /**

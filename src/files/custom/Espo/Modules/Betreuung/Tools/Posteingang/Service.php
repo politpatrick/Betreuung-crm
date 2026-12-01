@@ -120,6 +120,7 @@ class Service
         unset($doc['content']);
 
         $erkannt = $this->dokumentDatum->find($content);
+        $persons = $this->nachAktenzeichen($persons, $content);
 
         // Absender aus dem Briefkopf (zuerst unter Institutionen/Kontakten der Person), sonst paperless
         $person = count($persons) === 1 ? $this->entityManager->getEntityById('Betreuter', $persons[0]['id']) : null;
@@ -945,6 +946,29 @@ class Service
      * @param array<int, Entity> $personMap
      * @return array<int, array{id: string, name: string, aktenzeichen: ?string}>
      */
+    /**
+     * Mehrere Personen erkannt (z. B. gleicher Name): steht ein Aktenzeichen im Text, nur diese Person(en).
+     *
+     * @param list<array{id: string, name: mixed, aktenzeichen: mixed}> $persons
+     * @return list<array{id: string, name: mixed, aktenzeichen: mixed}>
+     */
+    private function nachAktenzeichen(array $persons, string $text): array
+    {
+        if (count($persons) < 2) {
+            return $persons;
+        }
+
+        $treffer = array_values(array_filter($persons, function (array $p) use ($text) {
+            $az = trim((string) $p['aktenzeichen']);
+            // Leerzeichen im Aktenzeichen tolerant („XVII 202/24“, „XVII202/24“)
+            $muster = '/(?<![\p{L}\p{N}])' . preg_replace('/\\\\ |\s+/', '\s*', preg_quote($az, '/')) . '(?![\p{L}\p{N}])/iu';
+
+            return $az !== '' && preg_match($muster, $text);
+        }));
+
+        return $treffer ?: $persons;
+    }
+
     private function pickPersons(array $tagIds, array $personMap): array
     {
         $out = [];
