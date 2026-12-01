@@ -18,7 +18,7 @@ use Espo\ORM\EntityManager;
  *     (an der Person und an ihren Vorgängen), im ganzen Text,
  *  2. sonst im ganzen Adressbuch, nur im Briefkopf (Anfang des Textes).
  * Nennt der Text bei einer Organisation auch eine ihrer Einheiten, ist die Einheit der Absender.
- * Namen, die auch eine betreute Person oder ein Benutzer trägt (Angehörige gleichen Namens, der Betreuer in
+ * Namen, die auch eine betreute Person oder das Büro trägt (Angehörige gleichen Namens, der Betreuer in
  * der Anschrift), zählen nicht – sie stehen in fast jedem Brief.
  */
 class AbsenderErkennung
@@ -32,6 +32,7 @@ class AbsenderErkennung
     public function __construct(
         private EntityManager $entityManager,
         private Organisation $organisation,
+        private \Espo\Modules\Betreuung\Tools\Adressbuch\EigeneNamen $eigeneNamen,
     ) {}
 
     public function erkennen(string $text, ?Entity $person): ?Entity
@@ -89,7 +90,7 @@ class AbsenderErkennung
     }
 
     /**
-     * Namen betreuter Personen und Benutzer („Vorname Nachname“ und „Nachname, Vorname“).
+     * Namen des Büros und betreuter Personen („Vorname Nachname“ und „Nachname, Vorname“).
      *
      * @return array<string, true>
      */
@@ -99,17 +100,16 @@ class AbsenderErkennung
             return $this->gesperrt;
         }
 
-        $this->gesperrt = [];
+        // Büro (Benutzer, Absender der Abrechnungsvorlagen) und betreute Personen
+        $this->gesperrt = array_fill_keys($this->eigeneNamen->namen(), true);
 
-        foreach (['Betreuter', 'User'] as $typ) {
-            foreach ($this->entityManager->getRDBRepository($typ)->select(['id', 'firstName', 'lastName'])->find() as $e) {
-                $vor = trim((string) $e->get('firstName'));
-                $nach = trim((string) $e->get('lastName'));
+        foreach ($this->entityManager->getRDBRepository('Betreuter')->select(['id', 'firstName', 'lastName'])->find() as $e) {
+            $vor = trim((string) $e->get('firstName'));
+            $nach = trim((string) $e->get('lastName'));
 
-                if ($vor !== '' && $nach !== '') {
-                    $this->gesperrt[$this->normal("$vor $nach")] = true;
-                    $this->gesperrt[$this->normal("$nach, $vor")] = true;
-                }
+            if ($vor !== '' && $nach !== '') {
+                $this->gesperrt[$this->normal("$vor $nach")] = true;
+                $this->gesperrt[$this->normal("$nach, $vor")] = true;
             }
         }
 
@@ -118,7 +118,7 @@ class AbsenderErkennung
 
     private function normal(string $name): string
     {
-        return mb_strtolower(preg_replace('/\s+/u', ' ', trim($name)));
+        return \Espo\Modules\Betreuung\Tools\Adressbuch\EigeneNamen::normal($name);
     }
 
     /**

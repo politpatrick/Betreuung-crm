@@ -5,7 +5,7 @@
  *
  * Posteingang: paperless-ngx documents tagged as inbox, processed one after another.
  */
-define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Select) {
+define('betreuung:views/posteingang', ['view', 'betreuung:suchauswahl'], function (View, Suche) {
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -329,8 +329,11 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
                 <div class="form-group">
                     <label>Empfänger</label>
                     <select class="form-control input-sm" name="empfaenger">
-                        <option value="ich">an mich (Betreuer/in)</option>
-                        <option value="betreuter">an die betreute Person</option>
+                        <optgroup label="Üblich">
+                            <option value="ich">an mich (Betreuer/in)</option>
+                            <option value="betreuter">an die betreute Person</option>
+                        </optgroup>
+                        ${this.optionsHtml(this.options.correspondents, null, false)}
                     </select>
                 </div>
                 <div class="form-group">
@@ -494,14 +497,14 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
             this.vorgangVorschlagen();
 
             // Auswahlfelder mit Textsuche
-            ['betreuterId', 'correspondentId', 'documentTypeId', 'ansprechpartnerId', 'vorgangId', 'vorgangsart', 'fristart']
+            ['betreuterId', 'correspondentId', 'documentTypeId', 'ansprechpartnerId', 'empfaenger', 'vorgangId', 'vorgangsart', 'fristart']
                 .forEach(n => this.suchbar($f.find(`select[name="${n}"]`)));
 
-            Select.focus($f.find('[name="betreuterId"]').get(0));
+            Suche.focus($f.find('[name="betreuterId"]').get(0));
         }
 
         /**
-         * Auswahlfeld mit Textsuche (EspoCRM ui/select) einrichten bzw. mit neuen Optionen neu aufbauen.
+         * Auswahlfeld als Suchfeld (Text eingeben, Treffer wählen) einrichten bzw. mit neuen Optionen neu aufbauen.
          * Die Suche muss vor dem Ändern der Optionen entfernt werden, sonst stellt sie die alten wieder her.
          */
         suchbar($sel, html = null, value = undefined) {
@@ -511,9 +514,7 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
                 return;
             }
 
-            if (el.selectize) {
-                Select.destroy(el);
-            }
+            Suche.destroy(el);
 
             if (html !== null) {
                 $sel.html(html);
@@ -523,15 +524,16 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
                 $sel.val(value);
             }
 
-            Select.init(el, {matchAnyWord: true});
+            Suche.init(el);
         }
 
-        optionsHtml(list, value) {
-            const option = o => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}</option>`;
+        optionsHtml(list, value, leer = true) {
+            const option = o => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o.name)}` +
+                `${o.zusatz ? ' · ' + esc(o.zusatz) : ''}</option>`;
             const gruppen = [...new Set(list.map(o => o.gruppe).filter(Boolean))];
 
             // Adressbuch: nach Institutionen und Kontakten gruppiert
-            return '<option value="">–</option>' + (gruppen.length
+            return (leer ? '<option value="">–</option>' : '') + (gruppen.length
                 ? gruppen.map(g => `<optgroup label="${esc(g)}">${list.filter(o => o.gruppe === g).map(option).join('')}</optgroup>`).join('')
                 : list.map(option).join(''));
         }
@@ -572,8 +574,10 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
             const $f = this.$form;
             const text = n => {
                 const $o = $f.find(`[name="${n}"] option:selected`);
+                // Absender ohne Zusatz (Ort bei gleichen Namen)
+                const eintrag = n === 'correspondentId' && this.options.correspondents.find(c => c.id === $o.val());
 
-                return $o.val() ? $o.text().trim() : '';
+                return $o.val() ? (eintrag ? eintrag.name : $o.text().trim()) : '';
             };
             const datum = $f.find('[name="created"]').val();
             const absender = text('correspondentId');
@@ -841,7 +845,7 @@ define('betreuung:views/posteingang', ['view', 'ui/select'], function (View, Sel
 
             if (!betreuterId) {
                 Espo.Ui.warning('Bitte eine betreute Person auswählen.');
-                Select.focus($f.find('[name="betreuterId"]').get(0));
+                Suche.focus($f.find('[name="betreuterId"]').get(0));
 
                 return;
             }

@@ -1,0 +1,18 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "aktenzeichen",
+        "width": 18
+    },
+    {
+        "name": "geburtsdatum",
+        "width": 16
+    },
+    {
+        "name": "addressCity",
+        "width": 20
+    }
+]

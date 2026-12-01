@@ -4,8 +4,7 @@
             "entityList": [
                 "__APPEND__",
                 "Betreuter"
-            ],
-            "view": "betreuung:views/fields/bezieht-sich-auf"
+            ]
         }
     }
 }

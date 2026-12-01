@@ -12,8 +12,7 @@
         },
         "vorgang": {
             "type": "link",
-            "required": true,
-            "view": "betreuung:views/fields/vorgang"
+            "required": true
         },
         "betreuter": {
             "type": "link",

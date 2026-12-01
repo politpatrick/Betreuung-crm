@@ -57,6 +57,9 @@
         },
         "listForBetreuter": {
             "module": "Betreuung"
+        },
+        "listSmall": {
+            "module": "Betreuung"
         }
     },
     "Document": {
@@ -84,6 +87,11 @@
             "module": "Betreuung"
         },
         "list": {
+            "module": "Betreuung"
+        }
+    },
+    "Betreuter": {
+        "listSmall": {
             "module": "Betreuung"
         }
     }

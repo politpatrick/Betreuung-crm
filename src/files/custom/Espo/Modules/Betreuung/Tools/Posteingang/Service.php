@@ -169,7 +169,8 @@ class Service
         if ($this->acl->checkScope('Account', Acl\Table::ACTION_READ)) {
             // Einheiten tragen ihre Organisation im Namen
             foreach ($this->entityManager->getRDBRepository('Account')->order('name')->find() as $e) {
-                $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Institutionen'];
+                $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Institutionen',
+                    'ort' => $e->get('billingAddressCity')];
             }
 
             usort($adressbuch, fn ($a, $b) => strcoll($a['name'], $b['name']));
@@ -177,9 +178,25 @@ class Service
 
         if ($this->acl->checkScope('Contact', Acl\Table::ACTION_READ)) {
             foreach ($this->entityManager->getRDBRepository('Contact')->where(['accountId' => null])->order('lastName')->find() as $e) {
-                $adressbuch[] = ['id' => 'Contact:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Privatpersonen'];
+                $adressbuch[] = ['id' => 'Contact:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Privatpersonen',
+                    'ort' => $e->get('addressCity')];
             }
         }
+
+        // Gleiche Namen unterscheidbar machen: Ort als Zusatz (in der Auswahl grau dahinter, nicht im Titel)
+        $anzahl = array_count_values(array_map(fn ($e) => mb_strtolower((string) $e['name']), $adressbuch));
+
+        foreach ($adressbuch as &$eintrag) {
+            $ort = trim((string) ($eintrag['ort'] ?? ''));
+
+            if ($anzahl[mb_strtolower((string) $eintrag['name'])] > 1 && $ort !== '') {
+                $eintrag['zusatz'] = $ort;
+            }
+
+            unset($eintrag['ort']);
+        }
+
+        unset($eintrag);
 
         return (object) [
             'correspondents' => $adressbuch,
@@ -292,7 +309,12 @@ class Service
             throw new BadRequest('Bitte einen Absender aus dem Adressbuch wählen.');
         }
 
-        $empfaenger = ($data->empfaenger ?? 'ich') === 'betreuter' ? $betreuter : $this->user;
+        // an mich, an die betreute Person oder an einen Eintrag des Adressbuchs („Typ:id“)
+        $empfaenger = match ($data->empfaenger ?? 'ich') {
+            'ich' => $this->user,
+            'betreuter' => $betreuter,
+            default => $this->beteiligter((string) $data->empfaenger) ?? $this->user,
+        };
         $ansprechpartner = !empty($data->ansprechpartnerId)
             ? $this->entityManager->getEntityById('Contact', (string) $data->ansprechpartnerId) : null;
 

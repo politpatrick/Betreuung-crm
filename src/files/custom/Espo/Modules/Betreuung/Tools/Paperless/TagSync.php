@@ -9,6 +9,7 @@ namespace Espo\Modules\Betreuung\Tools\Paperless;
 
 use Espo\Core\Exceptions\Error;
 use Espo\ORM\Entity;
+use Espo\Modules\Betreuung\Tools\Adressbuch\EigeneNamen;
 use Espo\ORM\EntityManager;
 
 /**
@@ -23,6 +24,7 @@ class TagSync
     public function __construct(
         private Client $client,
         private EntityManager $entityManager,
+        private EigeneNamen $eigeneNamen,
     ) {}
 
     /**
@@ -88,6 +90,36 @@ class TagSync
         return $tagId;
     }
 
+    /**
+     * Personen neu abgleichen, deren Name in einem dieser Namen vorkommt (Büro-Namen geändert: Erkennung
+     * nur noch über Aktenzeichen bzw. wieder auch über den Namen).
+     *
+     * @param string[] $namen
+     * @throws Error
+     */
+    public function fuerNamen(array $namen): void
+    {
+        $this->eigeneNamen->neuLaden();
+        $namen = array_filter(array_map([EigeneNamen::class, 'normal'], $namen));
+
+        if (!$namen) {
+            return;
+        }
+
+        foreach ($this->entityManager->getRDBRepository('Betreuter')->find() as $betreuter) {
+            $vor = EigeneNamen::normal((string) $betreuter->get('firstName'));
+            $nach = EigeneNamen::normal((string) $betreuter->get('lastName'));
+
+            foreach ($namen as $name) {
+                if ($vor !== '' && $nach !== '' && (str_contains($name, "$vor $nach") || str_contains($name, "$nach, $vor"))) {
+                    $this->sync($betreuter);
+
+                    break;
+                }
+            }
+        }
+    }
+
     private function vergeben(int $tagId, Entity $betreuter): bool
     {
         return (bool) $this->entityManager->getRDBRepository('Betreuter')
@@ -133,7 +165,8 @@ class TagSync
             $parts[] = preg_replace('/\\\\ /', '\\s*', $this->escape($az));
         }
 
-        if ($first !== '' && $last !== '') {
+        // Heißt die Person wie der Betreuer (Anschrift „z. Hd. …“ in jedem Brief): nur über das Aktenzeichen
+        if ($first !== '' && $last !== '' && !$this->eigeneNamen->betrifft($first, $last)) {
             $parts[] = $this->escape($first) . '\\s+' . $this->escape($last);
             $parts[] = $this->escape($last) . ',\\s*' . $this->escape($first);
         }

@@ -8,7 +8,7 @@
  * Vorlage: leer → „Ich (intern)“, Briefvorlage → Gericht (solange der Empfänger nicht selbst gewählt wurde).
  * Ohne betreute Person (Aufruf aus der Dokumentliste) wird sie im Formular gewählt.
  */
-define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (ModalView, Select) {
+define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl'], function (ModalView, Suche) {
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -56,7 +56,7 @@ define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (Mo
                         this.ladeOptionen();
                     });
 
-                Select.init(this.$el.find('select[name="betreuterId"]').get(0), {matchAnyWord: true});
+                Suche.init(this.$el.find('select[name="betreuterId"]').get(0));
             }
 
             this.ladeOptionen();
@@ -109,14 +109,14 @@ define('betreuung:views/brief/modal', ['views/modal', 'ui/select'], function (Mo
 
             // Auswahlfelder mit Textsuche (nach dem Vorbelegen)
             ['vorlageId', 'absender', 'empfaenger'].forEach(n =>
-                Select.init($box.find(`select[name="${n}"]`).get(0), {matchAnyWord: true}));
+                Suche.init($box.find(`select[name="${n}"]`).get(0)));
 
             $box.find('select[name="empfaenger"]').on('change', () => this.empfaengerGewaehlt = true);
             $box.find('select[name="vorlageId"]').on('change', e => {
                 const id = vorschlag(e.currentTarget.value);
 
                 if (!this.empfaengerGewaehlt && id) {
-                    Select.setValue($box.find('select[name="empfaenger"]').get(0), id);
+                    Suche.setValue($box.find('select[name="empfaenger"]').get(0), id);
                 }
             });
 

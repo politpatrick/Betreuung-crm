@@ -361,6 +361,17 @@ class AfterInstall
             }
         }
 
+        // Personen, die wie das Büro heißen: paperless erkennt sie nur über das Aktenzeichen
+        try {
+            $factory = $container->getByClass(InjectableFactory::class);
+            $factory->create(\Espo\Modules\Betreuung\Tools\Paperless\TagSync::class)->fuerNamen(
+                $factory->create(\Espo\Modules\Betreuung\Tools\Adressbuch\EigeneNamen::class)->namen()
+            );
+        } catch (\Throwable $e) {
+            $container->getByClass(\Espo\Core\Utils\Log::class)
+                ->warning('Betreuung: Personen-Tags nicht abgeglichen: ' . $e->getMessage());
+        }
+
         // Betreuungsgericht der Person = Institution des Vorgangs „Rechtliche Betreuung“
         $container->getByClass(InjectableFactory::class)
             ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\Betreuungsgericht::class)

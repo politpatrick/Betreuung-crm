@@ -1,0 +1,19 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "account",
+        "width": 30
+    },
+    {
+        "name": "addressCity",
+        "width": 18
+    },
+    {
+        "name": "emailAddress",
+        "notSortable": true,
+        "width": 26
+    }
+]
