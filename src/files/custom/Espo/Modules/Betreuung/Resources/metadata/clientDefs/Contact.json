@@ -16,5 +16,50 @@
     ],
     "defaultFilterData": {
         "primary": "privatpersonen"
-    }
+    },
+    "bottomPanels": {
+        "detail": [
+            "__APPEND__",
+            {
+                "name": "bezugVorgaenge",
+                "label": "Vorgänge",
+                "view": "betreuung:views/panels/bezuege"
+            },
+            {
+                "name": "bezugAufgaben",
+                "label": "Aufgaben",
+                "view": "betreuung:views/panels/bezuege"
+            },
+            {
+                "name": "bezugDokumente",
+                "label": "Dokumente",
+                "view": "betreuung:views/panels/bezuege"
+            }
+        ]
+    },
+    "sidePanels": {
+        "detail": [
+            {
+                "name": "activities",
+                "reference": "activities"
+            },
+            {
+                "name": "history",
+                "reference": "history"
+            }
+        ]
+    },
+    "recordViews": {
+        "detail": "betreuung:views/contact/record/detail"
+    },
+    "detailActionList": [
+        "__APPEND__",
+        {
+            "name": "panelsAnordnen",
+            "label": "Panels anordnen",
+            "handler": "betreuung:handlers/panels",
+            "actionFunction": "anordnen",
+            "iconClass": "fas fa-sort"
+        }
+    ]
 }

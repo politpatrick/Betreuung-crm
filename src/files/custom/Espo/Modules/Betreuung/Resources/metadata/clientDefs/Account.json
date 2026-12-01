@@ -6,9 +6,6 @@
         },
         "einheiten": {
             "layout": "listForEinheiten"
-        },
-        "cases": {
-            "layout": "listForAccount"
         }
     },
     "recordViews": {
@@ -43,6 +40,33 @@
                 "name": "ansprechpartner",
                 "label": "Ansprechpartner",
                 "view": "betreuung:views/account/panels/ansprechpartner"
+            },
+            {
+                "name": "bezugVorgaenge",
+                "label": "Vorgänge",
+                "view": "betreuung:views/panels/bezuege"
+            },
+            {
+                "name": "bezugAufgaben",
+                "label": "Aufgaben",
+                "view": "betreuung:views/panels/bezuege"
+            },
+            {
+                "name": "bezugDokumente",
+                "label": "Dokumente",
+                "view": "betreuung:views/panels/bezuege"
+            }
+        ]
+    },
+    "sidePanels": {
+        "detail": [
+            {
+                "name": "activities",
+                "reference": "activities"
+            },
+            {
+                "name": "history",
+                "reference": "history"
             }
         ]
     }

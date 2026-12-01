@@ -8,29 +8,40 @@
     "betreute": {
         "index": 2
     },
-    "cases": {
+    "bezugVorgaenge": {
         "index": 3
     },
-    "documents": {
+    "bezugAufgaben": {
         "index": 4
     },
-    "activities": {
-        "index": 5,
-        "disabled": true
-    },
-    "history": {
-        "index": 6,
-        "disabled": true
+    "bezugDokumente": {
+        "index": 5
     },
     "stream": {
-        "index": 7
+        "index": 6
     },
-    "contacts": {
+    "cases": {
+        "index": 7,
+        "disabled": true
+    },
+    "documents": {
+        "index": 8,
+        "disabled": true
+    },
+    "activities": {
         "index": 9,
         "disabled": true
     },
-    "opportunities": {
+    "history": {
         "index": 10,
+        "disabled": true
+    },
+    "contacts": {
+        "index": 11,
+        "disabled": true
+    },
+    "opportunities": {
+        "index": 12,
         "disabled": true
     }
 }

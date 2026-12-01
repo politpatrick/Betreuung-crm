@@ -10,9 +10,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.8.2.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.8.3.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.8.2.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.8.3.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -244,8 +244,12 @@ Vergütungsantrag und Briefe) und die Institution des Vorgangs gleichen sich aut
 z. B. Strafverfahren als eigene Vorgänge. Die Listen *Institutionen* und *Kontakte* zeigen standardmäßig Organisationen bzw.
 Privatpersonen; die Filter *Organisationseinheiten* bzw. *Ansprechpartner* zeigen den Rest. Als Absender im
 Posteingang und als Empfänger von Briefen bleiben Einheiten und Ansprechpartner wählbar.
+An jeder Institution und jedem Kontakt zeigen die Panels *Vorgänge*, *Aufgaben* und *Dokumente*, woran sie beteiligt
+sind – eine Organisation mit ihren Einheiten und Ansprechpartnern: Dokumente als Absender, Empfänger oder
+Ansprechpartner (mit Rolle), Vorgänge als Institution bzw. Kontakt oder über diese Dokumente (Spalte *über*),
+Aufgaben direkt oder an diesen Vorgängen (offene nach Fälligkeit, erledigte über das Panel-Menü).
 
-**Panels anordnen** (Menü ▾ an betreuter Person, Vorgang und Institution): Haupt- und Seitenspalte frei belegen –
+**Panels anordnen** (Menü ▾ an betreuter Person, Vorgang, Institution und Kontakt): Haupt- und Seitenspalte frei belegen –
 Reihenfolge mit Pfeilen, Panels in die andere Spalte verschieben (z. B. *Offene Aufgaben* nach rechts, *Aufgaben*
 nach unten), per Häkchen ausblenden. Gilt nur für dich, für alle Einträge des Bereichs, auf allen Geräten
 (gespeichert in deinen Einstellungen). *Zurücksetzen* stellt die Anordnung des Büros wieder her, die ein Admin im

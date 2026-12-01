@@ -100,5 +100,10 @@
         "route": "/Betreuung/vorgangVorschlag",
         "method": "get",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetVorgangVorschlag"
+    },
+    {
+        "route": "/Betreuung/bezuege/:typ/:id/:art",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBezuege"
     }
 ]
