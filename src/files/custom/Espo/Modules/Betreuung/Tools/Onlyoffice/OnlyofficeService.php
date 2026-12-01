@@ -15,6 +15,7 @@ use Espo\Core\Exceptions\NotFound;
 use Espo\Core\Utils\Config;
 use Espo\Core\Utils\Log;
 use Espo\Entities\User;
+use Espo\Modules\Betreuung\Tools\Adressbuch\Organisation;
 use Espo\Modules\Betreuung\Tools\Verguetung\AbrechnungService;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
@@ -516,13 +517,14 @@ class OnlyofficeService
                 'email' => $abs('absenderEmail', $absender->get('emailAddress')),
             ];
         } else {
-            $feld = $absender->getEntityType() === 'Account' ? 'billingAddress' : 'address';
+            [$quelle, $feld] = $absender->getEntityType() === 'Account'
+                ? $this->organisation->anschriftQuelle($absender) : [$absender, 'address'];
             $a = [
                 'name' => (string) $absender->get('name'),
                 'zusatz' => '',
-                'strasse' => (string) $absender->get($feld . 'Street'),
-                'plz' => (string) $absender->get($feld . 'PostalCode'),
-                'ort' => (string) $absender->get($feld . 'City'),
+                'strasse' => (string) $quelle->get($feld . 'Street'),
+                'plz' => (string) $quelle->get($feld . 'PostalCode'),
+                'ort' => (string) $quelle->get($feld . 'City'),
                 'telefon' => (string) $absender->get('phoneNumber'),
                 'email' => (string) $absender->get('emailAddress'),
             ];
@@ -578,7 +580,7 @@ class OnlyofficeService
             }
         }
 
-        $feld = $e->getEntityType() === 'Account' ? 'billingAddress' : 'address';
+        [$quelle, $feld] = $e->getEntityType() === 'Account' ? $this->organisation->anschriftQuelle($e) : [$e, 'address'];
         $kopf = [(string) $e->get('name')];
 
         // Einheit: Organisation über der Einheit
@@ -589,8 +591,8 @@ class OnlyofficeService
 
         return implode("\n", array_filter(array_map('trim', [
             ...$kopf,
-            (string) $e->get($feld . 'Street'),
-            trim($e->get($feld . 'PostalCode') . ' ' . $e->get($feld . 'City')),
+            (string) $quelle->get($feld . 'Street'),
+            trim($quelle->get($feld . 'PostalCode') . ' ' . $quelle->get($feld . 'City')),
         ])));
     }
 

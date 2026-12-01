@@ -19,7 +19,7 @@ define('betreuung:auswahl-zusatz', [], function () {
                 (a.geburtsdatum ? 'geb. ' + view.getDateTime().toDisplayDate(a.geburtsdatum) : ''),
         },
         Contact: {attribute: ['accountName', 'addressCity'], text: a => a.accountName || a.addressCity},
-        Account: {attribute: ['billingAddressCity'], text: a => a.billingAddressCity},
+        Account: {attribute: ['billingAddressCity', 'shippingAddressCity'], text: a => a.billingAddressCity || a.shippingAddressCity},
     };
 
     return {

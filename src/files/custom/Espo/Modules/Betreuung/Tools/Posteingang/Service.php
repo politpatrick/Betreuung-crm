@@ -8,6 +8,7 @@
 namespace Espo\Modules\Betreuung\Tools\Posteingang;
 
 use Espo\Core\Acl;
+use Espo\Modules\Betreuung\Tools\Adressbuch\Organisation;
 use Espo\Core\DataManager;
 use Espo\Core\Exceptions\BadRequest;
 use Espo\Core\Exceptions\Error;
@@ -53,6 +54,7 @@ class Service
         private KorrespondentSync $korrespondenten,
         private VorgangVorschlag $vorschlag,
         private AbsenderErkennung $absenderErkennung,
+        private Organisation $organisation,
     ) {}
 
     /**
@@ -170,7 +172,7 @@ class Service
             // Einheiten tragen ihre Organisation im Namen
             foreach ($this->entityManager->getRDBRepository('Account')->order('name')->find() as $e) {
                 $adressbuch[] = ['id' => 'Account:' . $e->getId(), 'name' => $e->get('name'), 'gruppe' => 'Institutionen',
-                    'ort' => $e->get('billingAddressCity')];
+                    'ort' => $this->organisation->ort($e)];
             }
 
             usort($adressbuch, fn ($a, $b) => strcoll($a['name'], $b['name']));

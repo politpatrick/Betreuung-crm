@@ -14,11 +14,12 @@ use Espo\ORM\EntityManager;
 use Espo\ORM\Repository\Option\SaveOptions;
 
 /**
- * Entwürfe neu berechnen, wenn sich Name oder Anschrift eines Betreuungsgerichts ändern.
+ * Entwürfe neu berechnen, wenn sich Name oder Anschrift eines Betreuungsgerichts (oder seiner Organisation) ändern.
  */
 class AbrechnungenAktualisieren implements AfterSave
 {
-    private const FELDER = ['name', 'billingAddressStreet', 'billingAddressPostalCode', 'billingAddressCity'];
+    private const FELDER = ['name', 'billingAddressStreet', 'billingAddressPostalCode', 'billingAddressCity',
+        'shippingAddressStreet', 'shippingAddressPostalCode', 'shippingAddressCity'];
 
     public function __construct(
         private AbrechnungService $service,
@@ -33,8 +34,11 @@ class AbrechnungenAktualisieren implements AfterSave
 
         foreach (self::FELDER as $feld) {
             if ($entity->isAttributeChanged($feld)) {
+                // Einheiten ohne eigene Anschrift (z. B. Betreuungsgericht) erben die der Organisation
+                $gerichte = [$entity->getId(), ...array_map(fn ($e) => $e->getId(), iterator_to_array(
+                    $this->entityManager->getRDBRepository('Account')->select(['id'])->where(['uebergeordnetId' => $entity->getId()])->find()))];
                 $ids = array_map(fn ($p) => $p->getId(), iterator_to_array($this->entityManager->getRDBRepository('Betreuter')
-                    ->select(['id'])->where(['betreuungsgerichtId' => $entity->getId()])->find()));
+                    ->select(['id'])->where(['betreuungsgerichtId' => $gerichte])->find()));
 
                 if ($ids) {
                     $this->service->aktualisiereEntwuerfe(['betreuterId' => $ids]);

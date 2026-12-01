@@ -20,6 +20,51 @@ class Organisation
     public function __construct(private EntityManager $entityManager) {}
 
     /**
+     * Feld der Anschrift für Briefe: die Postanschrift (billingAddress), ohne sie die Hausanschrift (shippingAddress).
+     */
+    public static function anschriftFeld(Entity $account): string
+    {
+        return $account->get('billingAddressStreet') || $account->get('billingAddressCity') || !$account->get('shippingAddressCity')
+            ? 'billingAddress' : 'shippingAddress';
+    }
+
+    /**
+     * Woher die Anschrift für Briefe kommt: die Institution selbst oder – bei einer Einheit ohne eigene Anschrift –
+     * ihre Organisation (bzw. die nächsthöhere Ebene mit Anschrift).
+     *
+     * @return array{Entity, string} Institution mit Anschrift und Feld (billingAddress/shippingAddress)
+     */
+    public function anschriftQuelle(Entity $account): array
+    {
+        $e = $account;
+
+        for ($i = 0; $i < 5; $i++) {
+            if ($e->get('billingAddressStreet') || $e->get('billingAddressCity')
+                || $e->get('shippingAddressStreet') || $e->get('shippingAddressCity')) {
+                return [$e, self::anschriftFeld($e)];
+            }
+
+            $e = $e->get('uebergeordnetId') ? $this->entityManager->getEntityById('Account', $e->get('uebergeordnetId')) : null;
+
+            if (!$e) {
+                break;
+            }
+        }
+
+        return [$account, 'billingAddress'];
+    }
+
+    /**
+     * Ort der Anschrift für Briefe (siehe anschriftQuelle).
+     */
+    public function ort(Entity $account): ?string
+    {
+        [$quelle, $feld] = $this->anschriftQuelle($account);
+
+        return $quelle->get($feld . 'City');
+    }
+
+    /**
      * Die Organisation zu einer Institution oder Einheit (oberste Ebene).
      */
     public function wurzel(Entity $account): Entity

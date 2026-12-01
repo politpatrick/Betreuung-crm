@@ -29,6 +29,9 @@ Gesammelt aus der Zusammenarbeit; beim Bauen neuer Masken gilt alles hier. Neue 
 - **Institution**: Ansprechpartner, Organisationseinheiten, Betreute Personen, Vorgänge, Aufgaben, Dokumente – eine
   Organisation zählt mit Einheiten und Ansprechpartnern. Keine Reiter.
 - **Kontakt**: Betreute Personen, Vorgänge, Aufgaben, Dokumente.
+- **Anschriften der Institution**: Postanschrift (Feld `billingAddress`, maßgeblich für Briefe, sonst Hausanschrift) und
+  Hausanschrift (`shippingAddress`). Neue Einheit über „Gehört zu“: beide Anschriften der Organisation als Vorschlag, nur
+  in noch leere Anschriften. Für Briefe immer `Organisation::anschriftFeld()` nutzen.
 - **Dokument**: „In ONLYOFFICE bearbeiten“, „In paperless ablegen“, „In paperless öffnen“ als eigene Knöpfe neben
   „Bearbeiten“. „Neues Dokument“ (leer oder aus Vorlage) an Person, Vorgang und in der Dokumentliste.
 - **Dashboard**: zwei Spalten (Aufgaben, Kalender | offene Vorgänge, E-Mails).

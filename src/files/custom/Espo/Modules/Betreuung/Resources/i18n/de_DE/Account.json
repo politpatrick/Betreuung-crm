@@ -6,7 +6,19 @@
         "paperlessKorrespondentId": "paperless-Korrespondent",
         "uebergeordnet": "Gehört zu",
         "einheiten": "Organisationseinheiten",
-        "cases": "Vorgänge"
+        "cases": "Vorgänge",
+        "billingAddress": "Postanschrift",
+        "shippingAddress": "Hausanschrift",
+        "billingAddressStreet": "Postanschrift Straße",
+        "billingAddressCity": "Ort",
+        "billingAddressPostalCode": "Postanschrift PLZ",
+        "billingAddressState": "Postanschrift Bundesland",
+        "billingAddressCountry": "Postanschrift Land",
+        "shippingAddressStreet": "Hausanschrift Straße",
+        "shippingAddressCity": "Hausanschrift Ort",
+        "shippingAddressPostalCode": "Hausanschrift PLZ",
+        "shippingAddressState": "Hausanschrift Bundesland",
+        "shippingAddressCountry": "Hausanschrift Land"
     },
     "options": {
         "institutionsart": {
@@ -34,10 +46,14 @@
         "cases": "Vorgänge"
     },
     "tooltips": {
-        "uebergeordnet": "Nur bei Organisationseinheiten (Abteilung, Geschäftsstelle): die übergeordnete Institution, z. B. „Jobcenter Kreis Steinfurt“ für „Geschäftsstelle Rheine“."
+        "uebergeordnet": "Nur bei Organisationseinheiten (Abteilung, Geschäftsstelle): die übergeordnete Institution, z. B. „Jobcenter Kreis Steinfurt“ für „Geschäftsstelle Rheine“. Beim Anlegen werden Post- und Hausanschrift der Organisation als Vorschlag übernommen, wenn sie noch leer sind.",
+        "billingAddress": "Maßgeblich für Briefe und Anträge (auch Postfach). Ist sie leer, wird die Hausanschrift verwendet."
     },
     "presetFilters": {
         "organisationen": "Organisationen",
         "einheiten": "Organisationseinheiten"
+    },
+    "labels": {
+        "Copy Billing": "Postanschrift übernehmen"
     }
 }

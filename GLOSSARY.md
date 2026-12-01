@@ -72,6 +72,11 @@ Ein Teil einer Organisation mit eigener Anschrift oder Zuständigkeit, z. B. „
 Organisation im Namen.
 _Avoid_: Abteilung, Filiale, Unterkonto
 
+**Postanschrift** / **Hausanschrift**:
+Die zwei Anschriften einer Institution. Die Postanschrift (auch ein Postfach) gilt für Briefe und Anträge; fehlt sie,
+gilt die Hausanschrift, der Sitz bzw. die Besucheranschrift.
+_Avoid_: Rechnungsadresse, Lieferadresse
+
 **Ansprechpartner**:
 Ein Kontakt, der zu einer Institution gehört, z. B. die zuständige Sachbearbeiterin.
 _Avoid_: Kontakt (wenn die Zugehörigkeit gemeint ist), Mitarbeiter

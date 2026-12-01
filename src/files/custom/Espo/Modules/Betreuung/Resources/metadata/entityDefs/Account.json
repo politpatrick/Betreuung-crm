@@ -31,6 +31,10 @@
         "uebergeordnet": {
             "type": "link",
             "audited": true,
+            "tooltip": true,
+            "view": "betreuung:views/account/fields/uebergeordnet"
+        },
+        "billingAddress": {
             "tooltip": true
         }
     },
