@@ -43,6 +43,28 @@ check('Vorlage: Empfänger eingesetzt', str_contains($xml, 'Salzbergener Straße
 check('Vorlage: Ergebnis ist gültiges XML', (new DOMDocument())->loadXML($xml), true);
 check('Vorlage: nicht gesetzte Felder bleiben sichtbar', str_contains($xml, '{{betreuter.aktenzeichen}}'), true);
 
+// Vorlage mit Makros (.docm) und Word-Vorlage (.dotm): Ergebnis ist eine .docx ohne Makros
+$tmp = tempnam(sys_get_temp_dir(), 't'); file_put_contents($tmp, $docx); $zip->open($tmp);
+$zip->addFromString('[Content_Types].xml', str_replace(
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+    'application/vnd.ms-word.template.macroEnabledTemplate.main+xml',
+    str_replace('</Types>', '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>', $zip->getFromName('[Content_Types].xml'))));
+$zip->addFromString('word/_rels/document.xml.rels', str_replace('</Relationships>',
+    '<Relationship Id="rIdVba" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
+    $zip->getFromName('word/_rels/document.xml.rels')));
+$zip->addFromString('word/vbaProject.bin', 'MAKRO');
+$zip->addFromString('word/_rels/vbaProject.bin.rels', '<Relationships/>');
+$zip->close(); $docm = file_get_contents($tmp); unlink($tmp);
+$out = $m->merge($docm, $werte);
+$tmp = tempnam(sys_get_temp_dir(), 't'); file_put_contents($tmp, $out); $zip->open($tmp);
+$typen = $zip->getFromName('[Content_Types].xml');
+check('Makrovorlage: Platzhalter eingesetzt', str_contains($zip->getFromName('word/document.xml'), 'Salzbergener Straße 29'), true);
+check('Makrovorlage: Makros entfernt', [$zip->locateName('word/vbaProject.bin'), $zip->locateName('word/_rels/vbaProject.bin.rels')], [false, false]);
+check('Makrovorlage: Haupttyp ist .docx', str_contains($typen, 'wordprocessingml.document.main+xml') && !str_contains($typen, 'macroEnabled') && !str_contains($typen, 'vbaProject'), true);
+check('Makrovorlage: kein Verweis auf Makros', str_contains($zip->getFromName('word/_rels/document.xml.rels'), 'vbaProject'), false);
+check('Makrovorlage: Typen gültiges XML', (new DOMDocument())->loadXML($typen), true);
+$zip->close(); unlink($tmp);
+
 // JWT (HS256)
 $jwt = new Jwt();
 $t = $jwt->encode(['a' => 1, 'url' => 'http://x/y'], 'geheim');

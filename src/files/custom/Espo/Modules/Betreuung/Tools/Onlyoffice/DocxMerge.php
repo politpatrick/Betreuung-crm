@@ -17,11 +17,22 @@ use ZipArchive;
  * „{{betreu“ + „ter.name}}“ in zwei Elementen steht. Deshalb werden XML-Tags innerhalb eines Platzhalters
  * zuerst entfernt (der Text landet im ersten Run), dann ersetzt. Zeilenumbrüche im Wert werden zu <w:br/>.
  * Unbekannte Platzhalter bleiben stehen, damit sie im Dokument auffallen.
+ *
+ * Vorlagen dürfen auch .docm, .dotx oder .dotm sein; das Ergebnis ist immer eine .docx ohne Makros
+ * (ONLYOFFICE führt VBA ohnehin nicht aus, und Briefe mit Makros gehören nicht ins Archiv).
  */
 class DocxMerge
 {
     private const TEILE = '#^word/(document|header\d*|footer\d*)\.xml$#';
     private const PLATZHALTER = '/\{(?:<[^>]+>)*\{((?:[^{}<]|<[^>]+>)*?)\}(?:<[^>]+>)*\}/u';
+    public const ENDUNGEN = ['docx', 'docm', 'dotx', 'dotm'];
+    private const MAKROTEILE = '#^word/(vbaProject\.bin|vbaData\.xml|_rels/vbaProject\.bin\.rels)$#i';
+    private const HAUPTTEIL = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml';
+    private const ANDERE_HAUPTTEILE = [
+        'application/vnd.ms-word.document.macroEnabled.main+xml',
+        'application/vnd.ms-word.template.macroEnabledTemplate.main+xml',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml',
+    ];
 
     /**
      * @param array<string, scalar|null> $werte
@@ -35,22 +46,52 @@ class DocxMerge
 
         if ($zip->open($datei) !== true) {
             @unlink($datei);
-            throw new RuntimeException('Die Vorlage ist keine gültige Word-Datei (.docx).');
+            throw new RuntimeException('Die Vorlage ist keine gültige Word-Datei (.docx, .docm, .dotx, .dotm).');
         }
+
+        $namen = [];
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $name = (string) $zip->getNameIndex($i);
+            $namen[] = (string) $zip->getNameIndex($i);
+        }
 
-            if (preg_match(self::TEILE, $name)) {
-                $zip->addFromString($name, $this->ersetze((string) $zip->getFromIndex($i), $werte));
+        foreach ($namen as $name) {
+            if (preg_match(self::MAKROTEILE, $name)) {
+                $zip->deleteName($name);
+            } elseif (preg_match(self::TEILE, $name)) {
+                $zip->addFromString($name, $this->ersetze((string) $zip->getFromName($name), $werte));
             }
         }
+
+        $this->alsDocx($zip);
 
         $zip->close();
         $ergebnis = (string) file_get_contents($datei);
         @unlink($datei);
 
         return $ergebnis;
+    }
+
+    /**
+     * Macht aus .docm/.dotx/.dotm eine normale .docx: Haupttyp umstellen, Verweise auf Makros entfernen.
+     */
+    private function alsDocx(ZipArchive $zip): void
+    {
+        $typen = $zip->getFromName('[Content_Types].xml');
+
+        if ($typen !== false) {
+            $typen = str_replace(self::ANDERE_HAUPTTEILE, self::HAUPTTEIL, $typen);
+            $typen = (string) preg_replace('#<Override[^>]+PartName="/word/(vbaProject\.bin|vbaData\.xml)"[^>]*/>#i', '', $typen);
+            $typen = (string) preg_replace('#<Default[^>]+ContentType="application/vnd\.ms-office\.vbaProject"[^>]*/>#i', '', $typen);
+            $zip->addFromString('[Content_Types].xml', $typen);
+        }
+
+        $bezuege = $zip->getFromName('word/_rels/document.xml.rels');
+
+        if ($bezuege !== false) {
+            $bezuege = (string) preg_replace('#<Relationship[^>]+Type="[^"]*/vbaProject"[^>]*/>#i', '', $bezuege);
+            $zip->addFromString('word/_rels/document.xml.rels', $bezuege);
+        }
     }
 
     /**

@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+# Erzeugt die Berichtsvorlagen nach § 1863 BGB (Anfangs-, Jahres-, Schlussbericht) als Word-Vorlagen mit Platzhaltern:
+# src/scripts/bericht-anfang.docx, bericht-jahr.docx, bericht-schluss.docx
+# Gliederung 0–7 nach dem Skill „betreuerbericht-vorlage“. Ausfüllhinweise stehen als Word-Kommentare an den
+# Überschriften – sie erscheinen nicht im Ausdruck/PDF (ausgeblendeter Text würde ONLYOFFICE mitdrucken).
+# Aufruf: python3 tools/berichtsvorlagen-erzeugen.py
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import pathlib, zipfile
+from xml.sax.saxutils import escape
+
+ZIEL = pathlib.Path(__file__).resolve().parent.parent / 'src/scripts'
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' \
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+AKZENT = '1F3864'
+RAHMEN = 'A6A6A6'
+EURO = r'\# "#.##0,00 €"'
+
+# ---------------------------------------------------------------- Bausteine
+
+def run(text, bold=False, size=None, color=None, italic=False, underline=False):
+    rpr = ''.join([
+        '<w:b/>' if bold else '', '<w:i/>' if italic else '',
+        '<w:u w:val="single"/>' if underline else '',
+        f'<w:color w:val="{color}"/>' if color else '',
+        f'<w:sz w:val="{size}"/><w:szCs w:val="{size}"/>' if size else '',
+    ])
+    inner = '<w:br/>'.join(f'<w:t xml:space="preserve">{escape(p)}</w:t>' for p in text.split('\n'))
+    return f'<w:r><w:rPr>{rpr}</w:rPr>{inner}</w:r>'
+
+def para(*runs, style=None, align=None, after=None, before=None, keep=False):
+    ppr = (f'<w:pStyle w:val="{style}"/>' if style else '') + ('<w:keepNext/>' if keep else '') \
+        + (f'<w:spacing w:before="{before or 0}" w:after="{after or 0}"/>' if after is not None or before is not None else '') \
+        + (f'<w:jc w:val="{align}"/>' if align else '')
+    return f'<w:p><w:pPr>{ppr}</w:pPr>{"".join(runs)}</w:p>'
+
+def feld(code, ergebnis):
+    return ('<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+            f'<w:r><w:instrText xml:space="preserve"> {escape(code)} </w:instrText></w:r>'
+            f'<w:r><w:fldChar w:fldCharType="separate"/></w:r>{ergebnis}'
+            '<w:r><w:fldChar w:fldCharType="end"/></w:r>')
+
+class Kommentare:
+    def __init__(self):
+        self.liste = []
+
+    def an(self, runs, text):
+        """Hängt einen Kommentar (Ausfüllhinweis) an die übergebenen Runs."""
+        i = len(self.liste)
+        self.liste.append(text)
+        return f'<w:commentRangeStart w:id="{i}"/>{runs}<w:commentRangeEnd w:id="{i}"/>' \
+               f'<w:r><w:commentReference w:id="{i}"/></w:r>'
+
+    def xml(self):
+        teile = []
+        for i, text in enumerate(self.liste):
+            absaetze = ''.join(f'<w:p><w:r><w:t xml:space="preserve">{escape(z)}</w:t></w:r></w:p>' for z in text.split('\n'))
+            teile.append(f'<w:comment w:id="{i}" w:author="Vorlage" w:initials="V">{absaetze}</w:comment>')
+        return f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:comments {W}>{"".join(teile)}</w:comments>'
+
+def zelle(inhalt, breite, grau=False, rechts=False):
+    shd = f'<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>' if grau else ''
+    if not inhalt.startswith('<w:p>'):
+        inhalt = para(inhalt, align='right' if rechts else None)
+    return f'<w:tc><w:tcPr><w:tcW w:w="{breite}" w:type="dxa"/>{shd}</w:tcPr>{inhalt}</w:tc>'
+
+def tabelle(zeilen, spalten):
+    rand = ''.join(f'<w:{s} w:val="single" w:sz="4" w:color="{RAHMEN}"/>' for s in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'))
+    grid = ''.join(f'<w:gridCol w:w="{b}"/>' for b in spalten)
+    return (f'<w:tbl><w:tblPr><w:tblW w:w="{sum(spalten)}" w:type="dxa"/><w:tblBorders>{rand}</w:tblBorders>'
+            '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="110" w:type="dxa"/>'
+            '<w:bottom w:w="60" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+            f'<w:tblGrid>{grid}</w:tblGrid>{"".join(zeilen)}</w:tbl>' + para(after=120))
+
+def zeile(*zellen, kopf=False):
+    return f'<w:tr><w:trPr><w:cantSplit/>{"<w:tblHeader/>" if kopf else ""}</w:trPr>{"".join(zellen)}</w:tr>'
+
+# ---------------------------------------------------------------- Tabellen
+
+def daten_tabelle(art):
+    l, r = 3000, 6638
+    z = lambda k, v: zeile(zelle(run(k, bold=True, size=20), l, grau=True), zelle(v if v.startswith('<w:p>') else run(v), r))
+    zeitraum = {'anfang': ('Bestellung am', '__.__.____'),
+                'jahr': ('Berichtszeitraum', '__.__.____ bis __.__.____'),
+                'schluss': ('Berichtszeitraum', '__.__.____ (letzter Jahresbericht) bis __.__.____')}[art]
+    return tabelle([
+        z('Name, Vorname', '{{betreuter.nachname}}, {{betreuter.vorname}}'),
+        z('Geburtsdatum', '{{betreuter.geburtsdatum}}'),
+        z('Wohnanschrift', '{{betreuter.strasse}}, {{betreuter.plzOrt}}'),
+        z('Aktenzeichen', '{{betreuter.aktenzeichen}}'),
+        z('Betreuungsgericht', '{{gericht.name}}'),
+        z('Betreuer:in', '{{absender.name}}'),
+        z(*zeitraum),
+        z('Aufgabenbereiche', 'lt. Beschluss vom __.__.____: '),
+        z('Einwilligungsvorbehalt', para(KASTEN(), run(' nein      '), KASTEN(), run(' ja, für: '))),
+    ], [l, r])
+
+def summen_tabelle(titel, posten, marke):
+    l, r = 6838, 2800
+    kopf = zeile(zelle(run(titel, bold=True, size=20), l, grau=True),
+                 zelle(run('monatlich', bold=True, size=20), r, grau=True, rechts=True), kopf=True)
+    zeilen = [zeile(zelle(run(p), l), zelle(run('0,00'), r, rechts=True)) for p in posten]
+    erste, letzte = 2, len(posten) + 1
+    nr = {'SummeEinnahmen': 901, 'SummeAusgaben': 902}[marke]
+    summe = f'<w:bookmarkStart w:id="{nr}" w:name="{marke}"/>' \
+            + feld(f'=SUM(B{erste}:B{letzte}) {EURO}', run('0,00 €', bold=True)) \
+            + f'<w:bookmarkEnd w:id="{nr}"/>'
+    fuss = zeile(zelle(run(f'Summe {titel}', bold=True), l, grau=True),
+                 zelle(para(summe, align='right'), r, grau=True))
+    return tabelle([kopf, *zeilen, fuss], [l, r])
+
+def monats_tabellen():
+    return ''.join([
+        summen_tabelle('Einnahmen', ['Rente / Erwerbsminderungsrente', 'Grundsicherung / Bürgergeld',
+                                     'Wohngeld', 'Pflegegeld', 'Arbeitseinkommen / WfbM-Entgelt', 'Sonstige Einnahmen'],
+                       'SummeEinnahmen'),
+        summen_tabelle('Ausgaben', ['Miete inkl. Nebenkosten / Heimkosten (Eigenanteil)', 'Strom, Energie',
+                                    'Versicherungen', 'Telefon, Internet, Rundfunkbeitrag',
+                                    'Lebensunterhalt / Barbetrag', 'Raten, Schuldentilgung', 'Sonstige Ausgaben'],
+                       'SummeAusgaben'),
+        tabelle([zeile(zelle(run('Monatlicher Überschuss (+) / Fehlbetrag (–)', bold=True), 6838, grau=True),
+                       zelle(para(feld(f'=SummeEinnahmen-SummeAusgaben {EURO}', run('0,00 €', bold=True)), align='right'),
+                             2800, grau=True))], [6838, 2800]),
+    ])
+
+def vermoegens_tabelle(beginn, ende):
+    l, r = 6838, 2800
+    z = lambda k, v: zeile(zelle(run(k), l), zelle(v, r, rechts=True))
+    return tabelle([
+        zeile(zelle(run('Vermögensentwicklung', bold=True, size=20), l, grau=True),
+              zelle(run('Betrag', bold=True, size=20), r, grau=True, rechts=True), kopf=True),
+        z(beginn, run('0,00')),
+        z(ende, run('0,00')),
+        zeile(zelle(run('Veränderung', bold=True), l, grau=True),
+              zelle(para(feld(f'=B3-B2 {EURO}', run('0,00 €', bold=True)), align='right'), r, grau=True)),
+    ], [l, r])
+
+def herausgabe_tabelle():
+    b = [3400, 3000, 1600, 1638]
+    k = lambda t, w: zelle(run(t, bold=True, size=20), w, grau=True)
+    leer = zeile(*[zelle(run(''), w) for w in b])
+    return tabelle([zeile(k('Gegenstand (Vermögen, Unterlagen, Schlüssel …)', b[0]), k('herausgegeben an', b[1]),
+                          k('am', b[2]), k('Nachweis', b[3]), kopf=True), leer, leer, leer], b)
+
+# □ statt ☐: Arial (bzw. Liberation Sans in ONLYOFFICE) hat kein ☐, im PDF fehlte das Kästchen. Ankreuzen: □ → ■
+KASTEN = lambda: run('□', size=28)
+
+def kaestchen(optionen):
+    return ''.join(para(KASTEN(), run(' ' + o), after=40) for o in optionen)
+
+EINSCHAETZUNG = ['Die Betreuung sollte im bestehenden Umfang aufrechterhalten werden.',
+                 'Die Betreuung sollte aufgehoben werden.', 'Die Betreuung sollte eingeschränkt werden.',
+                 'Die Betreuung sollte erweitert werden.', 'Die Betreuung sollte/kann ehrenamtlich geführt werden.']
+
+# ---------------------------------------------------------------- Hinweise (Kommentare)
+
+H = {
+    'vorbemerkung': 'Ausfüllhinweise stehen als Kommentare an den Überschriften und werden nicht gedruckt.\n'
+        'Unterlagen erst sichten, dann nach dieser Gliederung ordnen. Fehlt zu einem Punkt etwas: '
+        '„Hierzu liegen keine Angaben vor.“ – nichts ergänzen, was sich nicht aus Unterlagen oder Gesprächen ergibt.\n'
+        'Drei Perspektiven erkennbar trennen: (a) Aussagen/Wünsche der betreuten Person („Laut eigener Aussage …“), '
+        '(b) eigene Beobachtung („Im persönlichen Kontakt zeigte sich …“), (c) fachliche Einschätzung („Fachlich wird eingeschätzt …“).\n'
+        'Bei jeder Tätigkeit die Eingriffsstufe nennen: Beratung/unterstützte Entscheidungsfindung – gemeinsames Handeln – '
+        'stellvertretende Ausführung (mit/ohne Rücksprache). Unterstützung vor Vertretung (§ 1821 Abs. 2 BGB, UN-BRK).\n'
+        'Kommentare vor dem Versand als Word-Datei löschen (Überprüfen → Alle Kommentare löschen).',
+    'daten': 'Wird aus der Akte gefüllt. Aufgabenbereiche, Datum des Beschlusses und Einwilligungsvorbehalt ergänzen.',
+    '1.1': 'Kurzes Porträt der aktuellen Lebenslage. Psychisches und physisches Befinden im Alltag. Einschneidende '
+        'Veränderungen (Umzug, Verlust von Bezugspersonen, Unfälle)? Längere Auslandsaufenthalte: Zeitraum und Auswirkungen.',
+    '1.2': 'Fokus auf Selbstständigkeit: Was bewältigt die Person allein (Haushalt, Arztbesuche, Umgang mit Geld)? Vorhandene Kompetenzen.',
+    '1.3': 'Konkrete Herausforderungen, Grenzen, Gefahren für Person oder Vermögen. Wie wurde der Unterstützungsbedarf ermittelt '
+        '(Gespräch, Beobachtung, Fachberichte)? Welche Unterstützungsform war jeweils erforderlich?',
+    '1.4': 'Geschlossene Unterbringung oder freiheitsentziehende Maßnahmen (§ 1831 BGB, § 312 FamFG): Bettgitter, Fixierung, '
+        'sedierende Medikamente? Gerichtlich genehmigt? Mildere Alternativen geprüft? Rückblickende Bewertung. '
+        'Wenn nicht zutreffend: „Unterbringungen oder freiheitsentziehende Maßnahmen gab es nicht.“',
+    '1.5': 'Wohnform (eigene Wohnung, Pflegeheim, besondere Wohnform). Installierte Hilfen (Pflegedienst, Eingliederungshilfe, '
+        'Betreutes Wohnen). Entwicklung und Annahme durch die betreute Person. Bei Wohnortwechsel: Gründe und Haltung der Person.',
+    '1.6': 'Arbeit (allgemeiner Arbeitsmarkt, WfbM, Tagesförderstätte), arbeitssuchend, Rente, Bürgergeld? Tagesstruktur, '
+        'Wünsche und Perspektiven zur beruflichen Teilhabe.',
+    '2': 'Kontakte zu Angehörigen, Freunden, Nachbarn. Wurden Angehörige einbezogen oder erhielten sie Auskünfte? '
+        'Ressourcen im Umfeld für eine spätere ehrenamtliche Betreuung?',
+    '3': 'Maßgebliche Diagnosen. Behandlungen, Therapien, Krankenhausaufenthalte. Medikamente (Wirkung, Wechselwirkungen, '
+        'Dosierung) – wer stellt die Versorgung sicher, ggf. Delegation? Einwilligungen, ärztliche Zwangsmaßnahmen? '
+        'Patientenverfügung/Behandlungsvereinbarung vorhanden und mit der Person besprochen?',
+    '4.1': 'Nur grober Überblick – Rechnungslegung bzw. Vermögensverzeichnis gesondert. Die Tabellen rechnen: Beträge eintragen, '
+        'danach Felder aktualisieren (Word: alles markieren, F9; ONLYOFFICE: Rechtsklick auf die Summe → Feld aktualisieren).\n'
+        'Im Text: Entwicklung des Vermögens und Gründe, eigene Handhabung der Finanzen, Absprachen zu Konto und Bargeld, '
+        'Schulden/Pfändungen/P-Konto, Einwilligungsvorbehalt, Besonderheiten (Kfz, Immobilie, Bestattungsvorsorge).',
+    '4.2': 'Bearbeitete Ansprüche und Anträge mit Ergebnis. Wer hat es erledigt – die Person allein, mit Unterstützung oder '
+        'stellvertretend? Erforderliche Unterstützungsform.',
+    '5.1': 'Geäußerte Wünsche zur Lebensgestaltung und zur Betreuung. Nicht umgesetzte Wünsche: warum? Ermittlung mutmaßlicher '
+        'Wünsche. Entscheidungen gegen den erklärten Willen zwingend begründen.',
+    '5.2': 'Konkrete Ziele/Meilensteine für den nächsten Zeitraum (z. B. Schuldenregulierung, Pflegegrad, Umzug).',
+    '5.3': 'Tätigkeiten nach Themenbereichen mit Eingriffsstufe. „Unterstützung vor Vertretung“ muss erkennbar sein. '
+        'Maßnahmen zur Wiederherstellung der Fähigkeit, eigene Angelegenheiten zu besorgen (§ 1821 Abs. 6 BGB).',
+    '6.1': 'Wie oft, wann, wo (persönlich, telefonisch, schriftlich)? Verlauf der Kommunikation, Beteiligung an Entscheidungen.',
+    '6.2': 'Zusammenarbeit mit Fachstellen, Behörden, Pflegediensten, Angehörigen – Anlass, Häufigkeit, Ergebnis.',
+    '7.1': 'Sinngemäße Wiedergabe der Sicht der betreuten Person. Zufrieden mit Erreichbarkeit und Art der Unterstützung?',
+    '7.2': 'Möchte die Person die Betreuung behalten? Wunsch nach Aufhebung, Einschränkung oder Erweiterung?',
+    '7.3': 'Fazit und Empfehlung. Betreuung noch passend? Angelegenheiten wieder selbst wahrnehmbar? Einwilligungsvorbehalt '
+        'noch erforderlich? Ehrenamtliche Führung möglich (§ 1863 Abs. 3 Nr. 4 BGB)? Genau ein Kästchen ankreuzen (□ durch ■ ersetzen).',
+}
+
+# ---------------------------------------------------------------- Gliederungen
+
+def gliederung(art):
+    """Liste aus (typ, text, hinweis)."""
+    g = []
+    h1 = lambda t, k=None: g.append(('h1', t, H.get(k)))
+    h2 = lambda t, k: g.append(('h2', t, H.get(k)))
+    text = lambda: g.append(('text', '', None))
+
+    h1('0. Persönliche Daten', 'daten'); g.append(('daten', '', None))
+
+    if art == 'schluss':
+        h1('1. Änderungen der persönlichen Verhältnisse seit dem letzten Jahresbericht')
+        h2('1.1 Persönliche Situation und persönlicher Eindruck', '1.1'); text()
+        h2('1.2 Unterbringungen und freiheitsentziehende Maßnahmen', '1.4'); text()
+        h2('1.3 Wohnen, Versorgung und Teilhabeleistungen', '1.5'); text()
+    else:
+        h1('1. Lebens-, Wohn- und Arbeitssituation')
+        h2('1.1 Allgemeine Befindlichkeit, persönliche Situation, persönlicher Eindruck', '1.1'); text()
+        h2('1.2 Fähigkeiten und Ressourcen', '1.2'); text()
+        h2('1.3 Beeinträchtigungen und Problemlagen', '1.3'); text()
+        h2('1.4 Unterbringungen und freiheitsentziehende Maßnahmen', '1.4'); text()
+        h2('1.5 Ambulante/stationäre Versorgung und Teilhabeleistungen', '1.5'); text()
+        h2('1.6 Beschäftigung und Tagesstruktur', '1.6'); text()
+
+    h1('2. Familiäre und soziale Kontakte', '2'); text()
+    h1('3. Gesundheitliche Entwicklung', '3'); text()
+
+    h1('4. Finanzielle Situation')
+    h2('4.1 Vermögenslage und Entwicklung', '4.1')
+    g.append(('monat', '', None))
+    if art == 'jahr':
+        g.append(('vermoegen', ('Vermögen zu Beginn des Berichtszeitraums', 'Vermögen am Ende des Berichtszeitraums'), None))
+    if art == 'schluss':
+        g.append(('vermoegen', ('Vermögen laut letztem Jahresbericht', 'Vermögen bei Beendigung'), None))
+    text()
+    h2('4.2 Regelungsbedarfe gegenüber Behörden, Versicherungen und Sozialleistungsträgern', '4.2'); text()
+    if art == 'schluss':
+        g.append(('h2', '4.3 Herausgabe von Vermögen und Unterlagen (§ 1872 Abs. 3 Satz 1 BGB)',
+                  'An wen wurden Vermögen, Unterlagen und Schlüssel herausgegeben (neue:r Betreuer:in, betreute Person, Erben)? '
+                  'Wann, mit welchem Nachweis? Die Schlussrechnung (§ 1872 Abs. 2 BGB) wird gesondert eingereicht.'))
+        g.append(('herausgabe', '', None)); text()
+
+    if art == 'anfang':
+        h1('5. Wünsche, Ziele und Maßnahmen der Betreuung')
+        h2('5.1 Wünsche der betreuten Person hinsichtlich der Betreuung', '5.1'); text()
+        h2('5.2 Ziele der Betreuung', '5.2'); text()
+        h2('5.3 Bereits durchgeführte und beabsichtigte Maßnahmen', '5.3'); text()
+    elif art == 'jahr':
+        h1('5. Ziele, Tätigkeiten und Maßnahmen der Betreuung')
+        h2('5.1 Wünsche der betreuten Person', '5.1'); text()
+        g.append(('h2', '5.2 Umsetzung der bisherigen Ziele und Ziele für den nächsten Zeitraum',
+                  'Was wurde von den Zielen des letzten Berichts erreicht, was nicht und warum? ' + H['5.2'])); text()
+        h2('5.3 Durchgeführte und beabsichtigte Maßnahmen', '5.3'); text()
+    else:
+        h1('5. Umsetzung der Betreuungsziele und Maßnahmen')
+        g.append(('h2', '5.1 Umsetzung der bisherigen Ziele',
+                  'Was wurde von den Zielen des letzten Jahresberichts erreicht, was nicht und warum?')); text()
+        g.append(('h2', '5.2 Durchgeführte Maßnahmen, insbesondere gegen den Willen der betreuten Person',
+                  H['5.3'] + ' Maßnahmen gegen den Willen der Person zwingend begründen.')); text()
+        g.append(('h2', '5.3 Offene Angelegenheiten zur Übergabe',
+                  'Laufende Anträge, Verfahren, Fristen und Zusagen, die die Nachfolge kennen muss.')); text()
+
+    h1('6. Art, Umfang und Anlass der persönlichen Kontakte')
+    if art == 'jahr':
+        g.append(('h2', '6.1 Zusammenarbeit im Berichtszeitraum',
+                  H['6.1'] + ' Wurde dieser Bericht mit der betreuten Person besprochen (§ 1863 Abs. 3 Satz 2 BGB)? Falls nicht: warum?'))
+        text()
+        g.append(('kaestchen', ['Der Bericht wurde mit der betreuten Person besprochen am __.__.____.',
+                                'Der Bericht wurde nicht besprochen, weil: '], None))
+    else:
+        h2('6.1 Zusammenarbeit im Berichtszeitraum', '6.1'); text()
+    h2('6.2 Kooperation mit Dritten', '6.2'); text()
+
+    if art == 'schluss':
+        h1('7. Sichtweise der betreuten Person')
+        h2('7.1 Äußerung zur Kontaktgestaltung und Zusammenarbeit', '7.1'); text()
+        g.append(('h2', '7.2 Äußerung zur Umsetzung der Ziele und zu den Maßnahmen',
+                  'Sicht der betreuten Person zu den Punkten 5.1 und 5.2 (§ 1863 Abs. 4 Satz 2 i. V. m. Abs. 3 Satz 3 Nr. 5 BGB).'))
+        text()
+    else:
+        h1('7. Einschätzung des betreuungsrelevanten Unterstützungsbedarfs')
+        h2('7.1 Äußerung der betreuten Person zur Kontaktgestaltung und Zusammenarbeit', '7.1'); text()
+        h2('7.2 Äußerung der betreuten Person zur Erforderlichkeit der Betreuung', '7.2'); text()
+        h2('7.3 Begründung der Einschätzung durch die Betreuerin bzw. den Betreuer', '7.3'); text()
+        g.append(('kaestchen_titel', 'Einschätzung:', None))
+        g.append(('kaestchen', EINSCHAETZUNG, None))
+    return g
+
+ARTEN = {
+    'anfang': dict(titel='Anfangsbericht', norm='§ 1863 Abs. 1 BGB',
+                   einleitung='anbei übersende ich den Anfangsbericht über die persönlichen Verhältnisse der betreuten Person '
+                              'gemäß § 1863 Abs. 1 BGB.',
+                   anlagen=['Vermögensverzeichnis gemäß § 1835 BGB']),
+    'jahr': dict(titel='Jahresbericht', norm='§ 1863 Abs. 3 BGB',
+                 einleitung='anbei übersende ich den Jahresbericht über die persönlichen Verhältnisse der betreuten Person '
+                            'gemäß § 1863 Abs. 3 BGB.',
+                 anlagen=['Rechnungslegung gemäß § 1865 BGB']),
+    'schluss': dict(titel='Schlussbericht', norm='§ 1863 Abs. 4 BGB',
+                    einleitung='anbei übersende ich den Schlussbericht gemäß § 1863 Abs. 4 BGB mit den seit dem letzten '
+                               'Jahresbericht eingetretenen Änderungen der persönlichen Verhältnisse.',
+                    anlagen=['Schlussrechnung gemäß § 1872 Abs. 2 BGB', 'Nachweise über die Herausgabe']),
+}
+
+# ---------------------------------------------------------------- Dokument
+
+def dokument(art):
+    a = ARTEN[art]
+    k = Kommentare()
+    teile = [
+        # Briefkopf wie im Standardbrief
+        para(run('{{absender.name}}', bold=True, size=26), align='right'),
+        para(run('{{absender.zusatz}}\n{{absender.strasse}}\n{{absender.plzOrt}}\n{{absender.telefonZeile}}\n{{absender.email}}', size=18),
+             align='right', after=480),
+        para(run('{{absender.name}} · {{absender.strasse}} · {{absender.plzOrt}}', size=14, underline=True), after=60),
+        para(run('{{empfaenger.anschrift}}'), after=720),
+        para(run('{{absender.ort}}, {{datum}}'), align='right', after=360),
+        para(k.an(run(f'{a["titel"]} gemäß {a["norm"]}', bold=True, size=26, color=AKZENT), H['vorbemerkung']), after=60),
+        para(run('Betreuung für {{betreuter.name}}, geb. {{betreuter.geburtsdatum}} – Az. {{betreuter.aktenzeichen}}', bold=True),
+             after=360),
+        para(run('Sehr geehrte Damen und Herren,'), after=200),
+        para(run(a['einleitung']), after=200),
+    ]
+
+    for typ, text, hinweis in gliederung(art):
+        if typ in ('h1', 'h2'):
+            r = run(text)
+            teile.append(para(k.an(r, hinweis) if hinweis else r, style='Heading1' if typ == 'h1' else 'Heading2'))
+        elif typ == 'text':
+            teile.append(para(run(''), style='Berichtstext'))
+        elif typ == 'daten':
+            teile.append(daten_tabelle(art))
+        elif typ == 'monat':
+            teile.append(para(run('Regelmäßige monatliche Einnahmen und Ausgaben', bold=True, size=20), keep=True, after=60))
+            teile.append(monats_tabellen())
+        elif typ == 'vermoegen':
+            teile.append(vermoegens_tabelle(*text))
+        elif typ == 'herausgabe':
+            teile.append(herausgabe_tabelle())
+        elif typ == 'kaestchen_titel':
+            teile.append(para(run(text, bold=True), before=120, after=60, keep=True))
+        elif typ == 'kaestchen':
+            teile.append(kaestchen(text))
+
+    teile += [
+        para(run('Mit freundlichen Grüßen'), before=360, after=840, keep=True),
+        para(run('{{absender.name}}'), keep=True),
+        para(run('rechtliche Betreuung'), after=360),
+        para(run('Anlagen', bold=True), keep=True, after=60),
+        kaestchen(a['anlagen']),
+    ]
+
+    sect = ('<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:footerReference w:type="default" r:id="rId5"/>'
+            '<w:footerReference w:type="first" r:id="rId5"/><w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/>'
+            '<w:titlePg/></w:sectPr>')
+    doc = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {W}><w:body>{"".join(teile)}{sect}</w:body></w:document>'
+
+    kopf = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr {W}>'
+            + para(run(f'{a["titel"]} · {{{{betreuter.name}}}} · Az. {{{{betreuter.aktenzeichen}}}}', size=16, color='6B6B6B'),
+                   align='right') + '</w:hdr>')
+    seite = lambda c: feld(c, run('1', size=16, color='6B6B6B'))
+    fuss = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {W}>'
+            + para(run('Seite ', size=16, color='6B6B6B'), seite('PAGE'), run(' von ', size=16, color='6B6B6B'), seite('NUMPAGES'),
+                   align='center') + '</w:ftr>')
+    return doc, k.xml(), kopf, fuss
+
+STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    f'<w:styles {W}>'
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>'
+    '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault>'
+    '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>'
+    '<w:next w:val="Berichtstext"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/>'
+    f'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="{AKZENT}"/></w:pBdr>'
+    '<w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr>'
+    f'<w:rPr><w:b/><w:color w:val="{AKZENT}"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr></w:style>'
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>'
+    '<w:next w:val="Berichtstext"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/>'
+    '<w:spacing w:before="220" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr>'
+    '<w:rPr><w:b/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>'
+    '<w:style w:type="paragraph" w:customStyle="1" w:styleId="Berichtstext"><w:name w:val="Berichtstext"/>'
+    '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="120"/><w:jc w:val="both"/></w:pPr></w:style>'
+    '<w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/>'
+    '<w:rPr><w:sz w:val="16"/></w:rPr></w:style>'
+    '</w:styles>')
+
+def schreiben(art):
+    doc, kommentare, kopf, fuss = dokument(art)
+    ct = 'application/vnd.openxmlformats-officedocument.wordprocessingml'
+    rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    with zipfile.ZipFile(ZIEL / f'bericht-{art}.docx', 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            f'<Override PartName="/word/document.xml" ContentType="{ct}.document.main+xml"/>'
+            f'<Override PartName="/word/styles.xml" ContentType="{ct}.styles+xml"/>'
+            f'<Override PartName="/word/comments.xml" ContentType="{ct}.comments+xml"/>'
+            f'<Override PartName="/word/header1.xml" ContentType="{ct}.header+xml"/>'
+            f'<Override PartName="/word/footer1.xml" ContentType="{ct}.footer+xml"/>'
+            '</Types>')
+        z.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{rel}/officeDocument" Target="word/document.xml"/></Relationships>')
+        z.writestr('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{rel}/styles" Target="styles.xml"/>'
+            f'<Relationship Id="rId3" Type="{rel}/comments" Target="comments.xml"/>'
+            f'<Relationship Id="rId4" Type="{rel}/header" Target="header1.xml"/>'
+            f'<Relationship Id="rId5" Type="{rel}/footer" Target="footer1.xml"/>'
+            '</Relationships>')
+        z.writestr('word/document.xml', doc)
+        z.writestr('word/styles.xml', STYLES)
+        z.writestr('word/comments.xml', kommentare)
+        z.writestr('word/header1.xml', kopf)
+        z.writestr('word/footer1.xml', fuss)
+    print(ZIEL / f'bericht-{art}.docx')
+
+for art in ARTEN:
+    schreiben(art)

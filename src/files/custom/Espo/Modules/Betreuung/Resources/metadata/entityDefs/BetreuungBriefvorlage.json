@@ -9,7 +9,10 @@
             "type": "file",
             "required": true,
             "accept": [
-                ".docx"
+                ".docx",
+                ".docm",
+                ".dotx",
+                ".dotm"
             ],
             "tooltip": true
         },

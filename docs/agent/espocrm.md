@@ -32,6 +32,8 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
 - `detailActionList`-Handler erhalten die Record-View, `menu.detail.buttons` die Haupt-View.
 - Eigene Spalten-Anordnung: Record-View setzt `bottomView`/`sideView` auf `betreuung:views/record/detail-*-persoenlich`.
 - CSP: fremde Skripte (ONLYOFFICE `api.js`) über `clientCspScriptSourceList` freigeben (`CspFreigabe`).
+- Logo: Leiste aus `metadata/themes/<Theme>.json` `logo` (helle Fassung, für Dark/Glass `logo-dunkel.png`), Anmeldeseite
+  aus Config `logoSrc`; ein Firmenlogo (`companyLogoId`) hat überall Vorrang. Favicon über `app.client.favicon`.
 - Nach Installation Browser-Cache mit Cmd+Shift+R leeren; Favicons hängen länger.
 
 ## Nebendienste
@@ -39,5 +41,10 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
 - paperless-ngx 3.x: Tasks-Endpunkt paginiert, Status klein geschrieben, `related_document_ids`; Tags beim Upload als
   wiederholte Multipart-Felder; Tag- und Korrespondentennamen müssen eindeutig sein.
 - ONLYOFFICE ruft EspoCRM über `host.docker.internal` (Colima) zurück; JWT-Geheimnis in `dienste.env`.
+- ONLYOFFICE-PDF (`zuPdf`): Ankreuzfelder als Inhaltssteuerelement (`w14:checkbox`) fehlen im PDF – unabhängig von der
+  Schrift; ausgeblendeter Text (`w:vanish`) wird mitgedruckt. VBA-Makros laufen nicht (werden beim Brief entfernt).
+  Auch das Zeichen ☐ fehlt (nicht in Arial/Liberation Sans) – Kästchen als □ in Arial setzen. Hinweise für den Ausfüllenden
+  als Word-Kommentare (nicht gedruckt). Formelfelder (`=SUM`) rechnet weder die PDF-Umwandlung noch
+  `UpdateAllFields()` im docbuilder neu; nur Word (F9) bzw. „Feld aktualisieren“ im Editor.
 - Testseiten außerhalb EspoCRM: jQuery steckt in `client/lib/espo.js`; Headless-Chromium unter
   `~/Library/Caches/ms-playwright/chromium_headless_shell-*`.

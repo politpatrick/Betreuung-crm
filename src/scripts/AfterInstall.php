@@ -89,6 +89,12 @@ class AfterInstall
             $configWriter->save();
         }
 
+        // Logo der Anmeldeseite (in der Leiste je Theme über metadata/themes); ein Firmenlogo hat Vorrang
+        if (!$config->get('logoSrc')) {
+            $configWriter->set('logoSrc', 'client/custom/modules/betreuung/img/logo.png');
+            $configWriter->save();
+        }
+
         // Standard-Dashboard für neue Benutzer (nur statt des unveränderten Dashboards von EspoCRM)
         $ids = array_column(json_decode(json_encode($config->get('dashboardLayout') ?? []), true)[0]['layout'] ?? [], 'id');
 
@@ -176,6 +182,7 @@ class AfterInstall
             }
         }
 
+        $this->createBerichtsvorlagen($entityManager);
         $this->ensureAuswahlwerte($container);
 
         // Beteiligte vorhandener Dokumente und Vorgänge an den betreuten Personen aufführen
@@ -277,6 +284,45 @@ class AfterInstall
      *
      * @return bool true, wenn angelegt
      */
+    /**
+     * Berichte nach § 1863 BGB als Briefvorlagen; je Bericht nur, wenn es noch keine Vorlage dieses Namens gibt
+     * (von Hand geänderte oder gelöschte Vorlagen bleiben, wie sie sind – gelöschte kommen bei der nächsten Installation wieder).
+     */
+    private function createBerichtsvorlagen(EntityManager $entityManager): void
+    {
+        $berichte = [
+            'bericht-anfang.docx' => ['Anfangsbericht (§ 1863 Abs. 1 BGB)', 'Mit Übernahme der Betreuung, innerhalb von drei Monaten nach Bestellung; Vermögensverzeichnis beifügen.'],
+            'bericht-jahr.docx' => ['Jahresbericht (§ 1863 Abs. 3 BGB)', 'Mindestens einmal jährlich; mit der betreuten Person besprechen.'],
+            'bericht-schluss.docx' => ['Schlussbericht (§ 1863 Abs. 4 BGB)', 'Bei Betreuerwechsel bzw. Ende der Betreuung; mit Angaben zur Herausgabe (§ 1872 BGB).'],
+        ];
+
+        foreach ($berichte as $datei => [$name, $hinweis]) {
+            if ($entityManager->getRDBRepository('BetreuungBriefvorlage')->where(['name' => $name])->findOne()) {
+                continue;
+            }
+
+            $anhang = $entityManager->createEntity('Attachment', [
+                'name' => $name . '.docx',
+                'type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'role' => 'Attachment',
+                'relatedType' => 'BetreuungBriefvorlage',
+                'field' => 'datei',
+                'contents' => file_get_contents(__DIR__ . '/' . $datei),
+            ]);
+
+            $vorlage = $entityManager->createEntity('BetreuungBriefvorlage', [
+                'name' => $name,
+                'dateiId' => $anhang->getId(),
+                'aktiv' => true,
+                'description' => $hinweis . ' Ausfüllhinweise stehen als Kommentare an den Überschriften und werden nicht gedruckt; '
+                    . 'die Tabelle der monatlichen Einnahmen und Ausgaben rechnet selbst (nach dem Eintragen Felder aktualisieren).',
+            ]);
+
+            $anhang->set('relatedId', $vorlage->getId());
+            $entityManager->saveEntity($anhang);
+        }
+    }
+
     private function createBriefvorlage(EntityManager $entityManager): bool
     {
         if ($entityManager->getRDBRepository('BetreuungBriefvorlage')->findOne()) {

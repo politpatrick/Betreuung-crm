@@ -312,8 +312,10 @@ class OnlyofficeService
             $vorlage = $this->lesbar(self::VORLAGE, (string) $data->vorlageId);
             $datei = $vorlage->get('dateiId') ? $this->entityManager->getEntityById('Attachment', $vorlage->get('dateiId')) : null;
 
-            if (!$datei || strtolower(pathinfo((string) $datei->get('name'), PATHINFO_EXTENSION)) !== 'docx') {
-                throw new BadRequest('Die Briefvorlage braucht eine Word-Datei (.docx).');
+            $endung = $datei ? strtolower(pathinfo((string) $datei->get('name'), PATHINFO_EXTENSION)) : '';
+
+            if (!in_array($endung, DocxMerge::ENDUNGEN, true)) {
+                throw new BadRequest('Die Briefvorlage braucht eine Word-Datei (.docx, .docm, .dotx oder .dotm).');
             }
 
             $docx = $this->merge->merge(
@@ -542,6 +544,8 @@ class OnlyofficeService
             'betreuter.nachname' => (string) $p->get('lastName'),
             'betreuter.geburtsdatum' => $fmt($p->get('geburtsdatum')),
             'betreuter.anschrift' => $this->anschrift($p),
+            'betreuter.strasse' => (string) $p->get('addressStreet'),
+            'betreuter.plzOrt' => trim($p->get('addressPostalCode') . ' ' . $p->get('addressCity')),
             'betreuter.aktenzeichen' => (string) $p->get('aktenzeichen'),
             'gericht.name' => (string) $gericht?->get('name'),
             'gericht.anschrift' => $gericht ? $this->anschrift($gericht) : '',
