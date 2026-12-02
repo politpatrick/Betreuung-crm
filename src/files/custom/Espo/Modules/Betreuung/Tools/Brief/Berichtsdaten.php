@@ -11,12 +11,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Espo\Core\Utils\Config;
 use Espo\ORM\Entity;
+use Espo\Modules\Betreuung\Tools\Zahlungen\Zahlungen;
 use Espo\ORM\EntityManager;
 
 /**
  * Platzhalter für Berichte nach § 1863 BGB: Berichtszeitraum (ab dem Tag nach dem letzten erledigten Anfangs- bzw.
  * Jahresbericht, sonst ab Bestellung, bis zum Stichtag), Stammdaten der Betreuung und Listen aus der Akte –
- * persönliche Kontakte, offene und im Zeitraum abgeschlossene Vorgänge, im Zeitraum erledigte Aufgaben.
+ * persönliche Kontakte, offene und im Zeitraum abgeschlossene Vorgänge, im Zeitraum erledigte Aufgaben – sowie die zum
+ * Stichtag laufenden Zahlungen als Listen für Tabellen ({{einnahmen.anzeige}} … je Zeile, siehe DocxMerge).
  */
 class Berichtsdaten
 {
@@ -25,10 +27,11 @@ class Berichtsdaten
     public function __construct(
         private EntityManager $entityManager,
         private Config $config,
+        private Zahlungen $zahlungen,
     ) {}
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|list<array<string, string>>>
      */
     public function werte(Entity $p, string $stichtag): array
     {
@@ -51,6 +54,43 @@ class Berichtsdaten
             'vorgaenge.abgeschlossen' => $this->vorgaenge($p, ['status' => 'Abgeschlossen',
                 'modifiedAt>=' => ($von ?: '1900-01-01') . ' 00:00:00', 'modifiedAt<=' => $stichtag . ' 23:59:59']),
             'aufgaben.erledigt' => $this->erledigt($p, $von, $stichtag),
+            'stichtag' => $fmt($stichtag),
+        ] + $this->zahlungen($p, $stichtag);
+    }
+
+    /**
+     * Laufende Zahlungen als Tabellenlisten, Beträge im deutschen Format.
+     *
+     * @return array<string, string|list<array<string, string>>>
+     */
+    private function zahlungen(Entity $p, string $stichtag): array
+    {
+        $l = $this->zahlungen->laufend($p->getId(), $stichtag);
+        $euro = fn (float $b) => number_format($b, 2, ',', '.');
+        $datum = fn (?string $d) => $d ? date('d.m.Y', strtotime($d)) : '';
+        $zeilen = fn (array $liste) => array_map(fn (array $z) => [
+            'anzeige' => $z['bezeichnung'] . ($z['partner'] !== '' ? ' – ' . $z['partner'] : '')
+                . (!in_array($z['turnus'], ['monatlich', ''], true) ? ' (' . $euro($z['betrag']) . ' € ' . $z['turnus'] . ')' : ''),
+            'bezeichnung' => $z['bezeichnung'],
+            'partner' => $z['partner'],
+            'turnus' => $z['turnus'],
+            'betrag' => $euro($z['betrag']),
+            'monatlich' => $euro($z['monatlich']),
+            'beginn' => $datum($z['beginn']),
+            'ende' => $datum($z['ende']),
+        ], $liste ?: [['bezeichnung' => '', 'partner' => '', 'turnus' => '', 'betrag' => 0.0, 'monatlich' => 0.0,
+            'beginn' => null, 'ende' => null]]);
+
+        return [
+            'einnahmen' => $zeilen($l['einnahmen']),
+            'ausgaben' => $zeilen($l['ausgaben']),
+            'einnahmen.summe' => $euro($l['summeEinnahmen']),
+            'ausgaben.summe' => $euro($l['summeAusgaben']),
+            'zahlungen.saldo' => $euro($l['saldo']),
+            // Kopfzeile + Einträge: Zeilennummer für Formeln wie =SUM(B2:B{{einnahmen.letzteZeile}})
+            // (ohne Zahlungen eine leere Zeile zum Ausfüllen)
+            'einnahmen.letzteZeile' => (string) (max(1, count($l['einnahmen'])) + 1),
+            'ausgaben.letzteZeile' => (string) (max(1, count($l['ausgaben'])) + 1),
         ];
     }
 

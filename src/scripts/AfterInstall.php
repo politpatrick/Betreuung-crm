@@ -315,13 +315,15 @@ class AfterInstall
             'bericht-anfang.docx' => ['Anfangsbericht (§ 1863 Abs. 1 BGB)', 'Mit Übernahme der Betreuung, innerhalb von drei Monaten nach Bestellung; Vermögensverzeichnis beifügen.'],
             'bericht-jahr.docx' => ['Jahresbericht (§ 1863 Abs. 3 BGB)', 'Mindestens einmal jährlich; mit der betreuten Person besprechen.'],
             'bericht-schluss.docx' => ['Schlussbericht (§ 1863 Abs. 4 BGB)', 'Bei Betreuerwechsel bzw. Ende der Betreuung; mit Angaben zur Herausgabe (§ 1872 BGB).'],
+            'bericht-zahlungen.docx' => ['Übersicht laufende Zahlungen', 'Alle zum Stichtag laufenden Einnahmen und Ausgaben mit Summen – als Anlage zu Bericht oder Antrag.'],
         ];
 
         // Unverändert ausgelieferte Fassungen (MD5) werden durch die neue ersetzt; selbst bearbeitete bleiben.
         $frueher = [
-            'bericht-anfang.docx' => ['f6c03e66f30700f3ee9ecfef6fc3cb0f', '287d01471f0c7cff0528102f07a0571b'],
-            'bericht-jahr.docx' => ['201b275c81b36e5a37093c6127f578f3', '3c07513e4bbfa63ac50f3b8c79a8086e'],
-            'bericht-schluss.docx' => ['b356bb8f4ee0f3737913f32e1582115b', '08147e0a1aca60a0fe260ee73047b1a6'],
+            'bericht-anfang.docx' => ['f6c03e66f30700f3ee9ecfef6fc3cb0f', '287d01471f0c7cff0528102f07a0571b', 'a94c8b4402a25c500c8929bed8e7b986', '6f47d998760df131a76b2cca82c61d7f'],
+            'bericht-jahr.docx' => ['201b275c81b36e5a37093c6127f578f3', '3c07513e4bbfa63ac50f3b8c79a8086e', '277b66c583dcc805f1576e1a41b05a8b', '95e1fc43ca056479a1d22b9ffc9e706e'],
+            'bericht-schluss.docx' => ['b356bb8f4ee0f3737913f32e1582115b', '08147e0a1aca60a0fe260ee73047b1a6', 'a37ccef3a06a61bc8ecdd6179d73e214', '9fd112a83cdb2926b0eaae3df529b9b7'],
+            'bericht-zahlungen.docx' => ['92cb44c0eb9e500914b6f30cea7af8d8', 'b1e25ce3af0457b2208219da55167a0d', '4112fa8dbc8cddccf23c194e1c974391'],
         ];
 
         foreach ($berichte as $datei => [$name, $hinweis]) {

@@ -290,7 +290,7 @@ class BriefService
      * Alle Platzhalter eines Briefs bzw. Berichts ({{…}} in der Vorlage). Felder wie bei briefErstellen; optional
      * „stichtag“ (Y-m-d, Standard heute) für den Berichtszeitraum.
      *
-     * @return array<string, string>
+     * @return array<string, string|list<array<string, string>>>
      * @throws BadRequest
      * @throws Forbidden
      * @throws NotFound

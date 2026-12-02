@@ -97,33 +97,44 @@ def daten_tabelle(art):
         z('Einwilligungsvorbehalt', '{{betreuter.einwilligungsvorbehalt}}'),
     ], [l, r])
 
-def summen_tabelle(titel, posten, marke):
+def summen_tabelle(titel, liste, marke):
+    """Monatstabelle aus den laufenden Zahlungen: eine Zeile je Zahlung (DocxMerge wiederholt sie), Summe als Formel
+    über alle Zeilen; der Platzhalter im Ergebnis zeigt die Summe auch ohne Neuberechnung."""
     l, r = 6838, 2800
     kopf = zeile(zelle(run(titel, bold=True, size=20), l, grau=True),
                  zelle(run('monatlich', bold=True, size=20), r, grau=True, rechts=True), kopf=True)
-    zeilen = [zeile(zelle(run(p), l), zelle(run('0,00'), r, rechts=True)) for p in posten]
-    erste, letzte = 2, len(posten) + 1
+    eintrag = zeile(zelle(run('{{%s.anzeige}}' % liste), l), zelle(run('{{%s.monatlich}}' % liste), r, rechts=True))
     nr = {'SummeEinnahmen': 901, 'SummeAusgaben': 902}[marke]
     summe = f'<w:bookmarkStart w:id="{nr}" w:name="{marke}"/>' \
-            + feld(f'=SUM(B{erste}:B{letzte}) {EURO}', run('0,00 €', bold=True)) \
+            + feld('=SUM(B2:B{{%s.letzteZeile}}) %s' % (liste, EURO), run('{{%s.summe}} €' % liste, bold=True)) \
             + f'<w:bookmarkEnd w:id="{nr}"/>'
     fuss = zeile(zelle(run(f'Summe {titel}', bold=True), l, grau=True),
                  zelle(para(summe, align='right'), r, grau=True))
-    return tabelle([kopf, *zeilen, fuss], [l, r])
+    return tabelle([kopf, eintrag, fuss], [l, r])
 
 def monats_tabellen():
     return ''.join([
-        summen_tabelle('Einnahmen', ['Rente / Erwerbsminderungsrente', 'Grundsicherung / Bürgergeld',
-                                     'Wohngeld', 'Pflegegeld', 'Arbeitseinkommen / WfbM-Entgelt', 'Sonstige Einnahmen'],
-                       'SummeEinnahmen'),
-        summen_tabelle('Ausgaben', ['Miete inkl. Nebenkosten / Heimkosten (Eigenanteil)', 'Strom, Energie',
-                                    'Versicherungen', 'Telefon, Internet, Rundfunkbeitrag',
-                                    'Lebensunterhalt / Barbetrag', 'Raten, Schuldentilgung', 'Sonstige Ausgaben'],
-                       'SummeAusgaben'),
+        summen_tabelle('Einnahmen', 'einnahmen', 'SummeEinnahmen'),
+        summen_tabelle('Ausgaben', 'ausgaben', 'SummeAusgaben'),
         tabelle([zeile(zelle(run('Monatlicher Überschuss (+) / Fehlbetrag (–)', bold=True), 6838, grau=True),
-                       zelle(para(feld(f'=SummeEinnahmen-SummeAusgaben {EURO}', run('0,00 €', bold=True)), align='right'),
+                       zelle(para(feld(f'=SummeEinnahmen-SummeAusgaben {EURO}', run('{{zahlungen.saldo}} €', bold=True)), align='right'),
                              2800, grau=True))], [6838, 2800]),
     ])
+
+def zahlungs_tabelle(titel, liste):
+    """Übersicht laufende Zahlungen: alle Angaben je Zahlung, Summe der Monatsbeträge."""
+    b = [1888, 1700, 1050, 1350, 1150, 1250, 1250]
+    k = lambda t, w, rechts=False: zelle(run(t, bold=True, size=18), w, grau=True, rechts=rechts)
+    kopf = zeile(k(titel, b[0]), k('von / an', b[1]), k('Betrag', b[2], True), k('Turnus', b[3]), k('monatlich', b[4], True),
+                 k('Beginn', b[5]), k('Ende', b[6]), kopf=True)
+    z = lambda f, w, rechts=False: zelle(run('{{%s.%s}}' % (liste, f), size=18), w, rechts=rechts)
+    eintrag = zeile(z('bezeichnung', b[0]), z('partner', b[1]), z('betrag', b[2], True), z('turnus', b[3]),
+                    z('monatlich', b[4], True), z('beginn', b[5]), z('ende', b[6]))
+    leer = lambda w: zelle(run(''), w, grau=True)
+    fuss = zeile(zelle(run(f'Summe {titel} monatlich', bold=True, size=18), b[0], grau=True), leer(b[1]), leer(b[2]), leer(b[3]),
+                 zelle(para(feld('=SUM(E2:E{{%s.letzteZeile}}) %s' % (liste, EURO), run('{{%s.summe}} €' % liste, bold=True, size=18)),
+                            align='right'), b[4], grau=True), leer(b[5]), leer(b[6]))
+    return tabelle([kopf, eintrag, fuss], b)
 
 def vermoegens_tabelle(beginn, ende):
     l, r = 6838, 2800
@@ -390,6 +401,40 @@ def dokument(art):
                    align='center') + '</w:ftr>')
     return doc, k.xml(), kopf, fuss
 
+def zahlungen_dokument():
+    """Übersicht laufende Zahlungen zum Stichtag (Anlage zu Bericht oder Antrag)."""
+    k = Kommentare()
+    l, r = 3000, 6638
+    z = lambda a, b: zeile(zelle(run(a, bold=True, size=20), l, grau=True), zelle(run(b), r))
+    teile = [
+        para(k.an(run('Übersicht der laufenden Zahlungen', bold=True, size=30, color=AKZENT),
+                  'Wird aus den Zahlungen der Person gefüllt (Stand: Datum des Dokuments bzw. Stichtag). Zahlungen pflegst du an '
+                  'der Person im Panel „Zahlungen“; Änderungen als Folgezahlung erfassen. Die Summen sind Formeln '
+                  '(nach Änderungen: Feld aktualisieren).'), after=60),
+        para(run('Stand: {{stichtag}}', color='6B6B6B'), after=240),
+        tabelle([z('Betreute Person', '{{betreuter.name}}, geb. {{betreuter.geburtsdatum}}'),
+                 z('Aktenzeichen', '{{betreuter.aktenzeichen}}'),
+                 z('Betreuer:in', '{{absender.name}}')], [l, r]),
+        para(run('Einnahmen', bold=True, size=24, color=AKZENT), before=240, after=80, keep=True),
+        zahlungs_tabelle('Einnahmen', 'einnahmen'),
+        para(run('Ausgaben', bold=True, size=24, color=AKZENT), before=120, after=80, keep=True),
+        zahlungs_tabelle('Ausgaben', 'ausgaben'),
+        tabelle([zeile(zelle(run('Monatlicher Überschuss (+) / Fehlbetrag (–)', bold=True), 6838, grau=True),
+                       zelle(para(run('{{zahlungen.saldo}} €', bold=True), align='right'), 2800, grau=True))], [6838, 2800]),
+        para(run('Beträge „monatlich“ sind auf den Monat umgerechnet (z. B. Jahresbeitrag ÷ 12).', size=16, color='6B6B6B', italic=True)),
+    ]
+    sect = ('<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:footerReference w:type="default" r:id="rId5"/>'
+            '<w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>')
+    doc = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {W}><w:body>{"".join(teile)}{sect}</w:body></w:document>'
+    kopf = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr {W}>'
+            + para(run('Laufende Zahlungen · {{betreuter.name}} · Stand {{stichtag}}', size=16, color='6B6B6B'), align='right') + '</w:hdr>')
+    seite = lambda c: feld(c, run('1', size=16, color='6B6B6B'))
+    fuss = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {W}>'
+            + para(run('Seite ', size=16, color='6B6B6B'), seite('PAGE'), run(' von ', size=16, color='6B6B6B'), seite('NUMPAGES'),
+                   align='center') + '</w:ftr>')
+    return doc, k.xml(), kopf, fuss
+
 STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     f'<w:styles {W}>'
     '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>'
@@ -411,11 +456,22 @@ STYLES = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     '<w:rPr><w:sz w:val="16"/></w:rPr></w:style>'
     '</w:styles>')
 
+class Fest:
+    """Schreibt Zip-Einträge mit fester Zeit: gleicher Inhalt ergibt dieselbe Datei (MD5 für AfterInstall)."""
+    def __init__(self, z):
+        self.z = z
+
+    def writestr(self, name, daten):
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        self.z.writestr(info, daten)
+
 def schreiben(art):
-    doc, kommentare, kopf, fuss = dokument(art)
+    doc, kommentare, kopf, fuss = zahlungen_dokument() if art == 'zahlungen' else dokument(art)
     ct = 'application/vnd.openxmlformats-officedocument.wordprocessingml'
     rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-    with zipfile.ZipFile(ZIEL / f'bericht-{art}.docx', 'w', zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(ZIEL / f'bericht-{art}.docx', 'w', zipfile.ZIP_DEFLATED) as zz:
+        z = Fest(zz)
         z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -443,5 +499,5 @@ def schreiben(art):
         z.writestr('word/footer1.xml', fuss)
     print(ZIEL / f'bericht-{art}.docx')
 
-for art in ARTEN:
+for art in [*ARTEN, 'zahlungen']:
     schreiben(art)
