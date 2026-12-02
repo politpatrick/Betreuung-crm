@@ -41,7 +41,7 @@ nach Möglichkeit an einem Vorgang.
 _Avoid_: Frist (für die Aufgabe selbst), To-do, Ticket
 
 **Aufgabenart**:
-Die Art einer Aufgabe (Antrag, Widerspruch, Jahresbericht, Vergütungsantrag …).
+Die Art einer Aufgabe (Antrag, Widerspruch, Genehmigung beantragen, Jahresbericht, Vergütungsantrag …).
 _Avoid_: Fristart
 
 **Frist**:
@@ -50,6 +50,29 @@ Das Fälligkeitsdatum einer Aufgabe, z. B. das Ende einer Widerspruchsfrist.
 **Berichtspflichten**:
 Die gesetzlich vorgegebenen Aufgaben gegenüber dem Betreuungsgericht: Vermögensverzeichnis, Anfangsbericht,
 Jahresbericht, Rechnungslegung, Überprüfung/Verlängerung; sie gehören zum Vorgang „Rechtliche Betreuung“.
+
+**Betreuungsende**:
+Der Abschluss einer Betreuung für das Büro, auf einem von drei Wegen: Aufhebung, Abgabe oder Tod der betreuten Person.
+_Avoid_: Beendet (als Status)
+
+**Aufhebung**:
+Das Gericht hebt die Betreuung auf; die Person lebt und braucht keine Betreuung mehr.
+
+**Abgabe**:
+Die Betreuung geht an eine andere Betreuerin oder einen anderen Betreuer über (Betreuerwechsel); das Büro erstellt den
+Schlussbericht.
+_Avoid_: Übergabe, Betreuerwechsel (als Status)
+
+**Persönlicher Kontakt**:
+Eine Begegnung oder ein Gespräch mit der betreuten Person – Hausbesuch, im Büro, in Klinik oder Heim, per Telefon,
+Video oder schriftlich – mit Art, Anlass und Inhalt; Grundlage für die Kontaktangaben im Jahresbericht.
+_Avoid_: Kontakt (allein, das ist ein Adressbucheintrag), Besuch, Termin
+
+**Genehmigung**:
+Ein Beschluss des Betreuungsgerichts, der eine Maßnahme erlaubt (z. B. Unterbringung, Wohnungsaufgabe,
+Grundstücksgeschäft), mit Art und gegebenenfalls Gültigkeit bis zu einem Datum. Das Beantragen ist eine Aufgabe
+(„Genehmigung beantragen“).
+_Avoid_: Genehmigung Betreuungsgericht (für die Aufgabe)
 
 **Aktenzeichen**:
 Das gerichtliche Aktenzeichen des Betreuungsverfahrens; unterscheidet gleichnamige betreute Personen.

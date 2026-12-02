@@ -1,0 +1,153 @@
+# Entwicklungsplan Betreuung-CRM (Stand 1.8.8, Dezember 2026)
+
+Review des Setups auf Funktionalität und Produktivität für rechtliche Betreuer:innen. Grundlage: Funktionsumfang laut
+README und Wissensgraph (`graphify-out/`), Pflichten aus §§ 1821, 1831, 1835, 1863–1872 BGB, §§ 329 ff. FamFG, BtOG
+(Lexikon Betreuungsrecht). Jeder Punkt hat ein **Prüfkriterium**; erledigte Punkte hier abhaken und ins README übernehmen.
+
+## 1. Bewertung
+
+| Bereich | Stand | Bewertung |
+|---|---|---|
+| Akte (Person, Vorgang als Aktenregister, Aufgaben) | Vorgänge je Thema, Aufgaben an Vorgängen, Bezüge an Institutionen/Kontakten, Suchfelder mit „+“ | stark |
+| Fristen und Berichtspflichten | Vermögensverzeichnis, Anfangs-/Jahresbericht, Rechnungslegung, Überprüfung, Folgefristen, Widerspruchsfristen aus Bescheiden | stark |
+| Posteingang und Archiv | paperless mit OCR, Person/Absender/Vorgang/Frist vorgeschlagen, Massenscans mit Trennblatt | stark |
+| Briefe und Berichte | Word-Vorlagen mit Platzhaltern, Berichte nach § 1863 BGB, ONLYOFFICE, Ablage als PDF | gut – Berichte noch leer statt vorbefüllt |
+| Vergütung | VBVG-Pauschalen, Quartale, PDF-Antrag, Ausschlussfrist | stark |
+| Adressbuch | Organisation/Einheit/Ansprechpartner, Post-/Hausanschrift, Absendererkennung | stark |
+| **Persönliche Kontakte** (§ 1821 Abs. 5, § 1863 Abs. 3 Nr. 1 BGB) | Termine/Anrufe vorhanden, aber ungenutzt (0 Einträge), kein Kontaktnachweis je Person | **Lücke** |
+| **Genehmigungen und Unterbringung** (§§ 1831, 1848 ff. BGB, § 329 FamFG) | nur Aufgabenart „Genehmigung Betreuungsgericht“, kein Ablaufdatum | **Lücke** |
+| **Betreuungsende** (§ 1863 Abs. 4, § 1872 BGB) | Schlussbericht-Vorlage vorhanden, kein Ablauf beim Beenden | **Lücke** |
+| **Vermögenssorge** (§§ 1835, 1865 BGB) | Fristen ja, Inhalte (Konten, Einnahmen/Ausgaben) nicht | **Lücke** |
+| **Registrierung** (BtOG: halbjährliche Meldung der Betreuungen an die Stammbehörde) | keine Liste/Export | **Lücke** |
+| Datenschutz und Betrieb (Gesundheitsdaten, Art. 9 DSGVO) | Team-Rechte in EspoCRM; keine Sicherung, kein 2. Faktor, paperless ohne Besitzerrechte | **Risiko** |
+| Technik | siehe Abschnitt 3 (Architektur-Review) | wartbar; Fristen-Regeln und Posteingang sind die Engstellen |
+
+## 2. Plan
+
+Reihenfolge nach Risiko und Alltagsnutzen. Umfang: S = bis ½ Tag, M = 1–2 Tage, L = mehrere Tage.
+**Grundsatz: Bordmittel vor Eigenbau.** Geprüft an den installierten Versionen (2026-12-02): EspoCRM 10.1.4,
+paperless-ngx 3.5.1, ONLYOFFICE Docs 10.0.0. Je Punkt steht, was die Programme schon können.
+
+| Punkt | Bordmittel | Eigenbau bleibt |
+|---|---|---|
+| 1 Sicherung | paperless `document_exporter` | Datenbank/Uploads EspoCRM, Zeitplan, Wiederherstellung |
+| 2 Zugang | EspoCRM 2-Faktor (TOTP, eingebaut, derzeit aus), Rollen/strenger ACL-Modus; paperless Besitzer, Gruppen, Objektrechte, Workflows setzen Rechte beim Einlesen | nur Einstellungen, kein Code |
+| 4 Persönliche Kontakte | EspoCRM *Termin* (Meeting) und *Anruf* (Call) mit Person als Bezug, Kalender | Felder Kontaktart/Anlass, Panel „letzter Kontakt“, Warnfrist |
+| 5 Fristen-Cockpit | EspoCRM-Dashlets (Aufgaben, Kalender, Listen mit gespeicherten Filtern) | ggf. ein Dashlet „ohne Kontakt“ |
+| 6 Berichte | ONLYOFFICE-Editor; EspoCRM-PDF-Vorlagen (nicht für Word) | Platzhalter in `BriefService` |
+| 9 Stammbehörde | EspoCRM-Listenexport (CSV/XLSX) mit gespeichertem Filter „Aktiv“ | nur Filter + halbjährliche Aufgabe |
+| 11 Rechnungslegung | ONLYOFFICE-Tabelle (xlsx-Vorlage mit Formeln, Kontoauszug als CSV einfügen) | erst Vorlage probieren, Import nur bei Bedarf |
+| 12 E-Mail | paperless-Mailkonten und -regeln (Anhänge einlesen, Tag „Posteingang“); EspoCRM-Gruppenpostfach für den Mailtext | nur Einrichtung |
+| 13 Hausbesuche | EspoCRM-Kalender, Termine mit Ort, mobile Weboberfläche | – |
+| Genehmigung, Betreuungsende | – | eigenes Objekt bzw. Ablauf (keine Entsprechung in den Programmen) |
+
+Nicht vorhanden in EspoCRM ohne kostenpflichtiges Zusatzpaket: Berichte (Reports) und Workflows – darum bleiben
+Fristen-Regeln PHP-Hooks.
+
+### Phase 1 – Sicherheit und Betrieb (zuerst)
+
+1. **Sicherung** (M): Skript `tools/sicherung.sh` – EspoCRM-Datenbank, `data/upload`, paperless-Export
+   (`document_exporter`), ONLYOFFICE nicht nötig; täglich per launchd, Aufbewahrung 30 Tage, Wiederherstellung dokumentiert.
+   *Prüfkriterium:* Wiederherstellung auf frischer Testinstanz ergibt dieselben Personen, Dokumente und PDFs.
+2. **Zugang absichern** (S, nur Einstellungen): 2-Faktor-Anmeldung (TOTP, in EspoCRM eingebaut) für alle, strenger ACL-Modus, Rollen um
+   die übrigen Bereiche ergänzt; paperless-Konten mit Besitzerrechten oder nur für Vollzugriff.
+   *Prüfkriterium:* Rolle „Nur lesen“ sieht keine fremden Teams, Anmeldung ohne zweiten Faktor scheitert.
+3. **Testdaten sauber** (S): Hilfsfunktion für Testskripte, die Institutionen/Kontakte samt paperless-Korrespondent
+   entfernt; Prüfung „Korrespondenten ohne Gegenstück“ als Admin-Aktion.
+   *Prüfkriterium:* nach jedem Test 0 Reste in EspoCRM und paperless.
+
+### Phase 2 – größter Alltagsnutzen
+
+4. **Persönliche Kontakte** (M; Begriff im Glossar): auf EspoCRM-*Termin* und -*Anruf* aufbauen (Bezug „Betreute
+   Person“ ist dort schon erlaubt), ergänzt um Kontaktart (Hausbesuch, Büro, Klinik/Heim, Telefon, Video, schriftlich), Anlass, besprochene Entscheidungen, Wünsche; Schnellerfassung an der Person; Panel
+   „Letzter persönlicher Kontakt“ mit Warnung nach einstellbarer Frist. **Jede Kontaktart setzt die Warnung zurück**
+   (Entscheidung 2026-12-02), auch Telefon, Video und Schriftliches.
+   *Prüfkriterium:* Jahresbericht Abschnitt 6.1 lässt sich vollständig aus der Liste füllen.
+5. **Fristen-Cockpit** (S): zuerst aus EspoCRM-Dashlets und gespeicherten Filtern zusammenstellen; eigenes Dashlet nur für
+   „Personen ohne Kontakt“. Inhalt: – überfällig, nächste 14 Tage, Berichte je Person mit Status,
+   Personen ohne Kontakt; Filter je Betreuer:in/Team.
+   *Prüfkriterium:* Montagmorgen in einer Ansicht erkennbar, was diese Woche fällig ist.
+6. **Berichte vorbefüllen** (M): Neue Platzhalter `{{berichtszeitraum}}`, `{{betreuter.aufgabenkreise}}`,
+   `{{betreuter.einwilligungsvorbehalt}}`, `{{betreuter.bestelltAm}}` und Listen-Platzhalter (Kontakte im Zeitraum,
+   offene/abgeschlossene Vorgänge, erledigte Aufgaben, Ziele aus dem letzten Bericht); Berichtszeitraum aus letzter
+   erledigter Berichtsaufgabe.
+   *Prüfkriterium:* Ein Jahresbericht enthält ohne Abtippen Kopfdaten, Kontaktliste und Vorgangsübersicht.
+
+### Phase 3 – rechtliche Lücken schließen
+
+7. **Genehmigungen und Unterbringung** (M): Objekt „Genehmigung“ (Begriff im Glossar; Aufgabenart
+   „Genehmigung Betreuungsgericht“ wird per Migration zu „Genehmigung beantragen“, auch an bestehenden Aufgaben) an Person/Vorgang – Art (Unterbringung § 1831,
+   freiheitsentziehende Maßnahme, Wohnungsaufgabe § 1833, Grundstück/Erbschaft §§ 1848 ff., ärztliche Maßnahme),
+   beantragt/erteilt am, **gültig bis** (einstweilig max. 6 Wochen, endgültig in der Regel 1, höchstens 2 Jahre),
+   Aktenzeichen; Aufgabe „Verlängerung prüfen“ vor Ablauf; Hinweis auf Mitteilung bei vorzeitiger Beendigung (§ 1831 Abs. 3).
+   *Prüfkriterium:* Keine Genehmigung läuft ab, ohne dass vorher eine Aufgabe fällig war.
+8. **Betreuungsende** (M): Status „Beendet“ wird per Migration zu „Aufgehoben“ (Glossar: Aufhebung, Abgabe, Tod);
+   Statuswechsel mit Datum startet je Weg passende Aufgaben Schlussbericht, Schlussrechnung,
+   Herausgabe (§ 1872), letzte Vergütung, Mitteilungen (Bank, Sozialleistungsträger, Vermieter); offene Fristen anderer
+   Art werden gemeldet statt still gelöscht; Aufbewahrungsfrist der Akte als Datum.
+   *Prüfkriterium:* Beenden einer Testperson erzeugt die vollständige Abschlussliste.
+9. **Meldung an die Stammbehörde** (S): gespeicherter Filter „Aktiv“ in der Personenliste mit Spalten Aktenzeichen und
+   Gericht, Export über die EspoCRM-Liste; halbjährliche Aufgabe.
+   *Prüfkriterium:* Liste stimmt mit „aktiv“ geführten Personen überein.
+
+### Phase 4 – Vermögenssorge
+
+10. **Konten und Vermögenswerte** (M): je Person Konten, Depots, Versicherungen, Forderungen/Schulden mit Stand und
+    Stichtag; daraus Vermögensverzeichnis (§ 1835) als Brief.
+11. **Rechnungslegung vorbereiten** (M, ggf. L): zuerst eine ONLYOFFICE-Tabellenvorlage (Einnahmen/Ausgaben nach
+    Kategorien, Anfangs-/Endbestand per Formel, Kontoauszug als CSV einfügen) – erst wenn das nicht reicht: Import (CSV/CAMT), Zuordnung Einnahmen/Ausgaben nach Kategorien,
+    Anfangs-/Endbestand, Ausgabe als Anlage zur Rechnungslegung (§ 1865). Vorher klären: welches Format das Gericht
+    erwartet und ob die Bank CAMT liefert.
+    *Prüfkriterium:* Rechnungslegung eines Testjahrs ergibt Endbestand = Kontostand.
+
+### Phase 5 – Kommunikation
+
+12. **E-Mail in den Posteingang** (S–M): paperless-Mailregel auf das Büro-Postfach (Anhänge mit Tag „Posteingang“, landen
+    im vorhandenen Posteingang); Mailtext als Dokument nur bei Bedarf über das EspoCRM-Gruppenpostfach.
+13. **Termine und Hausbesuche** (S, Bordmittel): EspoCRM-Kalender und Termine mit Ort, mobil im Browser; nur Tagesliste
+    prüfen. Fällt mit Punkt 4 zusammen.
+14. **Elektronischer Rechtsverkehr** (prüfen): ob und wie Schreiben an Gerichte elektronisch eingereicht werden (beBPo)
+    und ob eine Übergabe aus der Akte sinnvoll ist – erst Bedarf klären, nicht bauen.
+
+### Phase 6 – Technik (begleitend, jeweils vor dem Umbau eines Bereichs)
+
+15. **Berichtsfristen in PHP + Testgerüst** (M) – **vor Phase 2/3**, weil Kontaktwarnung, Genehmigungen, Betreuungsende
+    und Stammbehörde neue Fristen anlegen. Detailplan: [`2026-12-02-berichtsfristen-in-php.md`](2026-12-02-berichtsfristen-in-php.md).
+16. **Posteingang aufteilen** (M): `Posteingang\Service` nach Zweck schneiden (siehe 3.2), `posteingang.js` in Teilansichten.
+17. **Kompatibilität EspoCRM 10** (S): installiert ist 10.1.4, das README nennt „getestet mit 9.3.11“ – Abgleich und
+    README nachziehen.
+18. **Migrationen ordnen** (S–M): `AfterInstall.php` in benannte, wiederholbare Migrationsklassen.
+19. **Weitere Tests über das Testgerüst** (M): Gericht-Abgleich, Aufgaben-Zuordnung, Anschrift, Vergütungsentwürfe.
+20. **Wissensgraph** (S): nach jeder Phase `/graphify . --update`.
+
+## 3. Architektur-Review (codebase-design, Wissensgraph)
+
+### 3.1 Fristen: gute Naht, falscher Ort für die Regeln
+- Aufgaben entstehen an fünf Stellen: Formel *Betreuter* (Erstfristen, Überprüfung), Formel *Task* (Folgefristen),
+  `Posteingang\Service::assign`, `Fristen\WebhookService` (Widerspruchsfrist), Job `VerguetungFristen`.
+- Jede Aufgabe läuft durch die Task-Hooks `VorgangZuordnen` und `PersonSetzen` – Zuordnung zu Vorgang und Person ist
+  damit **an einer Naht gelöst**; das bleibt so.
+- Die Berichtsregeln stehen aber in EspoCRM-Formeln: ohne Tests, ohne Monatsende-Kappung (31.01. + 1 Monat = 03.03.),
+  und jede Änderung von „Überprüfung spätestens bis“ legt eine **weitere** Aufgabe an, ohne die alte zu verschieben
+  (aus dem Code; in den Daten noch nicht aufgetreten). Ein erneutes Erledigen eines Jahresberichts erzeugt eine zweite
+  Folgefrist. → Punkt 15.
+
+### 3.2 Posteingang-Dienst: flach, vier Zwecke hinter einer Schnittstelle
+`Posteingang\Service` (966 Zeilen, 12 öffentliche Methoden) bedient zehn Aufrufer mit vier Zwecken:
+Posteingang (Liste, Dokument, Zuordnen, Vorgangsvorschlag) · Schriftstücke an Person/Vorgang inkl. Zugriffsprüfung
+(auch von Archiv und PDF-Vorschau genutzt) · paperless-Stammdaten (Optionen, Korrespondent anlegen, Tags abgleichen,
+Feld-ID für den Webhook). Schnitt nach Zweck in drei Module gibt jedem eine kleine Schnittstelle; die Zugriffsprüfung
+wird zur gemeinsamen Grundlage. → Punkt 16.
+
+### 3.3 Testbarkeit
+- Rein rechnende Module (FristRechner, VerguetungsRechner, DocxMerge, DokumentDatum) sind getestet.
+- Hooks und Dienste mit Datenbank sind ungetestet. Abhängigkeit „lokal ersetzbar“: Tests gegen die echte Datenbank in
+  einer zurückgerollten Transaktion, paperless darin abgeschaltet (Testgerüst in Punkt 15). paperless selbst ist eine
+  fremde Abhängigkeit: erst bei Tests des Posteingangs ein Test-Adapter für `Paperless\Client`.
+- Kleine, tiefe Module, die bereits gut sitzen: `Adressbuch\Anschrift`, `Brief\BriefService`, `Auswahl\Auswahlwerte`.
+
+## 4. Nicht vorgesehen
+
+- Zeiterfassung für die Vergütung (Pauschalsystem nach VBVG braucht sie nicht).
+- Eigene Buchhaltung des Büros (Rechnungen an Dritte, Steuer) – gehört in ein Buchhaltungsprogramm.
+- Cloud-Betrieb ohne eigene Sicherheitsprüfung (Gesundheitsdaten).

@@ -12,6 +12,7 @@ Aktenführung für ein Berufsbetreuungsbüro: EspoCRM 9 (nativ, http://localhost
   Erwartungen des Nutzers.
 - **EspoCRM-Technik** (Metadaten, Layouts, Hooks, Panels, Client-Views): [`docs/agent/espocrm.md`](docs/agent/espocrm.md) –
   Fallstricke, die schon Zeit gekostet haben.
+- **Was als Nächstes kommt** (Bewertung, Phasen, Prüfkriterien): [`docs/plan/entwicklungsplan.md`](docs/plan/entwicklungsplan.md).
 - **Wo steckt X, was hängt an Y**: Wissensgraph in `graphify-out/` (Skill `graphify`, Überblick in
   `graphify-out/GRAPH_REPORT.md`); nach größeren Änderungen `/graphify . --update`.
 
