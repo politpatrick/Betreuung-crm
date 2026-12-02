@@ -25,7 +25,7 @@ Aktenführung für ein Berufsbetreuungsbüro: EspoCRM 9 (nativ, http://localhost
    `php command.php extension --file=$HOME/betreuung-crm/dist/betreuung-<version>.zip`. Migrationen gehören in
    `AfterInstall.php` und müssen wiederholt laufen können.
 3. **Prüfen** auf der Server-Seite mit einem `php -r 'require "bootstrap.php"; …'`-Aufruf gegen die echte Instanz und
-   `for t in tests/*.php; do php $t | tail -1; done` sowie `node tests/js/reiter-test.js`. Testdaten danach wieder entfernen (auch paperless-Tags und
+   `for t in tests/*.php; do php $t | tail -1; done` sowie `node tests/js/reiter-test.cjs`. Testdaten danach wieder entfernen (auch paperless-Tags und
    -Korrespondenten). Daten des Nutzers nicht verändern – er arbeitet parallel im Browser.
 4. **Browser**: Claude kann sich nicht anmelden (ein Test-Admin wurde abgelehnt – nicht umgehen). Einzelne
    Browser-Bausteine im Headless-Chromium mit eigener Testseite prüfen; für die echte Maske den Nutzer bitten

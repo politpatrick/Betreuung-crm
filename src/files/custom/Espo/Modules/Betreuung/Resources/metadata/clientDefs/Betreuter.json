@@ -119,29 +119,33 @@
     },
     "betreuungReiter": [
         {
-            "name": "uebersicht",
-            "label": "Übersicht",
+            "name": "allgemein",
+            "label": "Allgemein",
+            "felder": true,
             "panels": [
-                "fristen"
-            ]
-        },
-        {
-            "name": "akte",
-            "label": "Akte",
-            "panels": [
-                "vorgaenge",
-                "schriftstuecke",
-                "dokumente",
-                "aufgaben"
-            ]
-        },
-        {
-            "name": "adressbuch",
-            "label": "Adressbuch",
-            "panels": [
+                "default",
                 "institutionen",
-                "kontakte",
-                "betreuungsgericht"
+                "kontakte"
+            ]
+        },
+        {
+            "name": "vorgaenge",
+            "label": "Vorgänge & Aufgaben",
+            "panels": [
+                "fristen",
+                "vorgaenge",
+                "genehmigungen",
+                "tasks",
+                "activities",
+                "history"
+            ]
+        },
+        {
+            "name": "dokumente",
+            "label": "Dokumente",
+            "panels": [
+                "schriftstuecke",
+                "dokumente"
             ]
         },
         {
@@ -150,13 +154,6 @@
             "panels": [
                 "zahlungen",
                 "abrechnungen"
-            ]
-        },
-        {
-            "name": "gericht",
-            "label": "Gericht",
-            "panels": [
-                "genehmigungen"
             ]
         }
     ]

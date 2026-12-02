@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.8.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.9.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.8.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.9.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -90,10 +90,12 @@ umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php`
 
 ### Reiter an der betreuten Person
 
-Unter den Personendaten sind die Panels auf Reiter verteilt: **Übersicht** (offene Aufgaben), **Akte** (Vorgänge,
-Schriftstücke, Dokumente), **Adressbuch** (Institutionen, Kontaktpersonen), **Finanzen** (Zahlungen, Abrechnungen) und
-**Gericht** (Genehmigungen); weitere Panels unter „Weitere“. Der zuletzt gewählte Reiter bleibt beim Zurückkehren
-erhalten. In **Panels anordnen** legst du je Panel selbst fest, in welchem Reiter es steht.
+Über der Seite der betreuten Person stehen Reiter, die die ganze Seite umschalten: **Allgemein** (Personen- und
+Betreuungsdaten, Zuständig, Institutionen, Kontaktpersonen), **Vorgänge & Aufgaben** (offene Aufgaben, Vorgänge,
+Genehmigungen, Aufgaben, Termine, Verlauf), **Dokumente** (Schriftstücke, Dokumente) und **Finanzen** (Zahlungen,
+Abrechnungen, in voller Breite); weitere Panels unter „Weitere“. Der zuletzt gewählte Reiter bleibt beim Zurückkehren
+erhalten, „Bearbeiten“ springt zu Allgemein. In **Panels anordnen** legst du je Panel selbst fest, in welchem Reiter es
+steht.
 
 ### Regelmäßige Zahlungen
 

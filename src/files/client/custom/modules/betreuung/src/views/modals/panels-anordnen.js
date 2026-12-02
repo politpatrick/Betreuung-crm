@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * „Panels anordnen“: Haupt- und Seitenspalte, Reihenfolge (Pfeile), Spalte wechseln, Sichtbarkeit (Häkchen), Reiter je
- * Panel der Hauptspalte (wo der Bereich Reiter hat),
+ * Panel (wo der Bereich Reiter hat),
  * für den angemeldeten Benutzer und diesen Bereich. „Zurücksetzen“ stellt die Anordnung des Büros wieder her.
  */
 define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (ModalView) {
@@ -54,7 +54,7 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
                         style="display:flex; align-items:center; gap:6px; padding:6px 10px">
                         <label style="flex:1; margin:0; font-weight:normal">
                             <input type="checkbox" data-aktion="sichtbar" ${p.hidden ? '' : 'checked'}> ${esc(p.label)}</label>
-                        ${spalte === 'haupt' && this.reiter ? `<select class="form-control input-sm" data-aktion="reiter"
+                        ${this.reiter ? `<select class="form-control input-sm" data-aktion="reiter"
                             style="width:auto" title="Reiter" aria-label="Reiter für ${esc(p.label)}">${this.reiter.map(r =>
                             `<option value="${esc(r.name)}"${r.name === p.reiter ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>` : ''}
                         <button type="button" class="btn btn-default btn-sm" data-aktion="hoch" ${i === 0 ? 'disabled' : ''}
@@ -134,7 +134,8 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
                 haupt: this.spalten.haupt.map(p => p.name),
                 seite: this.spalten.seite.map(p => p.name),
                 hidden: alle.filter(p => p.hidden).map(p => p.name),
-                ...(this.reiter ? {reiter: Object.fromEntries(this.spalten.haupt.map(p => [p.name, p.reiter || 'weitere']))} : {}),
+                // nur Abweichungen vom Standard speichern, damit spätere Standard-Änderungen ankommen
+                ...(this.reiter ? {reiter: Object.fromEntries(alle.filter(p => p.reiter !== p.standard).map(p => [p.name, p.reiter]))} : {}),
             });
         }
 
