@@ -144,6 +144,22 @@ _Avoid_: Version (für Dokumentstände)
 **Briefvorlage**:
 Eine Word-Vorlage mit Platzhaltern, aus der ein Schreiben an einen Empfänger entsteht.
 
+## Vermögenssorge
+
+**Regelmäßige Zahlung**:
+Eine laufende Einnahme oder Ausgabe der betreuten Person (z. B. Rente, Miete, Bürgergeld) mit Gegenseite aus dem
+Adressbuch, Betrag, Turnus, Beginn und gegebenenfalls Ende.
+_Avoid_: Buchung, Dauerauftrag (das ist nur eine Art, eine Ausgabe zu zahlen)
+
+**Folgezahlung**:
+Die Fortsetzung einer regelmäßigen Zahlung mit geändertem Betrag oder anderen Angaben ab einem neuen Beginn; die
+bisherige endet am Vortag.
+_Avoid_: Änderung (überschreibt den Verlauf)
+
+**Bestandsliste**:
+Liste der vom Büro geführten Betreuungen mit Aktenzeichen, Amtsgericht, Beginn und gegebenenfalls Ende – zu einem
+Stichtag oder für einen Zeitraum; Grundlage der Mitteilungen an die Stammbehörde.
+
 ## Vergütung
 
 **Abrechnung**:

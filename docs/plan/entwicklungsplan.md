@@ -35,7 +35,7 @@ paperless-ngx 3.5.1, ONLYOFFICE Docs 10.0.0. Je Punkt steht, was die Programme s
 | 4 Persönliche Kontakte | EspoCRM *Termin* (Meeting) und *Anruf* (Call) mit Person als Bezug, Kalender | Felder Kontaktart/Anlass, Panel „letzter Kontakt“, Warnfrist |
 | 5 Fristen-Cockpit | EspoCRM-Dashlets (Aufgaben, Kalender, Listen mit gespeicherten Filtern) | ggf. ein Dashlet „ohne Kontakt“ |
 | 6 Berichte | ONLYOFFICE-Editor; EspoCRM-PDF-Vorlagen (nicht für Word) | Platzhalter in `BriefService` |
-| 9 Stammbehörde | EspoCRM-Listenexport (CSV/XLSX) mit gespeichertem Filter „Aktiv“ | nur Filter + halbjährliche Aufgabe |
+| 9 Bestandslisten | EspoCRM-Listenexport (CSV/XLSX) | Stichtags- und Zeitraumlogik (Beginn/Ende), PDF, Aufgabe |
 | 11 Rechnungslegung | ONLYOFFICE-Tabelle (xlsx-Vorlage mit Formeln, Kontoauszug als CSV einfügen) | erst Vorlage probieren, Import nur bei Bedarf |
 | 12 E-Mail | paperless-Mailkonten und -regeln (Anhänge einlesen, Tag „Posteingang“); EspoCRM-Gruppenpostfach für den Mailtext | nur Einrichtung |
 | 13 Hausbesuche | EspoCRM-Kalender, Termine mit Ort, mobile Weboberfläche | – |
@@ -106,19 +106,35 @@ Fristen-Regeln PHP-Hooks.
    **Erledigt in 1.9.5:** Objekt Genehmigung (Panel an Person und Vorgang), Aufgabe „Verlängerung prüfen“, Aufgabenart
    „Genehmigung beantragen“ (umbenannt), Stichtage für Einwilligungsvorbehalt und vorläufige Bestellung. Nebenbei behoben:
    mehrere neue Werte in eigenen Auswahllisten überschrieben sich bei der Installation.
-8. **Betreuungsende** (M): Status „Beendet“ wird per Migration zu „Aufgehoben“ (Glossar: Aufhebung, Abgabe, Tod);
+8. **Betreuungsende** (M, zusammen mit 9): Status „Beendet“ wird per Migration zu „Aufgehoben“ (Glossar: Aufhebung, Abgabe, Tod);
    Statuswechsel mit Datum startet je Weg passende Aufgaben Schlussbericht, Schlussrechnung,
    Herausgabe (§ 1872), letzte Vergütung, Mitteilungen (Bank, Sozialleistungsträger, Vermieter); offene Fristen anderer
    Art werden gemeldet statt still gelöscht; Aufbewahrungsfrist der Akte als Datum.
    *Prüfkriterium:* Beenden einer Testperson erzeugt die vollständige Abschlussliste.
-9. **Meldung an die Stammbehörde** (S): gespeicherter Filter „Aktiv“ in der Personenliste mit Spalten Aktenzeichen und
-   Gericht, Export über die EspoCRM-Liste; halbjährliche Aufgabe.
-   *Prüfkriterium:* Liste stimmt mit „aktiv“ geführten Personen überein.
+9. **Mitwirkungspflichten: Bestandslisten** (M, zusammen mit 8 – braucht das Ende-Datum je Betreuung):
+   - **Stichtagsliste:** alle an einem Stichtag geführten Betreuungen (auch inzwischen beendete) mit Aktenzeichen,
+     Amtsgericht und Beginn.
+   - **Zeitraumliste:** alle im Zeitraum von–bis geführten Betreuungen mit Beginn und ggf. Ende.
+   - Ausgabe als PDF und CSV; halbjährliche Aufgabe „Meldung an die Stammbehörde“ (BtOG).
+   Grundlage: Beginn/Ende am Vorgang „Rechtliche Betreuung“ (bzw. Bestellt am / Betreuungsende).
+   *Prüfkriterium:* Stichtagsliste zum 30.06. enthält eine am 15.07. beendete Betreuung, aber keine ab 01.07. begonnene.
 
 9a. **Vergütung: Zahlung nachhalten** (S): nach „Festgesetzt“ Aufgabe „Zahlungseingang prüfen“ (z. B. +6 Wochen),
     Status „Bezahlt“ erledigt sie. **Erledigt in 1.9.1.**
 
 ### Phase 4 – Vermögenssorge
+
+9b. **Regelmäßige Zahlungen** (M–L, Begriffe im Glossar): Panel „Zahlungen“ an der Person – Bezeichnung,
+    Einnahme/Ausgabe, von wem bzw. an wen (Adressbuch), Betrag, Turnus, Beginn, Ende, Bescheid (Dokument).
+    **Folgezahlung** per Knopf: übernimmt alles, alte Zahlung endet am Vortag – der Verlauf bleibt.
+    Monatsübersicht an der Person zum Stichtag (Einnahmen, Ausgaben, Überschuss/Fehlbetrag; Turnus auf den Monat
+    umgerechnet). Aufgabe „Weiterbewilligung beantragen“ vor dem Ende befristeter Leistungen.
+    **In Dokumenten:** Monatstabelle der Berichte füllt sich; neue Briefvorlage „Übersicht laufende Zahlungen“ (zum
+    Stichtag, je eine Tabelle Einnahmen/Ausgaben mit Summen). Dafür lernt `DocxMerge` **Tabellenzeilen wiederholen**
+    (eine Vorlagenzeile je Eintrag) – nutzbar auch für andere Listen.
+    Kontenstände bleiben getrennt (Punkt 10, Momentaufnahmen fürs Vermögensverzeichnis); beides erscheint im Bericht.
+    *Prüfkriterium:* Zahlungsübersicht zum Stichtag stimmt mit den laufenden Zahlungen überein; eine Rentenerhöhung als
+    Folgezahlung ändert die Monatssumme ab dem neuen Beginn.
 
 **Banking extern:** Kontoumsätze und Überweisungen (FinTS/HBCI, SEPA, TAN) mit **Hibiscus** (Jameica, Open Source)
 statt Eigenbau; Kategorien/Kontierung dort, Übergabe als CSV/CAMT. Vorher prüfen: Kategorie-Regeln und Exportformat.
@@ -135,15 +151,20 @@ statt Eigenbau; Kategorien/Kontierung dort, Übergabe als CSV/CAMT. Vorher prüf
 
 ### Phase 5 – Kommunikation
 
-12. **E-Mail in den Posteingang** (S–M): paperless-Mailregel auf das Büro-Postfach (Anhänge mit Tag „Posteingang“, landen
-    im vorhandenen Posteingang); Mailtext als Dokument nur bei Bedarf über das EspoCRM-Gruppenpostfach.
+12. **E-Mail in der Akte** (M; fasst die bisherigen Punkte 12 und 13a zusammen):
+    - **Abruf:** Postfächer in EspoCRM (Büro, Mitarbeitende); Zuordnung eingehender Mails über die Absenderadresse zu
+      Person bzw. Institution/Kontakt, Vorgang vorgeschlagen wie im Posteingang.
+    - **Versand** aus der Akte mit Dokumenten als Anhang.
+    - **Archivierung:** ein- und ausgehende Mails samt Anhängen als Dokument (EML bzw. PDF) in paperless, mit Person,
+      Absender, Empfänger, Vorgang; dafür Tika/Gotenberg (13d).
+    - Gescannte Anhänge alternativ über eine paperless-Mailregel in den Posteingang.
+    *Prüfkriterium:* Eine Mail vom Jobcenter landet mit Anhang als Dokument bei der richtigen Person und im Vorgang.
 13. **Termine und Hausbesuche** (S, Bordmittel): EspoCRM-Kalender und Termine mit Ort, mobil im Browser; nur Tagesliste
     prüfen. Fällt mit Punkt 4 zusammen.
-13a. **E-Mail-Client einrichten** (S): EspoCRM-Postfächer (IMAP/SMTP) für Büro und Mitarbeitende, Versand mit Anhängen
-    aus der Akte; Zuordnung zur Person über den Bezug bzw. eine kleine Regel (Bauen S).
 13b. **Kalender-Abo** (S–M): ICS-Link je Benutzer (nur lesen) für Handy/Outlook; Zwei-Wege-Abgleich bleibt außerhalb.
 13c. **Serienbrief** (M): eine Vorlage an viele Empfänger bzw. für viele Personen (z. B. Rundschreiben, Jahresanfragen).
-13d. **Office-Formate im Archiv** (S, Einstellen): paperless mit **Tika** und **Gotenberg** (Docker) für DOCX/XLSX/E-Mail.
+13d. **Office-Formate im Archiv** (S, Einstellen): paperless mit **Tika** und **Gotenberg** (Docker) für DOCX/XLSX/E-Mail –
+    Voraussetzung für Punkt 12.
 14. **Elektronischer Rechtsverkehr** (prüfen): ob und wie Schreiben an Gerichte elektronisch eingereicht werden (beBPo)
     und ob eine Übergabe aus der Akte sinnvoll ist – erst Bedarf klären, nicht bauen.
 
