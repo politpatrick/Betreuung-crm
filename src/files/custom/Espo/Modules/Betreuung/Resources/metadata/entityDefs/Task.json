@@ -47,6 +47,10 @@
         "genehmigung": {
             "type": "link",
             "readOnly": true
+        },
+        "zahlung": {
+            "type": "link",
+            "readOnly": true
         }
     },
     "links": {
@@ -58,6 +62,11 @@
         "genehmigung": {
             "type": "belongsTo",
             "entity": "BetreuungGenehmigung",
+            "foreign": "aufgaben"
+        },
+        "zahlung": {
+            "type": "belongsTo",
+            "entity": "BetreuungZahlung",
             "foreign": "aufgaben"
         }
     },

@@ -1,0 +1,18 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-coins",
+    "menu": {
+        "detail": {
+            "buttons": [
+                {
+                    "label": "Folgezahlung",
+                    "name": "folgezahlung",
+                    "iconHtml": "<span class=\"fas fa-forward fa-sm\"></span>",
+                    "acl": "create",
+                    "handler": "betreuung:handlers/folgezahlung",
+                    "actionFunction": "anlegen"
+                }
+            ]
+        }
+    }
+}

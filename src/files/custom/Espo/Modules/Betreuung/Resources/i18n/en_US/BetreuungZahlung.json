@@ -1,0 +1,45 @@
+{
+    "fields": {
+        "name": "Bezeichnung",
+        "richtung": "Einnahme/Ausgabe",
+        "partner": "Von / an",
+        "betrag": "Betrag (€)",
+        "turnus": "Turnus",
+        "beginn": "Beginn",
+        "ende": "Ende",
+        "weiterbewilligung": "Weiterbewilligung beantragen",
+        "betreuter": "Betreute Person",
+        "vorgaenger": "Vorherige Zahlung",
+        "bescheid": "Bescheid",
+        "description": "Notizen",
+        "aufgaben": "Aufgaben",
+        "nachfolger": "Folgezahlungen"
+    },
+    "links": {
+        "betreuter": "Betreute Person",
+        "vorgaenger": "Vorherige Zahlung",
+        "nachfolger": "Folgezahlungen",
+        "bescheid": "Bescheid",
+        "aufgaben": "Aufgaben"
+    },
+    "options": {
+        "richtung": {
+            "Einnahme": "Einnahme",
+            "Ausgabe": "Ausgabe"
+        },
+        "turnus": {
+            "monatlich": "monatlich",
+            "vierteljährlich": "vierteljährlich",
+            "halbjährlich": "halbjährlich",
+            "jährlich": "jährlich"
+        }
+    },
+    "tooltips": {
+        "ende": "Letzter Tag der Zahlung (z. B. Ende des Bewilligungszeitraums). Bei einer Folgezahlung wird es automatisch gesetzt.",
+        "weiterbewilligung": "Befristete Leistung: sechs Wochen vor dem Ende entsteht die Aufgabe „Weiterbewilligung beantragen“."
+    },
+    "labels": {
+        "Create BetreuungZahlung": "Zahlung anlegen",
+        "Folgezahlung": "Folgezahlung"
+    }
+}

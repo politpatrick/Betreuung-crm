@@ -370,6 +370,11 @@
             "type": "hasMany",
             "entity": "BetreuungGenehmigung",
             "foreign": "betreuter"
+        },
+        "zahlungen": {
+            "type": "hasMany",
+            "entity": "BetreuungZahlung",
+            "foreign": "betreuter"
         }
     },
     "collection": {

@@ -1,0 +1,47 @@
+[
+    {
+        "label": "Overview",
+        "rows": [
+            [
+                {
+                    "name": "name"
+                }
+            ],
+            [
+                {
+                    "name": "richtung"
+                }
+            ],
+            [
+                {
+                    "name": "partner"
+                }
+            ],
+            [
+                {
+                    "name": "betrag"
+                }
+            ],
+            [
+                {
+                    "name": "turnus"
+                }
+            ],
+            [
+                {
+                    "name": "beginn"
+                }
+            ],
+            [
+                {
+                    "name": "ende"
+                }
+            ],
+            [
+                {
+                    "name": "weiterbewilligung"
+                }
+            ]
+        ]
+    }
+]

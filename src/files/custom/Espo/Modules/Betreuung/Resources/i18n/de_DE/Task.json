@@ -3,7 +3,8 @@
         "fristart": "Aufgabenart",
         "paperlessDokumentId": "paperless-Dokument (ID)",
         "betreuter": "Betreute Person",
-        "genehmigung": "Genehmigung"
+        "genehmigung": "Genehmigung",
+        "zahlung": "Zahlung"
     },
     "options": {
         "fristart": {
@@ -26,7 +27,8 @@
     },
     "links": {
         "betreuter": "Betreute Person",
-        "genehmigung": "Genehmigung"
+        "genehmigung": "Genehmigung",
+        "zahlung": "Zahlung"
     },
     "tooltips": {
         "betreuter": "Wird automatisch gesetzt: aus dem Vorgang bzw. der Person, auf die sich die Aufgabe bezieht."

@@ -560,6 +560,7 @@ class AfterInstall
 
         return [
             'Betreuer/in' => [
+                'BetreuungZahlung' => $noStream($full('team')),
                 'BetreuungGenehmigung' => $noStream($full('team')),
                 'BetreuungPosteingang' => true,
                 'BetreuungBriefvorlage' => $noStream($read('all')),
@@ -576,6 +577,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Büro/Verwaltung' => [
+                'BetreuungZahlung' => $noStream($full('all')),
                 'BetreuungGenehmigung' => $noStream($full('all')),
                 'BetreuungPosteingang' => true,
                 'BetreuungBriefvorlage' => $noStream($full('all', 'no')),
@@ -592,6 +594,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Nur lesen (Vertretung/Praktikum)' => [
+                'BetreuungZahlung' => $noStream($read('team')),
                 'BetreuungGenehmigung' => $noStream($read('team')),
                 'BetreuungPosteingang' => false,
                 'BetreuungBriefvorlage' => $noStream($read('all')),

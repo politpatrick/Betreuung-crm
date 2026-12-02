@@ -1,0 +1,21 @@
+[
+    {
+        "name": "name",
+        "link": true
+    },
+    {
+        "name": "richtung"
+    },
+    {
+        "name": "betrag"
+    },
+    {
+        "name": "turnus"
+    },
+    {
+        "name": "beginn"
+    },
+    {
+        "name": "ende"
+    }
+]

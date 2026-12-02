@@ -1,0 +1,162 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "required": true,
+            "maxLength": 150
+        },
+        "richtung": {
+            "type": "enum",
+            "options": [
+                "Einnahme",
+                "Ausgabe"
+            ],
+            "default": "Einnahme",
+            "required": true,
+            "style": {
+                "Einnahme": "success",
+                "Ausgabe": "warning"
+            },
+            "maxLength": 20
+        },
+        "partner": {
+            "type": "linkParent",
+            "entityList": [
+                "Account",
+                "Contact"
+            ]
+        },
+        "betrag": {
+            "type": "float",
+            "required": true,
+            "min": 0,
+            "decimalPlaces": 2,
+            "audited": true
+        },
+        "turnus": {
+            "type": "enum",
+            "options": [
+                "monatlich",
+                "vierteljährlich",
+                "halbjährlich",
+                "jährlich"
+            ],
+            "default": "monatlich",
+            "maxLength": 20
+        },
+        "beginn": {
+            "type": "date",
+            "required": true,
+            "audited": true
+        },
+        "ende": {
+            "type": "date",
+            "audited": true,
+            "tooltip": true
+        },
+        "weiterbewilligung": {
+            "type": "bool",
+            "tooltip": true
+        },
+        "betreuter": {
+            "type": "link",
+            "required": true
+        },
+        "vorgaenger": {
+            "type": "link",
+            "readOnly": true
+        },
+        "bescheid": {
+            "type": "link"
+        },
+        "description": {
+            "type": "text"
+        },
+        "assignedUser": {
+            "type": "link",
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        }
+    },
+    "links": {
+        "betreuter": {
+            "type": "belongsTo",
+            "entity": "Betreuter",
+            "foreign": "zahlungen"
+        },
+        "partner": {
+            "type": "belongsToParent",
+            "entityList": [
+                "Account",
+                "Contact"
+            ]
+        },
+        "vorgaenger": {
+            "type": "belongsTo",
+            "entity": "BetreuungZahlung",
+            "foreign": "nachfolger"
+        },
+        "nachfolger": {
+            "type": "hasMany",
+            "entity": "BetreuungZahlung",
+            "foreign": "vorgaenger"
+        },
+        "bescheid": {
+            "type": "belongsTo",
+            "entity": "Document"
+        },
+        "aufgaben": {
+            "type": "hasMany",
+            "entity": "Task",
+            "foreign": "zahlung"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        },
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        }
+    },
+    "collection": {
+        "orderBy": "beginn",
+        "order": "desc",
+        "textFilterFields": [
+            "name",
+            "betreuter.lastName",
+            "betreuter.firstName"
+        ]
+    }
+}

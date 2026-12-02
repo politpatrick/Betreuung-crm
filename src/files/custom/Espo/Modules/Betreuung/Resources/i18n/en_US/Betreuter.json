@@ -46,7 +46,8 @@
         "dokumente": "Dokumente",
         "abrechnungen": "Vergütungsabrechnungen",
         "aufgaben": "Aufgaben",
-        "genehmigungen": "Genehmigungen"
+        "genehmigungen": "Genehmigungen",
+        "zahlungen": "Zahlungen"
     },
     "labels": {
         "Create Betreuter": "Erstellen Betreute Person",
