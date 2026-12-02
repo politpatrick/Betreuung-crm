@@ -1,0 +1,95 @@
+<?php
+/*
+ * Testgerüst für Tests gegen die laufende EspoCRM-Instanz: alles geschieht in einer Datenbank-Transaktion, die am Ende
+ * (auch bei Abbruch) zurückgerollt wird. paperless ist innerhalb der Transaktion abgeschaltet, damit Hooks keine
+ * Tags oder Korrespondenten anlegen. Instanz: ESPO_DIR, Standard ~/Sites/espocrm.
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+use Espo\Core\Application;
+use Espo\Core\InjectableFactory;
+use Espo\ORM\Entity;
+use Espo\ORM\EntityManager;
+
+$fail = 0;
+
+function check(string $label, mixed $got, mixed $expected): void
+{
+    global $fail;
+    $ok = $got == $expected && (is_array($expected) || gettype($got) === gettype($expected) || is_numeric($got));
+    $fail += $ok ? 0 : 1;
+    printf("%s %-58s %s%s\n", $ok ? '✓' : '✗', $label, json_encode($got, JSON_UNESCAPED_UNICODE),
+        $ok ? '' : '  (erwartet ' . json_encode($expected, JSON_UNESCAPED_UNICODE) . ')');
+}
+
+function fertig(): void
+{
+    global $fail;
+    echo $fail ? "\n$fail Fehler\n" : "\nAlle Tests bestanden.\n";
+    exit($fail ? 1 : 0);
+}
+
+class EspoTest
+{
+    private bool $offen = true;
+
+    private function __construct(private Application $app) {}
+
+    public static function start(): self
+    {
+        $dir = getenv('ESPO_DIR') ?: getenv('HOME') . '/Sites/espocrm';
+        chdir($dir);
+        require_once $dir . '/bootstrap.php';
+
+        $app = new Application();
+        $app->setupSystemUser();
+        $t = new self($app);
+
+        $pdo = $t->em()->getPDO();
+        $pdo->beginTransaction();
+        $pdo->exec("UPDATE integration SET enabled = 0 WHERE id = 'Paperless'");
+        register_shutdown_function(fn () => $t->ende());
+
+        return $t;
+    }
+
+    public function em(): EntityManager
+    {
+        return $this->app->getContainer()->getByClass(EntityManager::class);
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $klasse
+     * @return T
+     */
+    public function create(string $klasse): object
+    {
+        return $this->app->getContainer()->getByClass(InjectableFactory::class)->create($klasse);
+    }
+
+    /**
+     * Betreute Person „Test …“, zuständig der erste aktive Administrator.
+     *
+     * @param array<string, mixed> $werte
+     */
+    public function person(array $werte = []): Entity
+    {
+        $admin = $this->em()->getRDBRepository('User')->where(['type' => 'admin', 'isActive' => true])->findOne();
+
+        return $this->em()->createEntity('Betreuter', $werte + [
+            'firstName' => 'Test',
+            'lastName' => 'Person',
+            'status' => 'Aktiv',
+            'assignedUserId' => $admin?->getId(),
+        ]);
+    }
+
+    public function ende(): void
+    {
+        if ($this->offen) {
+            $this->offen = false;
+            $this->em()->getPDO()->rollBack();
+        }
+    }
+}
