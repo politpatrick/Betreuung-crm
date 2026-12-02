@@ -94,5 +94,13 @@
         "listSmall": {
             "module": "Betreuung"
         }
+    },
+    "Meeting": {
+        "detail": {
+            "module": "Betreuung"
+        },
+        "detailSmall": {
+            "module": "Betreuung"
+        }
     }
 }

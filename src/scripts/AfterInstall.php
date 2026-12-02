@@ -446,6 +446,11 @@ class AfterInstall
                 ->warning('Betreuung: Personen-Tags nicht abgeglichen: ' . $e->getMessage());
         }
 
+        // „Letzter persönlicher Kontakt“ aus vorhandenen Terminen und Anrufen
+        $container->getByClass(InjectableFactory::class)
+            ->create(\Espo\Modules\Betreuung\Tools\Kontakte\LetzterKontakt::class)
+            ->alle();
+
         // Betreuungsgericht der Person = Institution des Vorgangs „Rechtliche Betreuung“
         $container->getByClass(InjectableFactory::class)
             ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\Betreuungsgericht::class)

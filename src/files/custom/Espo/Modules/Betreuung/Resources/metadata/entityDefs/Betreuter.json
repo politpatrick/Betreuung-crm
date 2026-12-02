@@ -270,6 +270,12 @@
         "diagnosen": {
             "type": "text",
             "tooltip": true
+        },
+        "letzterKontakt": {
+            "type": "date",
+            "readOnly": true,
+            "view": "betreuung:views/betreuter/fields/letzter-kontakt",
+            "tooltip": true
         }
     },
     "links": {

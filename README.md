@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.2.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.3.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.2.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.3.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -84,6 +84,14 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 
 Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
 umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).
+
+### Persönliche Kontakte
+
+Persönliche Kontakte erfasst du als **Termin** (Hausbesuch, im Büro, Klinik/Heim, Video, schriftlich – Feld
+*Kontaktart*) oder **Anruf** an der betreuten Person oder an einem ihrer Vorgänge. Zählt der Termin als stattgefunden
+(Status *Stattgefunden*), steht er im Verlauf der Person, und die Person zeigt **Letzter persönlicher Kontakt** mit
+„vor … Tagen“. Ist das bei einer aktiven Akte länger als drei Monate her (oder noch nie erfasst), steht es rot.
+Die Frist änderst du in `data/config.php` mit `'betreuungKontaktWarnungMonate' => 2`.
 
 ## Benutzer einrichten
 

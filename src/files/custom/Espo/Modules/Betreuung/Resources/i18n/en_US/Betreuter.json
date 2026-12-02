@@ -30,7 +30,8 @@
         "gdb": "GdB",
         "merkzeichen": "Merkzeichen",
         "hilfsmittel": "Hilfsmittel",
-        "diagnosen": "Diagnosen"
+        "diagnosen": "Diagnosen",
+        "letzterKontakt": "Letzter persönlicher Kontakt"
     },
     "links": {
         "meetings": "Meetings",
@@ -115,6 +116,7 @@
         "institutionen": "Organisationen, mit denen die Person zu tun hat. Einheiten und Ansprechpartner stehen in der Institution.",
         "kontakte": "Privatpersonen (Angehörige, Vermieter …). Ansprechpartner von Institutionen stehen dort.",
         "betreuungsart": "Vorläufig: Bestellung per einstweiliger Anordnung (höchstens 6 Monate, verlängerbar bis 1 Jahr, § 302 FamFG).",
-        "diagnosen": "Maßgebliche Diagnosen mit ICD-10-Kode, z. B. „F01.3 Gemischte Demenz“. Nur für das Team der Person sichtbar."
+        "diagnosen": "Maßgebliche Diagnosen mit ICD-10-Kode, z. B. „F01.3 Gemischte Demenz“. Nur für das Team der Person sichtbar.",
+        "letzterKontakt": "Jüngster stattgefundene Termin oder Anruf an der Person oder einem ihrer Vorgänge (jede Kontaktart). Rot, wenn länger her als die Warnfrist (Standard 3 Monate)."
     }
 }

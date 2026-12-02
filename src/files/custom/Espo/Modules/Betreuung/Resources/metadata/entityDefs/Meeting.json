@@ -5,6 +5,20 @@
                 "__APPEND__",
                 "Betreuter"
             ]
+        },
+        "kontaktart": {
+            "type": "enum",
+            "options": [
+                "",
+                "Hausbesuch",
+                "Im Büro",
+                "Klinik/Heim",
+                "Video",
+                "Schriftlich",
+                "Sonstiges"
+            ],
+            "maxLength": 50,
+            "erweiterbar": true
         }
     }
 }

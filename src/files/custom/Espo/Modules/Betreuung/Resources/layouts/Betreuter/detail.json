@@ -67,6 +67,12 @@
             ],
             [
                 {
+                    "name": "letzterKontakt"
+                },
+                false
+            ],
+            [
+                {
                     "name": "bestellungsdatum"
                 },
                 {

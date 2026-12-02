@@ -68,6 +68,8 @@ Fristen-Regeln PHP-Hooks.
    „Letzter persönlicher Kontakt“ mit Warnung nach einstellbarer Frist. **Jede Kontaktart setzt die Warnung zurück**
    (Entscheidung 2026-12-02), auch Telefon, Video und Schriftliches.
    *Prüfkriterium:* Jahresbericht Abschnitt 6.1 lässt sich vollständig aus der Liste füllen.
+   **Erledigt in 1.9.3:** Kontaktart am Termin, „Letzter persönlicher Kontakt“ an der Person (Termine und Anrufe an
+   Person und Vorgängen), Warnung rot nach 3 Monaten (Config). Die Liste für den Bericht kommt mit Punkt 6.
 5. **Fristen-Cockpit** (S): zuerst aus EspoCRM-Dashlets und gespeicherten Filtern zusammenstellen; eigenes Dashlet nur für
    „Personen ohne Kontakt“. Inhalt: – überfällig, nächste 14 Tage, Berichte je Person mit Status,
    Personen ohne Kontakt; Filter je Betreuer:in/Team.

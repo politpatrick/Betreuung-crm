@@ -1,0 +1,16 @@
+{
+    "fields": {
+        "kontaktart": "Kontaktart"
+    },
+    "options": {
+        "kontaktart": {
+            "": "",
+            "Hausbesuch": "Hausbesuch",
+            "Im Büro": "Im Büro",
+            "Klinik/Heim": "Klinik/Heim",
+            "Video": "Video",
+            "Schriftlich": "Schriftlich",
+            "Sonstiges": "Sonstiges"
+        }
+    }
+}
