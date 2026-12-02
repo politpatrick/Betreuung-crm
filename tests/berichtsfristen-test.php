@@ -87,5 +87,22 @@ $em->saveEntity($rl);
 $rl2 = $em->getRDBRepository('Task')->where(['betreuterId' => $q->getId(), 'fristart' => 'Rechnungslegung', 'dateEndDate' => '2028-03-15'])->findOne();
 check('Folgefrist am Vorgang', [$rl2?->get('parentType'), $rl2?->get('parentId')], ['Case', $rb->getId()]);
 
+// Überlappende Speichervorgänge: ein zweiter Datensatz-Stand ohne Merker legt nicht noch einmal an
+$r = $t->person(['lastName' => 'Parallel']);
+$veraltet = $em->getEntityById('Betreuter', $r->getId());
+$r->set('bestellungsdatum', '2026-02-01');
+$em->saveEntity($r);
+$veraltet->set(['bestellungsdatum' => '2026-02-01', 'description' => 'zweite Bearbeitung']);
+$em->saveEntity($veraltet);
+check('überlappend gespeichert: weiterhin vier', array_sum(array_map('count', $erst($offen($r->getId())) ? array_intersect_key($offen($r->getId()), $erst($offen($r->getId()))) : [])), 4);
+
+// Aufgabe mit Uhrzeit (nur dateEnd, kein dateEndDate) bekommt trotzdem ihre Folgefrist
+$mitZeit = $em->createEntity('Task', ['name' => 'Jahresbericht mit Uhrzeit', 'fristart' => 'Jahresbericht', 'status' => 'Not Started',
+    'dateEnd' => '2027-01-31 09:00:00', 'parentType' => 'Betreuter', 'parentId' => $r->getId()]);
+$mitZeit->set('status', 'Completed');
+$em->saveEntity($mitZeit);
+check('Uhrzeit: Folgefrist ein Jahr später', $em->getRDBRepository('Task')->where(['betreuterId' => $r->getId(),
+    'fristart' => 'Jahresbericht', 'dateEndDate' => '2028-01-31'])->count(), 1);
+
 $t->ende();
 fertig();

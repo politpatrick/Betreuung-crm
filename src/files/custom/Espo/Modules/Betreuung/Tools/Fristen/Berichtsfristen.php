@@ -7,6 +7,9 @@
 
 namespace Espo\Modules\Betreuung\Tools\Fristen;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Espo\Core\Utils\Config;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
@@ -29,6 +32,7 @@ class Berichtsfristen
     public function __construct(
         private EntityManager $entityManager,
         private FristRechner $rechner,
+        private Config $config,
     ) {}
 
     /**
@@ -44,16 +48,20 @@ class Berichtsfristen
             return 0;
         }
 
+        // Merker zuerst und atomar setzen (ohne Hooks): überlappende Speichervorgänge legen nicht doppelt an
+        $gesetzt = $this->entityManager->getQueryExecutor()->execute(
+            $this->entityManager->getQueryBuilder()->update()->in('Betreuter')
+                ->set(['fristenAngelegt' => true])->where(['id' => $person->getId(), 'fristenAngelegt' => false])->build()
+        )->rowCount();
+        $person->set('fristenAngelegt', true);
+
+        if ($gesetzt !== 1) {
+            return 0;
+        }
+
         foreach (self::ERSTFRISTEN as $art => $monate) {
             $this->anlegen($person, $art, $art, $this->rechner->plusMonate($bestellt, $monate));
         }
-
-        // Merker ohne erneutes Speichern (keine Hooks, keine zweite Runde)
-        $this->entityManager->getQueryExecutor()->execute(
-            $this->entityManager->getQueryBuilder()->update()->in('Betreuter')
-                ->set(['fristenAngelegt' => true])->where(['id' => $person->getId()])->build()
-        );
-        $person->set('fristenAngelegt', true);
 
         return count(self::ERSTFRISTEN);
     }
@@ -92,11 +100,13 @@ class Berichtsfristen
      */
     public function folgefrist(Entity $aufgabe): ?Entity
     {
-        if (!in_array($aufgabe->get('fristart'), self::FOLGEFRISTEN, true) || !$aufgabe->get('dateEndDate')) {
+        $datum = $this->faelligkeit($aufgabe);
+
+        if (!in_array($aufgabe->get('fristart'), self::FOLGEFRISTEN, true) || !$datum) {
             return null;
         }
 
-        $faellig = $this->rechner->plusMonate($aufgabe->get('dateEndDate'), 12);
+        $faellig = $this->rechner->plusMonate($datum, 12);
         $schonDa = $this->entityManager->getRDBRepository('Task')
             ->where([
                 'fristart' => $aufgabe->get('fristart'),
@@ -120,6 +130,21 @@ class Berichtsfristen
             'assignedUserId' => $aufgabe->get('assignedUserId'),
             'teamsIds' => $aufgabe->getLinkMultipleIdList('teams'),
         ]);
+    }
+
+    /**
+     * Fälligkeit als Datum; bei Aufgaben mit Uhrzeit (nur dateEnd, in UTC) der Tag in der Zeitzone des Büros.
+     */
+    private function faelligkeit(Entity $aufgabe): ?string
+    {
+        if ($aufgabe->get('dateEndDate')) {
+            return $aufgabe->get('dateEndDate');
+        }
+
+        $mitZeit = $aufgabe->get('dateEnd');
+
+        return $mitZeit ? (new DateTimeImmutable($mitZeit, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone($this->config->get('timeZone') ?: 'UTC'))->format('Y-m-d') : null;
     }
 
     private function anlegen(Entity $person, string $art, string $titel, string $faellig): Entity
