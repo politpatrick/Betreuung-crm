@@ -2,7 +2,8 @@
 /*
  * Testgerüst für Tests gegen die laufende EspoCRM-Instanz: alles geschieht in einer Datenbank-Transaktion, die am Ende
  * (auch bei Abbruch) zurückgerollt wird. paperless ist innerhalb der Transaktion abgeschaltet, damit Hooks keine
- * Tags oder Korrespondenten anlegen. Instanz: ESPO_DIR, Standard ~/Sites/espocrm.
+ * Tags oder Korrespondenten anlegen; verbrauchte Nummern (Aktennummer, Vorgangsnummer) werden danach zurückgesetzt.
+ * Nur die Datenbank wird zurückgerollt – Dateien oder Aufrufe anderer Dienste nicht. Instanz: ESPO_DIR, Standard ~/Sites/espocrm.
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
@@ -95,7 +96,16 @@ class EspoTest
     {
         if ($this->offen) {
             $this->offen = false;
-            $this->em()->getPDO()->rollBack();
+            $pdo = $this->em()->getPDO();
+            $pdo->rollBack();
+
+            // Ein Rollback gibt verbrauchte Zähler (Aktennummer, Vorgangsnummer) nicht zurück: auf höchste Nummer + 1
+            $tabellen = $pdo->query("SELECT TABLE_NAME FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND EXTRA LIKE '%auto_increment%'")->fetchAll(PDO::FETCH_COLUMN);
+
+            foreach ($tabellen as $tabelle) {
+                $pdo->exec("ALTER TABLE `$tabelle` AUTO_INCREMENT = 1");
+            }
         }
     }
 }
