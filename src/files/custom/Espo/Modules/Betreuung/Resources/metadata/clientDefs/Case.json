@@ -13,6 +13,10 @@
         },
         "dokumente": {
             "layout": "listSmall"
+        },
+        "genehmigungen": {
+            "layout": "listSmall",
+            "select": false
         }
     },
     "bottomPanels": {

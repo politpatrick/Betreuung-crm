@@ -104,5 +104,16 @@ $em->saveEntity($mitZeit);
 check('Uhrzeit: Folgefrist ein Jahr später', $em->getRDBRepository('Task')->where(['betreuterId' => $r->getId(),
     'fristart' => 'Jahresbericht', 'dateEndDate' => '2028-01-31'])->count(), 1);
 
+// Einwilligungsvorbehalt und vorläufige Bestellung: je eine offene Aufgabe vor dem Stichtag, eigene Aufgabenart
+$s = $t->person(['lastName' => 'Stichtage']);
+$s->set(['einwilligungsvorbehaltBis' => '2028-05-31', 'vorlaeufigBis' => '2027-02-28']);
+$em->saveEntity($s);
+$s->set('einwilligungsvorbehaltBis', '2028-08-31');
+$em->saveEntity($s);
+$o = $offen($s->getId());
+check('EV: eine Aufgabe, 3 Monate vorher, verschoben', $o['Überprüfung Einwilligungsvorbehalt'] ?? [], ['2028-05-31']);
+check('vorläufig: eine Aufgabe, 1 Monat vorher', $o['Ende vorläufige Bestellung'] ?? [], ['2027-01-28']);
+check('Überprüfung der Betreuung unberührt', $o['Überprüfung/Verlängerung'] ?? [], []);
+
 $t->ende();
 fertig();

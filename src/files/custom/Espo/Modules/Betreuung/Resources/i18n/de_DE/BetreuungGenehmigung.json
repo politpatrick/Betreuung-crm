@@ -1,0 +1,46 @@
+{
+    "fields": {
+        "name": "Name",
+        "art": "Art",
+        "status": "Status",
+        "einstweilig": "Einstweilige Anordnung",
+        "beantragtAm": "Beantragt am",
+        "erteiltAm": "Erteilt am",
+        "gueltigBis": "Gültig bis",
+        "aktenzeichen": "Aktenzeichen",
+        "betreuter": "Betreute Person",
+        "vorgang": "Vorgang",
+        "description": "Beschreibung",
+        "aufgaben": "Aufgaben"
+    },
+    "links": {
+        "betreuter": "Betreute Person",
+        "vorgang": "Vorgang",
+        "aufgaben": "Aufgaben"
+    },
+    "options": {
+        "status": {
+            "Beantragt": "Beantragt",
+            "Erteilt": "Erteilt",
+            "Abgelehnt": "Abgelehnt",
+            "Beendet": "Beendet"
+        },
+        "art": {
+            "Unterbringung (§ 1831 Abs. 1 BGB)": "Unterbringung (§ 1831 Abs. 1 BGB)",
+            "Freiheitsentziehende Maßnahme (§ 1831 Abs. 4 BGB)": "Freiheitsentziehende Maßnahme (§ 1831 Abs. 4 BGB)",
+            "Ärztliche Zwangsmaßnahme (§ 1832 BGB)": "Ärztliche Zwangsmaßnahme (§ 1832 BGB)",
+            "Gefährliche ärztliche Maßnahme (§ 1829 BGB)": "Gefährliche ärztliche Maßnahme (§ 1829 BGB)",
+            "Wohnungsaufgabe (§ 1833 BGB)": "Wohnungsaufgabe (§ 1833 BGB)",
+            "Grundstücksgeschäft (§ 1850 BGB)": "Grundstücksgeschäft (§ 1850 BGB)",
+            "Erbschaft, Ausschlagung (§ 1851 BGB)": "Erbschaft, Ausschlagung (§ 1851 BGB)",
+            "Sonstige": "Sonstige"
+        }
+    },
+    "tooltips": {
+        "einstweilig": "Genehmigung per einstweiliger Anordnung (Unterbringung höchstens 6 Wochen, verlängerbar bis 3 Monate).",
+        "gueltigBis": "Ende der Genehmigung laut Beschluss. Davor entsteht die Aufgabe „Verlängerung prüfen“ (6 Wochen, bei einstweiliger Anordnung 1 Woche vorher). Endet die Maßnahme früher: Status „Beendet“ und das Gericht unterrichten (§ 1831 Abs. 3 BGB)."
+    },
+    "labels": {
+        "Create BetreuungGenehmigung": "Genehmigung anlegen"
+    }
+}

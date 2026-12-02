@@ -13,7 +13,8 @@ use Espo\ORM\Entity;
 use Espo\ORM\Repository\Option\SaveOptions;
 
 /**
- * „Bestellt am“ gesetzt → Erstfristen; „Überprüfung spätestens bis“ geändert → Überprüfungsaufgabe.
+ * „Bestellt am“ gesetzt → Erstfristen; Stichtag (Überprüfung, Einwilligungsvorbehalt, vorläufige Bestellung) geändert →
+ * je eine Aufgabe davor.
  */
 class Berichtsfristen implements AfterSave
 {
@@ -25,8 +26,10 @@ class Berichtsfristen implements AfterSave
     {
         $this->fristen->fuerBestellung($entity);
 
-        if ($entity->isAttributeChanged('ueberpruefungBis')) {
-            $this->fristen->fuerUeberpruefung($entity);
+        foreach (array_keys(Fristen::STICHTAGE) as $feld) {
+            if ($entity->isAttributeChanged($feld)) {
+                $this->fristen->fuerStichtag($entity, $feld);
+            }
         }
     }
 }

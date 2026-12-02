@@ -1,0 +1,14 @@
+{
+    "controller": "controllers/record",
+    "iconClass": "fas fa-gavel",
+    "boolFilterList": [
+        "onlyMy"
+    ],
+    "relationshipPanels": {
+        "aufgaben": {
+            "create": false,
+            "select": false,
+            "layout": "listSmall"
+        }
+    }
+}

@@ -1,0 +1,50 @@
+[
+    {
+        "label": "Overview",
+        "rows": [
+            [
+                {
+                    "name": "art"
+                },
+                {
+                    "name": "status"
+                }
+            ],
+            [
+                {
+                    "name": "betreuter"
+                },
+                {
+                    "name": "vorgang"
+                }
+            ],
+            [
+                {
+                    "name": "beantragtAm"
+                },
+                {
+                    "name": "erteiltAm"
+                }
+            ],
+            [
+                {
+                    "name": "gueltigBis"
+                },
+                {
+                    "name": "einstweilig"
+                }
+            ],
+            [
+                {
+                    "name": "aktenzeichen"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "description"
+                }
+            ]
+        ]
+    }
+]

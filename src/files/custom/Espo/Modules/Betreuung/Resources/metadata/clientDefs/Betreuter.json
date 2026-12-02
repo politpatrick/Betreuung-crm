@@ -72,6 +72,10 @@
             "select": false,
             "layout": "listSmall",
             "rowActionsView": "views/record/row-actions/relationship-no-unlink"
+        },
+        "genehmigungen": {
+            "layout": "listSmall",
+            "select": false
         }
     },
     "detailActionList": [

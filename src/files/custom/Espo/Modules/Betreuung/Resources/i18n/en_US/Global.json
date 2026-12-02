@@ -5,7 +5,8 @@
         "BetreuungAbrechnungsvorlage": "Abrechnungsvorlage",
         "BetreuungAbrechnung": "Vergütungsabrechnung",
         "BetreuungBriefvorlage": "Briefvorlage",
-        "BetreuungEditor": "ONLYOFFICE"
+        "BetreuungEditor": "ONLYOFFICE",
+        "BetreuungGenehmigung": "Genehmigung"
     },
     "scopeNamesPlural": {
         "Betreuter": "Betreute Personen",
@@ -13,7 +14,8 @@
         "BetreuungAbrechnungsvorlage": "Abrechnungsvorlagen",
         "BetreuungAbrechnung": "Vergütungsabrechnungen",
         "BetreuungBriefvorlage": "Briefvorlagen",
-        "BetreuungEditor": "ONLYOFFICE"
+        "BetreuungEditor": "ONLYOFFICE",
+        "BetreuungGenehmigung": "Genehmigungen"
     },
     "links": {
         "cases": "Vorgänge"

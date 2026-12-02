@@ -63,7 +63,9 @@
                 {
                     "name": "betreuungsart"
                 },
-                false
+                {
+                    "name": "vorlaeufigBis"
+                }
             ],
             [
                 {
@@ -92,6 +94,12 @@
                 {
                     "name": "einwilligungsvorbehaltUmfang"
                 }
+            ],
+            [
+                {
+                    "name": "einwilligungsvorbehaltBis"
+                },
+                false
             ],
             [
                 {

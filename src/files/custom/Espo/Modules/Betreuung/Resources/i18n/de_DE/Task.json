@@ -2,7 +2,8 @@
     "fields": {
         "fristart": "Aufgabenart",
         "paperlessDokumentId": "paperless-Dokument (ID)",
-        "betreuter": "Betreute Person"
+        "betreuter": "Betreute Person",
+        "genehmigung": "Genehmigung"
     },
     "options": {
         "fristart": {
@@ -10,7 +11,7 @@
             "Antrag": "Antrag",
             "Widerspruch": "Widerspruch",
             "Klage": "Klage",
-            "Genehmigung Betreuungsgericht": "Genehmigung Betreuungsgericht",
+            "Genehmigung beantragen": "Genehmigung beantragen",
             "Schriftverkehr": "Schriftverkehr",
             "Vermögensverzeichnis": "Vermögensverzeichnis",
             "Anfangsbericht": "Anfangsbericht",
@@ -24,7 +25,8 @@
         }
     },
     "links": {
-        "betreuter": "Betreute Person"
+        "betreuter": "Betreute Person",
+        "genehmigung": "Genehmigung"
     },
     "tooltips": {
         "betreuter": "Wird automatisch gesetzt: aus dem Vorgang bzw. der Person, auf die sich die Aufgabe bezieht."

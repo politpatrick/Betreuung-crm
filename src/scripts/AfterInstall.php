@@ -414,36 +414,65 @@ class AfterInstall
             ['Case', 'vorgangsart', 'Rechtliche Betreuung'],
             ['Task', 'fristart', 'Vergütungsantrag'],
             ['Task', 'fristart', 'Zahlungseingang prüfen'],
+            ['Task', 'fristart', 'Überprüfung Einwilligungsvorbehalt'],
+            ['Task', 'fristart', 'Ende vorläufige Bestellung'],
         ];
 
-        foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Schriftverkehr'] as $art) {
+        foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung beantragen', 'Schriftverkehr'] as $art) {
             $neu[] = ['Task', 'fristart', $art];
         }
 
-        foreach ($neu as [$scope, $field, $value]) {
-            $options = $metadata->getCustom('entityDefs', $scope)?->fields?->$field?->options ?? null;
+        // Eigene Auswahllisten (custom) – einmal lesen, alle Änderungen darauf anwenden, einmal schreiben.
+        // (getCustom() sieht set() erst nach save(); mehrere set() hintereinander überschrieben sich sonst.)
+        $listen = [];
+        $liste = function (string $scope, string $field) use (&$listen, $metadata): ?array {
+            $key = "$scope.$field";
 
-            if (!is_array($options) || in_array($value, $options, true)) {
+            if (!array_key_exists($key, $listen)) {
+                $o = $metadata->getCustom('entityDefs', $scope)?->fields?->$field?->options ?? null;
+                $listen[$key] = is_array($o) ? $o : null;
+            }
+
+            return $listen[$key];
+        };
+        $setze = function (string $scope, string $field, array $options) use (&$listen): void {
+            $listen["$scope.$field"] = array_values($options);
+        };
+
+        // Aufgabenart „Genehmigung Betreuungsgericht“ heißt seit 1.9 „Genehmigung beantragen“ (Glossar: Genehmigung)
+        if (($arten = $liste('Task', 'fristart')) !== null) {
+            $setze('Task', 'fristart', array_unique(array_map(
+                fn ($o) => $o === 'Genehmigung Betreuungsgericht' ? 'Genehmigung beantragen' : $o, $arten)));
+        }
+
+        $em->getPDO()->exec("UPDATE task SET fristart = 'Genehmigung beantragen' WHERE fristart = 'Genehmigung Betreuungsgericht'");
+
+        foreach ($neu as [$scope, $field, $value]) {
+            $options = $liste($scope, $field);
+
+            if ($options === null || in_array($value, $options, true)) {
                 continue;
             }
 
             $pos = array_search('Sonstiges', $options, true);
             array_splice($options, $field === 'vorgangsart' ? 1 : ($pos === false ? count($options) : $pos), 0, [$value]);
-            $metadata->set('entityDefs', $scope, ['fields' => [$field => ['options' => $options]]]);
-            $changed = true;
+            $setze($scope, $field, $options);
         }
 
         // Vorgänge sind Themen (Aktenregister): Arbeitsschritte aus der eigenen Liste der Vorgangsarten,
         // sofern kein Vorgang sie nutzt – sie sind jetzt Aufgabenarten.
-        $vorgangsarten = $metadata->getCustom('entityDefs', 'Case')?->fields?->vorgangsart?->options ?? null;
-
-        if (is_array($vorgangsarten)) {
-            $ohne = array_values(array_filter($vorgangsarten, fn ($o) =>
-                !in_array($o, ['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Schriftverkehr'], true)
+        if (($vorgangsarten = $liste('Case', 'vorgangsart')) !== null) {
+            $setze('Case', 'vorgangsart', array_filter($vorgangsarten, fn ($o) =>
+                !in_array($o, ['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Genehmigung beantragen', 'Schriftverkehr'], true)
                 || $em->getRDBRepository('Case')->where(['vorgangsart' => $o])->count() > 0));
+        }
 
-            if ($ohne !== $vorgangsarten) {
-                $metadata->set('entityDefs', 'Case', ['fields' => ['vorgangsart' => ['options' => $ohne]]]);
+        foreach ($listen as $key => $options) {
+            [$scope, $field] = explode('.', $key);
+            $vorher = $metadata->getCustom('entityDefs', $scope)?->fields?->$field?->options ?? null;
+
+            if ($options !== null && $options !== $vorher) {
+                $metadata->set('entityDefs', $scope, ['fields' => [$field => ['options' => $options]]]);
                 $changed = true;
             }
         }
@@ -514,6 +543,7 @@ class AfterInstall
 
         return [
             'Betreuer/in' => [
+                'BetreuungGenehmigung' => $noStream($full('team')),
                 'BetreuungPosteingang' => true,
                 'BetreuungBriefvorlage' => $noStream($read('all')),
                 'BetreuungAbrechnung' => $noStream($full('team')),
@@ -529,6 +559,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Büro/Verwaltung' => [
+                'BetreuungGenehmigung' => $noStream($full('all')),
                 'BetreuungPosteingang' => true,
                 'BetreuungBriefvorlage' => $noStream($full('all', 'no')),
                 'BetreuungAbrechnung' => $noStream($full('all')),
@@ -544,6 +575,7 @@ class AfterInstall
                 'Contact' => $shared,
             ],
             'Nur lesen (Vertretung/Praktikum)' => [
+                'BetreuungGenehmigung' => $noStream($read('team')),
                 'BetreuungPosteingang' => false,
                 'BetreuungBriefvorlage' => $noStream($read('all')),
                 'BetreuungAbrechnung' => $noStream($read('team')),

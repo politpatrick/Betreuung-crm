@@ -276,6 +276,16 @@
             "readOnly": true,
             "view": "betreuung:views/betreuter/fields/letzter-kontakt",
             "tooltip": true
+        },
+        "einwilligungsvorbehaltBis": {
+            "type": "date",
+            "audited": true,
+            "tooltip": true
+        },
+        "vorlaeufigBis": {
+            "type": "date",
+            "audited": true,
+            "tooltip": true
         }
     },
     "links": {
@@ -355,6 +365,11 @@
             "entity": "Task",
             "foreign": "betreuter",
             "layoutRelationshipsDisabled": true
+        },
+        "genehmigungen": {
+            "type": "hasMany",
+            "entity": "BetreuungGenehmigung",
+            "foreign": "betreuter"
         }
     },
     "collection": {

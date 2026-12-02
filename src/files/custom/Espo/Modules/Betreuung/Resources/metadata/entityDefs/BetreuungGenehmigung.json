@@ -1,0 +1,144 @@
+{
+    "fields": {
+        "name": {
+            "type": "varchar",
+            "readOnly": true,
+            "maxLength": 255
+        },
+        "art": {
+            "type": "enum",
+            "options": [
+                "Unterbringung (§ 1831 Abs. 1 BGB)",
+                "Freiheitsentziehende Maßnahme (§ 1831 Abs. 4 BGB)",
+                "Ärztliche Zwangsmaßnahme (§ 1832 BGB)",
+                "Gefährliche ärztliche Maßnahme (§ 1829 BGB)",
+                "Wohnungsaufgabe (§ 1833 BGB)",
+                "Grundstücksgeschäft (§ 1850 BGB)",
+                "Erbschaft, Ausschlagung (§ 1851 BGB)",
+                "Sonstige"
+            ],
+            "required": true,
+            "erweiterbar": true,
+            "maxLength": 100
+        },
+        "status": {
+            "type": "enum",
+            "options": [
+                "Beantragt",
+                "Erteilt",
+                "Abgelehnt",
+                "Beendet"
+            ],
+            "default": "Beantragt",
+            "audited": true,
+            "style": {
+                "Beantragt": "warning",
+                "Erteilt": "success",
+                "Abgelehnt": "danger",
+                "Beendet": "default"
+            },
+            "maxLength": 20
+        },
+        "einstweilig": {
+            "type": "bool",
+            "tooltip": true
+        },
+        "beantragtAm": {
+            "type": "date"
+        },
+        "erteiltAm": {
+            "type": "date",
+            "audited": true
+        },
+        "gueltigBis": {
+            "type": "date",
+            "audited": true,
+            "tooltip": true
+        },
+        "aktenzeichen": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "betreuter": {
+            "type": "link",
+            "required": true
+        },
+        "vorgang": {
+            "type": "link"
+        },
+        "description": {
+            "type": "text"
+        },
+        "assignedUser": {
+            "type": "link",
+            "view": "views/fields/assigned-user"
+        },
+        "teams": {
+            "type": "linkMultiple",
+            "view": "views/fields/teams"
+        },
+        "createdAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "modifiedAt": {
+            "type": "datetime",
+            "readOnly": true
+        },
+        "createdBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        },
+        "modifiedBy": {
+            "type": "link",
+            "readOnly": true,
+            "view": "views/fields/user"
+        }
+    },
+    "links": {
+        "betreuter": {
+            "type": "belongsTo",
+            "entity": "Betreuter",
+            "foreign": "genehmigungen"
+        },
+        "vorgang": {
+            "type": "belongsTo",
+            "entity": "Case",
+            "foreign": "genehmigungen"
+        },
+        "aufgaben": {
+            "type": "hasMany",
+            "entity": "Task",
+            "foreign": "genehmigung"
+        },
+        "assignedUser": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "teams": {
+            "type": "hasMany",
+            "entity": "Team",
+            "relationName": "entityTeam",
+            "layoutRelationshipsDisabled": true
+        },
+        "createdBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        },
+        "modifiedBy": {
+            "type": "belongsTo",
+            "entity": "User"
+        }
+    },
+    "collection": {
+        "orderBy": "gueltigBis",
+        "order": "asc",
+        "textFilterFields": [
+            "name",
+            "aktenzeichen",
+            "betreuter.lastName",
+            "betreuter.firstName"
+        ]
+    }
+}

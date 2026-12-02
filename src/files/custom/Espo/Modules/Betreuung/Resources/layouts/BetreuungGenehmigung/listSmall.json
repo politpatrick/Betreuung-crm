@@ -1,0 +1,15 @@
+[
+    {
+        "name": "art",
+        "link": true
+    },
+    {
+        "name": "status"
+    },
+    {
+        "name": "erteiltAm"
+    },
+    {
+        "name": "gueltigBis"
+    }
+]

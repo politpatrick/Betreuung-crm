@@ -103,6 +103,9 @@ Fristen-Regeln PHP-Hooks.
    Aktenzeichen; Aufgabe „Verlängerung prüfen“ vor Ablauf; Hinweis auf Mitteilung bei vorzeitiger Beendigung (§ 1831 Abs. 3).
    Dazu Fristen für die Überprüfung des Einwilligungsvorbehalts und für die vorläufige Bestellung (Betreuungsart aus 6a).
    *Prüfkriterium:* Keine Genehmigung läuft ab, ohne dass vorher eine Aufgabe fällig war.
+   **Erledigt in 1.9.5:** Objekt Genehmigung (Panel an Person und Vorgang), Aufgabe „Verlängerung prüfen“, Aufgabenart
+   „Genehmigung beantragen“ (umbenannt), Stichtage für Einwilligungsvorbehalt und vorläufige Bestellung. Nebenbei behoben:
+   mehrere neue Werte in eigenen Auswahllisten überschrieben sich bei der Installation.
 8. **Betreuungsende** (M): Status „Beendet“ wird per Migration zu „Aufgehoben“ (Glossar: Aufhebung, Abgabe, Tod);
    Statuswechsel mit Datum startet je Weg passende Aufgaben Schlussbericht, Schlussrechnung,
    Herausgabe (§ 1872), letzte Vergütung, Mitteilungen (Bank, Sozialleistungsträger, Vermieter); offene Fristen anderer

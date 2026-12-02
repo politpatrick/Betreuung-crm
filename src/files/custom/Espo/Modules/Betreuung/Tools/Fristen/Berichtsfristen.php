@@ -25,6 +25,12 @@ class Berichtsfristen
     public const UEBERPRUEFUNG = 'Überprüfung/Verlängerung';
     /** Monate vor „Überprüfung spätestens bis“ */
     public const UEBERPRUEFUNG_VORLAUF = 3;
+    /** Stichtage an der Person: Feld => [Aufgabenart, Titel, Monate Vorlauf] – je eine offene Aufgabe */
+    public const STICHTAGE = [
+        'ueberpruefungBis' => [self::UEBERPRUEFUNG, 'Überprüfung/Verlängerung vorbereiten', self::UEBERPRUEFUNG_VORLAUF],
+        'einwilligungsvorbehaltBis' => ['Überprüfung Einwilligungsvorbehalt', 'Überprüfung des Einwilligungsvorbehalts vorbereiten', 3],
+        'vorlaeufigBis' => ['Ende vorläufige Bestellung', 'Vorläufige Bestellung endet – Verlängerung/endgültige Bestellung klären', 1],
+    ];
     /** Aufgabenarten, die nach Erledigung im Folgejahr wiederkehren */
     public const FOLGEFRISTEN = ['Jahresbericht', 'Rechnungslegung'];
     private const ERLEDIGT = ['Completed', 'Canceled'];
@@ -67,19 +73,20 @@ class Berichtsfristen
     }
 
     /**
-     * Eine offene Überprüfungsaufgabe vor „Überprüfung spätestens bis“: vorhandene verschieben, sonst anlegen.
+     * Eine offene Aufgabe vor einem Stichtag der Person (siehe STICHTAGE): vorhandene verschieben, sonst anlegen.
      */
-    public function fuerUeberpruefung(Entity $person): void
+    public function fuerStichtag(Entity $person, string $feld): void
     {
-        $bis = $person->get('ueberpruefungBis');
+        $bis = $person->get($feld);
 
-        if (!$bis) {
+        if (!$bis || !isset(self::STICHTAGE[$feld])) {
             return;
         }
 
-        $faellig = $this->rechner->plusMonate($bis, -self::UEBERPRUEFUNG_VORLAUF);
+        [$art, $titel, $monate] = self::STICHTAGE[$feld];
+        $faellig = $this->rechner->plusMonate($bis, -$monate);
         $offen = $this->entityManager->getRDBRepository('Task')
-            ->where(['betreuterId' => $person->getId(), 'fristart' => self::UEBERPRUEFUNG, 'status!=' => self::ERLEDIGT])
+            ->where(['betreuterId' => $person->getId(), 'fristart' => $art, 'status!=' => self::ERLEDIGT])
             ->findOne();
 
         if ($offen) {
@@ -91,7 +98,7 @@ class Berichtsfristen
             return;
         }
 
-        $this->anlegen($person, self::UEBERPRUEFUNG, 'Überprüfung/Verlängerung vorbereiten', $faellig);
+        $this->anlegen($person, $art, $titel, $faellig);
     }
 
     /**

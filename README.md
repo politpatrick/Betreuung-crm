@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.4.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.5.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.4.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.5.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -81,6 +81,9 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 - **Erstes Eintragen von „Bestellt am“:** Es entstehen vier Aufgaben: Vermögensverzeichnis (+1 Monat), Anfangsbericht (+3 Monate), Jahresbericht (+12 Monate) und Rechnungslegung (+12 Monate). Monatsenden werden gekappt: Bestellung am 31.01. ergibt den 28./29.02.
 - **„Überprüfung spätestens bis“:** Es gibt genau eine offene Aufgabe drei Monate vor diesem Datum. Ändert sich das Datum, wird sie verschoben.
 - **Jahresbericht oder Rechnungslegung erledigt:** Die Aufgabe fürs Folgejahr entsteht einmal, am selben Vorgang bzw. an der Person – auch wenn die Aufgabe wieder geöffnet und erneut erledigt wird.
+
+- **„Einwilligungsvorbehalt überprüfen bis“ / „Vorläufige Bestellung bis“:** je eine offene Aufgabe drei Monate bzw. einen Monat vorher (Aufgabenarten *Überprüfung Einwilligungsvorbehalt*, *Ende vorläufige Bestellung*).
+- **Genehmigungen** (Unterbringung, freiheitsentziehende und ärztliche Maßnahmen, Wohnungsaufgabe, Grundstücks- und Erbschaftsgeschäfte) erfasst du an der Person bzw. am Vorgang im Panel *Genehmigungen*: Art, beantragt/erteilt am, **Gültig bis**, einstweilige Anordnung, Aktenzeichen. Ist sie erteilt, entsteht die Aufgabe *Verlängerung prüfen* sechs Wochen vor Ablauf (bei einstweiliger Anordnung eine Woche); sie wandert mit, wenn sich „Gültig bis“ ändert. „Beendet“ oder „Abgelehnt“ bricht sie ab – endet eine Unterbringung vorzeitig, das Gericht unterrichten (§ 1831 Abs. 3 BGB).
 
 Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
 umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).

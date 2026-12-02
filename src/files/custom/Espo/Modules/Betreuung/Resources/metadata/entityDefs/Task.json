@@ -14,13 +14,15 @@
                 "Antrag",
                 "Widerspruch",
                 "Klage",
-                "Genehmigung Betreuungsgericht",
+                "Genehmigung beantragen",
                 "Schriftverkehr",
                 "Vermögensverzeichnis",
                 "Anfangsbericht",
                 "Jahresbericht",
                 "Rechnungslegung",
                 "Überprüfung/Verlängerung",
+                "Ende vorläufige Bestellung",
+                "Überprüfung Einwilligungsvorbehalt",
                 "Widerspruchsfrist",
                 "Klagefrist",
                 "Vergütungsantrag",
@@ -39,12 +41,21 @@
             "type": "link",
             "readOnly": true,
             "tooltip": true
+        },
+        "genehmigung": {
+            "type": "link",
+            "readOnly": true
         }
     },
     "links": {
         "betreuter": {
             "type": "belongsTo",
             "entity": "Betreuter",
+            "foreign": "aufgaben"
+        },
+        "genehmigung": {
+            "type": "belongsTo",
+            "entity": "BetreuungGenehmigung",
             "foreign": "aufgaben"
         }
     },

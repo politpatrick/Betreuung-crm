@@ -81,6 +81,11 @@
             "type": "hasMany",
             "entity": "Document",
             "foreign": "vorgang"
+        },
+        "genehmigungen": {
+            "type": "hasMany",
+            "entity": "BetreuungGenehmigung",
+            "foreign": "vorgang"
         }
     }
 }
