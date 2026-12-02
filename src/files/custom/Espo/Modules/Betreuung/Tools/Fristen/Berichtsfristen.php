@@ -31,8 +31,9 @@ class Berichtsfristen
         'einwilligungsvorbehaltBis' => ['Überprüfung Einwilligungsvorbehalt', 'Überprüfung des Einwilligungsvorbehalts vorbereiten', 3],
         'vorlaeufigBis' => ['Ende vorläufige Bestellung', 'Vorläufige Bestellung endet – Verlängerung/endgültige Bestellung klären', 1],
     ];
-    /** Aufgabenarten, die nach Erledigung im Folgejahr wiederkehren */
-    public const FOLGEFRISTEN = ['Jahresbericht', 'Rechnungslegung'];
+    /** Aufgabenarten, die nach Erledigung wiederkehren => Monate (Meldung an die Stammbehörde: Büro-Aufgabe ohne Person) */
+    public const FOLGEFRISTEN = ['Jahresbericht' => 12, 'Rechnungslegung' => 12, self::STAMMBEHOERDE => 6];
+    public const STAMMBEHOERDE = 'Meldung an die Stammbehörde';
     private const ERLEDIGT = ['Completed', 'Canceled'];
 
     public function __construct(
@@ -102,14 +103,14 @@ class Berichtsfristen
     }
 
     /**
-     * Nach Erledigung eines Jahresberichts bzw. einer Rechnungslegung die Frist ein Jahr später – einmal je Zeitraum,
+     * Nach Erledigung eines Jahresberichts, einer Rechnungslegung oder der Meldung an die Stammbehörde die nächste Frist – einmal je Zeitraum,
      * am selben Bezug (Person oder Vorgang „Rechtliche Betreuung“).
      */
     public function folgefrist(Entity $aufgabe): ?Entity
     {
         $datum = $this->faelligkeit($aufgabe);
 
-        if (!in_array($aufgabe->get('fristart'), self::FOLGEFRISTEN, true) || !$datum) {
+        if (!isset(self::FOLGEFRISTEN[$aufgabe->get('fristart')]) || !$datum) {
             return null;
         }
 
@@ -119,7 +120,7 @@ class Berichtsfristen
             return null;
         }
 
-        $faellig = $this->rechner->plusMonate($datum, 12);
+        $faellig = $this->rechner->plusMonate($datum, self::FOLGEFRISTEN[$aufgabe->get('fristart')]);
         $schonDa = $this->entityManager->getRDBRepository('Task')
             ->where([
                 'fristart' => $aufgabe->get('fristart'),

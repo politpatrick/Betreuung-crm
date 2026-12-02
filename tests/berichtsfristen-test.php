@@ -115,5 +115,13 @@ check('EV: eine Aufgabe, 3 Monate vorher, verschoben', $o['Überprüfung Einwill
 check('vorläufig: eine Aufgabe, 1 Monat vorher', $o['Ende vorläufige Bestellung'] ?? [], ['2027-01-28']);
 check('Überprüfung der Betreuung unberührt', $o['Überprüfung/Verlängerung'] ?? [], []);
 
+// Meldung an die Stammbehörde: Büro-Aufgabe ohne Person, Folgefrist nach einem halben Jahr
+$meldung = $em->createEntity('Task', ['name' => 'Meldung an die Stammbehörde', 'fristart' => 'Meldung an die Stammbehörde',
+    'status' => 'Not Started', 'dateEndDate' => '2027-01-15']);
+$meldung->set('status', 'Completed');
+$em->saveEntity($meldung);
+check('Stammbehörde: Folgefrist nach 6 Monaten', $em->getRDBRepository('Task')->where(['fristart' => 'Meldung an die Stammbehörde',
+    'dateEndDate' => '2027-07-15', 'status' => 'Not Started'])->count(), 1);
+
 $t->ende();
 fertig();

@@ -417,6 +417,7 @@ class AfterInstall
             ['Task', 'fristart', 'Überprüfung Einwilligungsvorbehalt'],
             ['Task', 'fristart', 'Ende vorläufige Bestellung'],
             ['Task', 'fristart', 'Betreuungsende'],
+            ['Task', 'fristart', 'Meldung an die Stammbehörde'],
         ];
 
         foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung beantragen', 'Schriftverkehr'] as $art) {
@@ -501,6 +502,21 @@ class AfterInstall
         } catch (\Throwable $e) {
             $container->getByClass(\Espo\Core\Utils\Log::class)
                 ->warning('Betreuung: Personen-Tags nicht abgeglichen: ' . $e->getMessage());
+        }
+
+        // Halbjährliche Meldung an die Stammbehörde (BtOG) als Büro-Aufgabe – einmal anlegen, danach Folgefristen
+        if (!$em->getRDBRepository('Task')->where(['fristart' => 'Meldung an die Stammbehörde'])->findOne()) {
+            $admin = $em->getRDBRepository('User')->where(['type' => 'admin', 'isActive' => true])->findOne();
+            $em->createEntity('Task', [
+                'name' => 'Meldung an die Stammbehörde',
+                'fristart' => 'Meldung an die Stammbehörde',
+                'status' => 'Not Started',
+                'dateEndDate' => date('n') < 7 ? date('Y') . '-07-01' : (date('Y') + 1) . '-01-01',
+                'assignedUserId' => $admin?->getId(),
+                'description' => 'Bestandsliste zum Stichtag erstellen (Betreute Personen → Bestandsliste) und mit den Angaben zum '
+                    . 'Tätigkeitsumfang an die Stammbehörde (Betreuungsbehörde) senden. Termin nach Vorgabe der Behörde anpassen; '
+                    . 'nach Erledigung entsteht die nächste Meldung ein halbes Jahr später.',
+            ]);
         }
 
         // „Letzter persönlicher Kontakt“ aus vorhandenen Terminen und Anrufen

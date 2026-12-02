@@ -28,6 +28,7 @@
                 "Vergütungsantrag",
                 "Zahlungseingang prüfen",
                 "Betreuungsende",
+                "Meldung an die Stammbehörde",
                 "Sonstiges"
             ],
             "maxLength": 100
