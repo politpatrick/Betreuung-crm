@@ -97,5 +97,19 @@
     ],
     "recordViews": {
         "detail": "betreuung:views/betreuter/record/detail"
+    },
+    "menu": {
+        "list": {
+            "buttons": [
+                {
+                    "label": "Bestandsliste",
+                    "name": "bestandsliste",
+                    "iconHtml": "<span class=\"fas fa-list-ol fa-sm\"></span>",
+                    "acl": "read",
+                    "handler": "betreuung:handlers/bestandsliste",
+                    "actionFunction": "oeffnen"
+                }
+            ]
+        }
     }
 }

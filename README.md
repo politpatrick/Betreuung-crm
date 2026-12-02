@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.5.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.6.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.5.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.6.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -87,6 +87,21 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 
 Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
 umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).
+
+### Betreuungsende
+
+Setzt du den Aktenstatus auf **Aufgehoben**, **Abgegeben** oder **Verstorben**, entsteht einmal die Abschlussliste am
+Vorgang „Rechtliche Betreuung“ (Aufgabenart *Betreuungsende*): Herausgabe von Vermögen und Unterlagen (an die Person,
+die Nachfolge bzw. die Erben), Schlussrechnung, Mitteilungen an Bank und Leistungsträger; bei Abgabe der Schlussbericht,
+beim Tod die Unterrichtung des Gerichts. Fällig ab „Betreuung/Amt endet am“ (beim Tod aus dem Sterbedatum gesetzt).
+Offene Aufgaben bleiben offen und werden in „Offene Aufgaben prüfen“ aufgelistet. Danach entstehen keine Folgefristen mehr.
+
+### Bestandslisten (Mitwirkungspflichten)
+
+In der Liste der betreuten Personen öffnet **Bestandsliste** die Übersicht der geführten Betreuungen – **zu einem
+Stichtag** (auch inzwischen beendete) oder **für einen Zeitraum** – mit Aktennummer, Aktenzeichen, Amtsgericht, Beginn
+(eigene Bestellung) und Ende, ohne Namen. *CSV speichern* oder *Drucken / PDF*. Die halbjährliche Aufgabe *Meldung an
+die Stammbehörde* erinnert daran und kehrt nach Erledigung ein halbes Jahr später wieder.
 
 ### Persönliche Kontakte
 

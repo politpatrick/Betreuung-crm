@@ -111,6 +111,7 @@ Fristen-Regeln PHP-Hooks.
    Herausgabe (§ 1872), letzte Vergütung, Mitteilungen (Bank, Sozialleistungsträger, Vermieter); offene Fristen anderer
    Art werden gemeldet statt still gelöscht; Aufbewahrungsfrist der Akte als Datum.
    *Prüfkriterium:* Beenden einer Testperson erzeugt die vollständige Abschlussliste.
+   **Erledigt in 1.9.6.** Aufbewahrungsfrist folgt mit dem Löschkonzept (14b).
 9. **Mitwirkungspflichten: Bestandslisten** (M, zusammen mit 8 – braucht das Ende-Datum je Betreuung):
    - **Stichtagsliste:** alle an einem Stichtag geführten Betreuungen (auch inzwischen beendete) mit Aktenzeichen,
      Amtsgericht und Beginn.
@@ -118,6 +119,7 @@ Fristen-Regeln PHP-Hooks.
    - Ausgabe als PDF und CSV; halbjährliche Aufgabe „Meldung an die Stammbehörde“ (BtOG).
    Grundlage: Beginn/Ende am Vorgang „Rechtliche Betreuung“ (bzw. Bestellt am / Betreuungsende).
    *Prüfkriterium:* Stichtagsliste zum 30.06. enthält eine am 15.07. beendete Betreuung, aber keine ab 01.07. begonnene.
+   **Erledigt in 1.9.6** (Knopf „Bestandsliste“ in der Personenliste; Meldung als halbjährliche Büro-Aufgabe).
 
 9a. **Vergütung: Zahlung nachhalten** (S): nach „Festgesetzt“ Aufgabe „Zahlungseingang prüfen“ (z. B. +6 Wochen),
     Status „Bezahlt“ erledigt sie. **Erledigt in 1.9.1.**

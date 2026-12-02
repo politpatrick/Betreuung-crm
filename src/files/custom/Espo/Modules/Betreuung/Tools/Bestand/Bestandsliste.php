@@ -7,6 +7,7 @@
 
 namespace Espo\Modules\Betreuung\Tools\Bestand;
 
+use Espo\Core\Acl;
 use Espo\Modules\Betreuung\Tools\Adressbuch\Organisation;
 use Espo\Modules\Betreuung\Tools\Verguetung\AbrechnungService;
 use Espo\ORM\EntityManager;
@@ -15,13 +16,15 @@ use Espo\ORM\EntityManager;
  * Bestandslisten der vom Büro geführten Betreuungen (Mitwirkungspflichten gegenüber der Stammbehörde, BtOG): zu einem
  * Stichtag oder für einen Zeitraum, mit Aktennummer, Aktenzeichen, Amtsgericht, Beginn und Ende – ohne Namen
  * (Datensparsamkeit). Beginn ist die eigene Bestellung (Vorgang „Rechtliche Betreuung“: „Eigene Bestellung ab“, sonst
- * „Betreuung wirksam seit“, sonst „Bestellt am“ der Person), Ende „Betreuung/Amt endet am“.
+ * „Betreuung wirksam seit“, sonst „Bestellt am“ der Person), Ende „Betreuung/Amt endet am“. Enthalten sind die Akten,
+ * die der Benutzer lesen darf (Büro/Verwaltung: alle).
  */
 class Bestandsliste
 {
     public function __construct(
         private EntityManager $entityManager,
         private Organisation $organisation,
+        private Acl $acl,
     ) {}
 
     /**
@@ -75,6 +78,10 @@ class Bestandsliste
         $gerichte = [];
 
         foreach ($this->entityManager->getRDBRepository('Betreuter')->find() as $p) {
+            if (!$this->acl->checkEntityRead($p)) {
+                continue;
+            }
+
             $rb = $this->entityManager->getRDBRepository('Case')
                 ->where(['betreuterId' => $p->getId(), 'vorgangsart' => AbrechnungService::VORGANGSART])
                 ->findOne();
