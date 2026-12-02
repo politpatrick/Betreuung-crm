@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.8.8.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.0.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.8.8.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.0.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -78,13 +78,12 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 
 ### Fristen-Automatik
 
-- **Erstes Eintragen von „Bestellt am“:** Es entstehen vier Aufgaben: Vermögensverzeichnis (+1 Monat), Anfangsbericht (+3 Monate), Jahresbericht (+12 Monate) und Rechnungslegung (+12 Monate).
-- **„Überprüfung spätestens bis“:** Es entsteht eine Aufgabe drei Monate vor diesem Datum.
-- **Jahresbericht oder Rechnungslegung erledigt:** Die Aufgabe fürs Folgejahr wird automatisch angelegt.
+- **Erstes Eintragen von „Bestellt am“:** Es entstehen vier Aufgaben: Vermögensverzeichnis (+1 Monat), Anfangsbericht (+3 Monate), Jahresbericht (+12 Monate) und Rechnungslegung (+12 Monate). Monatsenden werden gekappt: Bestellung am 31.01. ergibt den 28./29.02.
+- **„Überprüfung spätestens bis“:** Es gibt genau eine offene Aufgabe drei Monate vor diesem Datum. Ändert sich das Datum, wird sie verschoben.
+- **Jahresbericht oder Rechnungslegung erledigt:** Die Aufgabe fürs Folgejahr entsteht einmal, am selben Vorgang bzw. an der Person – auch wenn die Aufgabe wieder geöffnet und erneut erledigt wird.
 
-Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt. Anpassen kannst du sie unter
-**Administration → Entity Manager → Betreute Person → Formel**. Deine Änderung überschreibt dann die
-Formel aus der Erweiterung, auch bei späteren Updates. Dasselbe gilt für die Formel von *Aufgabe*.
+Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
+umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).
 
 ## Benutzer einrichten
 

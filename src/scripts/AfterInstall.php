@@ -184,6 +184,17 @@ class AfterInstall
 
         $this->createBerichtsvorlagen($entityManager);
 
+        // Seit 1.9 legt PHP die Berichtsfristen an (Tools/Fristen/Berichtsfristen). Eine eigene Formel mit dem alten
+        // Block würde Fristen doppelt anlegen – melden statt still ändern.
+        foreach (['Betreuter', 'Task'] as $scope) {
+            $eigene = 'custom/Espo/Custom/Resources/metadata/formula/' . $scope . '.json';
+
+            if (is_file($eigene) && str_contains((string) file_get_contents($eigene), '[betreuung-setup]')) {
+                $container->getByClass(\Espo\Core\Utils\Log::class)->warning("Betreuung: $eigene enthält noch die "
+                    . 'Fristen-Formel der Erweiterung; Fristen entstehen jetzt in PHP. Block dort entfernen, sonst doppelte Aufgaben.');
+            }
+        }
+
         // Abrechnungsentwürfe neu berechnen (Anschriften wie im Brief, siehe Adressbuch/Anschrift)
         try {
             $container->getByClass(InjectableFactory::class)

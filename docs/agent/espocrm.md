@@ -26,6 +26,9 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
 - In `afterSave` liefert `getFetched()` noch die alten Werte (erst danach `updateFetchedValues`).
 - Namen von `linkParent`-Feldern lädt `find()` nicht: `loadParentNameField('parent')`.
 - Hook-Reihenfolge über `public static int $order` (kleiner = früher).
+- Fristen/Aufgaben nie in Formeln (ADR 0009): Regeln in `Tools/Fristen`, Hooks rufen sie auf; Tests mit
+  `tests/lib/espo-test.php` (Transaktion, zurückgerollt, paperless aus). Entfernte Dateien eines Pakets löscht die
+  Installation der neuen Version selbst.
 - Dienste: `getByClass(InjectableFactory::class)->create(Klasse::class)`; ACL-Manager über `$container->get('aclManager')`;
   `LayoutProvider` per `create`, nicht `getByClass`.
 - Datenbank-Zugang für Prüfungen: Passwort aus `data/config-internal.php`, Tabellen in snake_case (`` `case` `` quoten).

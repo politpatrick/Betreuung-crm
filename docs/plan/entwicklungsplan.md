@@ -58,6 +58,8 @@ Fristen-Regeln PHP-Hooks.
 3. **Testdaten sauber** (S): Hilfsfunktion für Testskripte, die Institutionen/Kontakte samt paperless-Korrespondent
    entfernt; Prüfung „Korrespondenten ohne Gegenstück“ als Admin-Aktion.
    *Prüfkriterium:* nach jedem Test 0 Reste in EspoCRM und paperless.
+   **Stand 2026-12-02:** gelöst durch das Testgerüst `tests/lib/espo-test.php` (Transaktion, zurückgerollt, paperless aus);
+   eine Admin-Prüfung „Korrespondenten ohne Gegenstück“ nur bei Bedarf.
 
 ### Phase 2 – größter Alltagsnutzen
 
@@ -149,6 +151,7 @@ statt Eigenbau; Kategorien/Kontierung dort, Übergabe als CSV/CAMT. Vorher prüf
 
 15. **Berichtsfristen in PHP + Testgerüst** (M) – **vor Phase 2/3**, weil Kontaktwarnung, Genehmigungen, Betreuungsende
     und Stammbehörde neue Fristen anlegen. Detailplan: [`2026-12-02-berichtsfristen-in-php.md`](2026-12-02-berichtsfristen-in-php.md).
+    **Erledigt in 1.9.0** (ADR 0009).
 16. **Posteingang aufteilen** (M): `Posteingang\Service` nach Zweck schneiden (siehe 3.2), `posteingang.js` in Teilansichten.
 17. **Kompatibilität EspoCRM 10** (S): installiert ist 10.1.4, das README nennt „getestet mit 9.3.11“ – Abgleich und
     README nachziehen.
