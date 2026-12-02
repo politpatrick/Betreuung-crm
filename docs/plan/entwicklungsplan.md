@@ -49,6 +49,9 @@ Fristen-Regeln PHP-Hooks.
 1. **Sicherung** (M): Skript `tools/sicherung.sh` – EspoCRM-Datenbank, `data/upload`, paperless-Export
    (`document_exporter`), ONLYOFFICE nicht nötig; täglich per launchd, Aufbewahrung 30 Tage, Wiederherstellung dokumentiert.
    *Prüfkriterium:* Wiederherstellung auf frischer Testinstanz ergibt dieselben Personen, Dokumente und PDFs.
+   **Stand 2026-12-02:** `tools/sicherung.sh` mit `--pruefen` (Prüf-Datenbank, Anhangsdateien, paperless-Zählung) und
+   täglich per launchd eingerichtet. Offen: externes Ziel (vorerst `~/Betreuung-Sicherung` auf derselben Platte) und
+   eine vollständige Wiederherstellung von paperless in eine leere Instanz (`document_importer`).
 2. **Zugang absichern** (S, nur Einstellungen): 2-Faktor-Anmeldung (TOTP, in EspoCRM eingebaut) für alle, strenger ACL-Modus, Rollen um
    die übrigen Bereiche ergänzt; paperless-Konten mit Besitzerrechten oder nur für Vollzugriff.
    *Prüfkriterium:* Rolle „Nur lesen“ sieht keine fremden Teams, Anmeldung ohne zweiten Faktor scheitert.

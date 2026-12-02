@@ -96,6 +96,43 @@ Die Rollen regeln die Bereiche der Erweiterung. Für den Echtbetrieb solltest du
 Administration → Einstellungen den **strengen ACL-Modus** einschalten und die Rollen um die übrigen
 Bereiche ergänzen. Sonst haben nicht geregelte Bereiche (z. B. Leads) vollen Zugriff.
 
+## Sichern und Wiederherstellen
+
+`bash tools/sicherung.sh` sichert in einen Ordner mit Datum unter `~/Betreuung-Sicherung` (anderes Ziel:
+`SICHERUNG_ZIEL=/Volumes/Sicherung bash tools/sicherung.sh`). Am besten liegt das Ziel auf einem externen Laufwerk oder NAS.
+
+| Datei | Inhalt |
+|---|---|
+| `espocrm.sql.gz` | EspoCRM-Datenbank |
+| `espocrm-dateien.tar.gz` | Anhänge (`data/upload`), eigene Anpassungen (`custom`, `client/custom`), Konfiguration |
+| `paperless.zip` | paperless-Export: Originale, Archiv-PDFs, Tags, Korrespondenten, Einstellungen, Papierkorb |
+| `dienste.env` | Zugangsdaten und Geheimnisse der Dienste |
+
+Die Sicherung enthält Gesundheitsdaten und Passwörter. Bewahre sie verschlüsselt auf (z. B. verschlüsseltes
+APFS-Laufwerk).
+
+- **Prüfen:** `bash tools/sicherung.sh --pruefen` spielt die neueste Sicherung in eine Prüf-Datenbank ein, vergleicht
+  die Zahl der Personen, Vorgänge, Aufgaben, Dokumente und Abrechnungen, prüft jede Anhangsdatei und zählt die
+  paperless-Dokumente.
+- **Täglich:** `bash tools/sicherung.sh --einrichten` (12:30, nachgeholt nach dem Ruhezustand; ältere Sicherungen als
+  30 Tage werden gelöscht). Abschalten mit `--entfernen`.
+
+**Wiederherstellen** (EspoCRM und Dienste installiert, Dienste laufen):
+
+```bash
+S=~/Betreuung-Sicherung/2026-12-02_1303          # gewünschte Sicherung
+gunzip -c $S/espocrm.sql.gz | mariadb espocrm      # Datenbank (vorher leer anlegen)
+tar -xzf $S/espocrm-dateien.tar.gz -C ~/Sites/espocrm
+cp $S/dienste.env ~/Library/Application\ Support/Betreuung/dienste.env
+unzip $S/paperless.zip -d /tmp/paperless-import
+docker compose -f tools/dienste/compose.yaml --env-file ~/Library/Application\ Support/Betreuung/dienste.env \
+    cp /tmp/paperless-import/. paperless:/usr/src/paperless/export/
+docker compose -f tools/dienste/compose.yaml --env-file ~/Library/Application\ Support/Betreuung/dienste.env \
+    exec paperless document_importer /usr/src/paperless/export
+```
+
+`document_importer` braucht eine leere paperless-Instanz. Danach in EspoCRM unter Administration → Cache leeren.
+
 ## Deinstallieren
 
 Unter **Administration → Erweiterungen → Betreuung → Deinstallieren**. Dabei verschwinden Felder, Formeln und Layouts aus der Oberfläche.
