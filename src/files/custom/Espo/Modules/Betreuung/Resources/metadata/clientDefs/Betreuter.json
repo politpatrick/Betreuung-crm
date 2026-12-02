@@ -116,5 +116,48 @@
                 }
             ]
         }
-    }
+    },
+    "betreuungReiter": [
+        {
+            "name": "uebersicht",
+            "label": "Übersicht",
+            "panels": [
+                "fristen"
+            ]
+        },
+        {
+            "name": "akte",
+            "label": "Akte",
+            "panels": [
+                "vorgaenge",
+                "schriftstuecke",
+                "dokumente",
+                "aufgaben"
+            ]
+        },
+        {
+            "name": "adressbuch",
+            "label": "Adressbuch",
+            "panels": [
+                "institutionen",
+                "kontakte",
+                "betreuungsgericht"
+            ]
+        },
+        {
+            "name": "finanzen",
+            "label": "Finanzen",
+            "panels": [
+                "zahlungen",
+                "abrechnungen"
+            ]
+        },
+        {
+            "name": "gericht",
+            "label": "Gericht",
+            "panels": [
+                "genehmigungen"
+            ]
+        }
+    ]
 }

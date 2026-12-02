@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.7.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.8.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.7.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.8.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -87,6 +87,13 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 
 Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
 umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).
+
+### Reiter an der betreuten Person
+
+Unter den Personendaten sind die Panels auf Reiter verteilt: **Übersicht** (offene Aufgaben), **Akte** (Vorgänge,
+Schriftstücke, Dokumente), **Adressbuch** (Institutionen, Kontaktpersonen), **Finanzen** (Zahlungen, Abrechnungen) und
+**Gericht** (Genehmigungen); weitere Panels unter „Weitere“. Der zuletzt gewählte Reiter bleibt beim Zurückkehren
+erhalten. In **Panels anordnen** legst du je Panel selbst fest, in welchem Reiter es steht.
 
 ### Regelmäßige Zahlungen
 

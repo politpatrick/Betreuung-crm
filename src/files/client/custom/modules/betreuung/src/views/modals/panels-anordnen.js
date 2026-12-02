@@ -3,7 +3,8 @@
  * Copyright (c) 2026 Patrick
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * „Panels anordnen“: Haupt- und Seitenspalte, Reihenfolge (Pfeile), Spalte wechseln, Sichtbarkeit (Häkchen),
+ * „Panels anordnen“: Haupt- und Seitenspalte, Reihenfolge (Pfeile), Spalte wechseln, Sichtbarkeit (Häkchen), Reiter je
+ * Panel der Hauptspalte (wo der Bereich Reiter hat),
  * für den angemeldeten Benutzer und diesen Bereich. „Zurücksetzen“ stellt die Anordnung des Büros wieder her.
  */
 define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (ModalView) {
@@ -17,7 +18,7 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
 
         templateContent = `
             <p class="text-muted">Gilt nur für dich, für alle Einträge dieses Bereichs und auf allen Geräten.
-                Häkchen entfernen blendet ein Panel aus.</p>
+                Häkchen entfernen blendet ein Panel aus; die Auswahl rechts legt den Reiter fest.</p>
             <div class="row">
                 <div class="col-sm-6"><h5>Hauptspalte</h5><ul class="list-group bt-panels" data-spalte="haupt"></ul></div>
                 <div class="col-sm-6"><h5>Seitenspalte</h5><ul class="list-group bt-panels" data-spalte="seite"></ul></div>
@@ -26,6 +27,7 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
         setup() {
             this.headerText = 'Panels anordnen';
             this.className = 'dialog dialog-record';
+            this.reiter = this.options.uebersicht.reiter;
             this.spalten = {
                 haupt: this.options.uebersicht.haupt.map(p => ({...p})),
                 seite: this.options.uebersicht.seite.map(p => ({...p})),
@@ -52,6 +54,9 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
                         style="display:flex; align-items:center; gap:6px; padding:6px 10px">
                         <label style="flex:1; margin:0; font-weight:normal">
                             <input type="checkbox" data-aktion="sichtbar" ${p.hidden ? '' : 'checked'}> ${esc(p.label)}</label>
+                        ${spalte === 'haupt' && this.reiter ? `<select class="form-control input-sm" data-aktion="reiter"
+                            style="width:auto" title="Reiter" aria-label="Reiter für ${esc(p.label)}">${this.reiter.map(r =>
+                            `<option value="${esc(r.name)}"${r.name === p.reiter ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>` : ''}
                         <button type="button" class="btn btn-default btn-sm" data-aktion="hoch" ${i === 0 ? 'disabled' : ''}
                             title="Nach oben" aria-label="${esc(p.label)} nach oben"><span class="fas fa-arrow-up"></span></button>
                         <button type="button" class="btn btn-default btn-sm" data-aktion="runter" ${i === liste.length - 1 ? 'disabled' : ''}
@@ -62,7 +67,7 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
                     </li>`).join('') : '<li class="list-group-item text-muted">keine Panels</li>');
 
                 $ul.find('[data-aktion]').on('click change', e => {
-                    if (e.type === 'click' && e.currentTarget.dataset.aktion === 'sichtbar') {
+                    if (e.type === 'click' && ['sichtbar', 'reiter'].includes(e.currentTarget.dataset.aktion)) {
                         return;
                     }
 
@@ -82,6 +87,10 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
             switch (el.dataset.aktion) {
                 case 'sichtbar':
                     p.hidden = !el.checked;
+
+                    return;
+                case 'reiter':
+                    p.reiter = el.value;
 
                     return;
                 case 'hoch':
@@ -125,6 +134,7 @@ define('betreuung:views/modals/panels-anordnen', ['views/modal'], function (Moda
                 haupt: this.spalten.haupt.map(p => p.name),
                 seite: this.spalten.seite.map(p => p.name),
                 hidden: alle.filter(p => p.hidden).map(p => p.name),
+                ...(this.reiter ? {reiter: Object.fromEntries(this.spalten.haupt.map(p => [p.name, p.reiter || 'weitere']))} : {}),
             });
         }
 

@@ -34,6 +34,8 @@ Gesammelt aus der Zusammenarbeit; beim Bauen neuer Masken gilt alles hier. Neue 
 
 - **Beide Spalten nutzbar**, Anordnung je Benutzer und Maskenart über „Panels anordnen“ (Person, Vorgang, Institution,
   Kontakt); neue Panels müssen darin auftauchen.
+- **Thematische Reiter** für die unteren Panels (Person: Übersicht · Akte · Adressbuch · Finanzen · Gericht); neue Panels
+  in `clientDefs.<Entität>.betreuungReiter` einem Reiter zuordnen, sonst landen sie unter „Weitere“.
 - **Person**: Institutionen = Organisationen, Kontaktpersonen = Privatpersonen; „Offene Aufgaben“ (eigene und die ihrer
   Vorgänge, nach Fälligkeit, Überfälliges rot); Aufgaben-Panel ebenso nach Fälligkeit.
 - **Institution**: Ansprechpartner, Organisationseinheiten, Betreute Personen, Vorgänge, Aufgaben, Dokumente – eine

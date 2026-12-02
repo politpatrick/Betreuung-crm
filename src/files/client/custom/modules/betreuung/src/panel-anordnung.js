@@ -7,6 +7,10 @@
  * Preferences.betreuungPanels = {Entität: {haupt: [Namen], seite: [Namen], hidden: [Namen]}}.
  * Haupt- und Seitenspalte wenden sie je für sich an: Panels der anderen Spalte und ausgeblendete entfernen,
  * hierher verschobene ergänzen, sortieren. Das Panel „default“ (Zuständig, Teams) bleibt oben in der Seite.
+ *
+ * Reiter (Hauptspalte): Bereiche mit clientDefs.<Entität>.betreuungReiter verteilen die unteren Panels auf thematische
+ * Reiter (EspoCRM-Reiter der Panels); je Benutzer änderbar ({…, reiter: {Panel: Reitername}}). Panels ohne Zuordnung
+ * kommen in „Weitere“. Der zuletzt gewählte Reiter bleibt in der Sitzung erhalten.
  */
 define('betreuung:panel-anordnung', [], function () {
 
@@ -20,7 +24,7 @@ define('betreuung:panel-anordnung', [], function () {
         }
 
         // Format bis 1.7.3: {order, hidden} betraf nur die Hauptspalte
-        return {haupt: k.haupt || k.order || null, seite: k.seite || null, hidden: k.hidden || []};
+        return {haupt: k.haupt || k.order || null, seite: k.seite || null, hidden: k.hidden || [], reiter: k.reiter || {}};
     };
 
     const bezeichnung = (view, p) => p.label
@@ -64,7 +68,61 @@ define('betreuung:panel-anordnung', [], function () {
         return def;
     };
 
+    const WEITERE = {name: 'weitere', label: 'Weitere', panels: []};
+    const reiterDefs = view => view.getMetadata().get(['clientDefs', view.scope, 'betreuungReiter']) || null;
+
+    /** Reiter je Panel: eigene Zuordnung, sonst Standard des Bereichs, sonst „Weitere“. */
+    const reiterVon = (defs, k, name) => (k && k.reiter && k.reiter[name])
+        || (defs.find(r => r.panels.includes(name)) || WEITERE).name;
+
+    const speicherSchluessel = view => 'betreuungReiter.' + view.scope;
+
+    /** Panels der Hauptspalte auf Reiter verteilen (Reihenfolge innerhalb eines Reiters bleibt). */
+    const reiterZuordnen = (view, k) => {
+        const defs = reiterDefs(view);
+
+        if (!defs || !view.panelList.length) {
+            return;
+        }
+
+        const name = p => reiterVon(defs, k, p.name);
+        const genutzt = view.panelList.some(p => !defs.some(r => r.name === name(p)));
+        const reiter = genutzt ? [...defs, WEITERE] : defs;
+        const nr = p => Math.max(0, reiter.findIndex(r => r.name === name(p)));
+        const stelle = new Map(view.panelList.map((p, i) => [p.name, i]));
+
+        view.panelList.sort((a, b) => nr(a) - nr(b) || stelle.get(a.name) - stelle.get(b.name));
+        view.panelList.forEach(p => {
+            p.tabNumber = nr(p);
+            p.isTabsBeginning = false;
+            p.sticked = false;
+        });
+
+        const sichtbar = t => view.panelList.some(p => p.tabNumber === t && !p.hidden);
+        let gemerkt = null;
+
+        try {
+            gemerkt = parseInt(sessionStorage.getItem(speicherSchluessel(view)), 10);
+        } catch (e) {}
+
+        const aktuell = Number.isInteger(gemerkt) && sichtbar(gemerkt) ? gemerkt
+            : Math.max(0, reiter.findIndex((r, t) => sichtbar(t)));
+
+        view.panelList[0].isTabsBeginning = true;
+        view.panelList.forEach(p => p.tabHidden = p.tabNumber !== aktuell);
+        view.hasTabs = true;
+        view.currentTab = aktuell;
+        view.tabDataList = reiter.map((r, i) => ({index: i, label: r.label}));
+    };
+
     return {
+        /** Gewählten Reiter für die Sitzung merken (aus selectTab der Hauptspalte). */
+        reiterMerken(view, nummer) {
+            try {
+                sessionStorage.setItem(speicherSchluessel(view), String(nummer));
+            } catch (e) {}
+        },
+
         /**
          * In setupPanelsFinal() einer Spalte aufrufen ('haupt' = untere Panels, 'seite' = Seitenspalte).
          */
@@ -76,6 +134,8 @@ define('betreuung:panel-anordnung', [], function () {
             const k = konfig(view);
 
             if (!k) {
+                spalte === 'haupt' && reiterZuordnen(view, null);
+
                 return;
             }
 
@@ -101,6 +161,8 @@ define('betreuung:panel-anordnung', [], function () {
 
                 view.panelList.sort((a, b) => rang(a.name) - rang(b.name));
             }
+
+            spalte === 'haupt' && reiterZuordnen(view, k);
         },
 
         /**
@@ -128,9 +190,12 @@ define('betreuung:panel-anordnung', [], function () {
 
             const h = spalte(k.haupt, bueroHaupt, k.seite);
             const s = spalte(k.seite, bueroSeite, k.haupt).filter(n => !h.includes(n));
-            const eintrag = n => ({name: n, label: label[n], hidden: k.hidden.includes(n)});
+            const defs = reiterDefs(haupt);
+            const roh = (haupt.getPreferences().get('betreuungPanels') || {})[haupt.scope] || {};
+            const eintrag = n => ({name: n, label: label[n], hidden: k.hidden.includes(n),
+                reiter: defs ? reiterVon(defs, roh, n) : null});
 
-            return {haupt: h.map(eintrag), seite: s.map(eintrag)};
+            return {haupt: h.map(eintrag), seite: s.map(eintrag), reiter: defs ? [...defs, WEITERE] : null};
         },
     };
 });
