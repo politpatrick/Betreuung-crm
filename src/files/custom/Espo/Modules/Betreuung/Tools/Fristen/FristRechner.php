@@ -37,7 +37,7 @@ class FristRechner
         $bescheid = new DateTimeImmutable(substr($bescheidDatum, 0, 10));
         $bekanntgabe = $bescheid->modify('+' . self::BEKANNTGABE_TAGE . ' days');
 
-        $ende = $this->addMonthClamped($bekanntgabe);
+        $ende = $this->addMonthsClamped($bekanntgabe);
         $verschoben = null;
 
         while (!$this->isWerktag($ende)) {
@@ -99,14 +99,22 @@ class FristRechner
     }
 
     /**
-     * Same day number one month later; if that month is shorter, its last day.
+     * Datum (Y-m-d) plus bzw. minus Monate; gleicher Tag, in kürzeren Monaten der letzte (31.01. + 1 Monat = 28./29.02.).
      */
-    private function addMonthClamped(DateTimeImmutable $date): DateTimeImmutable
+    public function plusMonate(string $datum, int $monate): string
     {
-        $firstOfNext = $date->modify('first day of next month');
-        $day = min((int) $date->format('j'), (int) $firstOfNext->format('t'));
+        return $this->addMonthsClamped(new DateTimeImmutable($datum), $monate)->format('Y-m-d');
+    }
 
-        return $firstOfNext->setDate((int) $firstOfNext->format('Y'), (int) $firstOfNext->format('n'), $day);
+    /**
+     * Same day number $months later (or earlier); if that month is shorter, its last day.
+     */
+    private function addMonthsClamped(DateTimeImmutable $date, int $months = 1): DateTimeImmutable
+    {
+        $first = $date->modify('first day of this month')->modify(sprintf('%+d months', $months));
+        $day = min((int) $date->format('j'), (int) $first->format('t'));
+
+        return $first->setDate((int) $first->format('Y'), (int) $first->format('n'), $day);
     }
 
     private function reason(DateTimeImmutable $date): string

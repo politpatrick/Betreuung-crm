@@ -46,5 +46,14 @@ foreach ([
     printf("%s Feiertag %s: %s\n", $ok ? '✓' : '✗', $date, var_export($got, true));
 }
 
+// Monatsrechnung mit Monatsende-Kappung (Berichtsfristen)
+foreach ([['2026-01-31', 1, '2026-02-28'], ['2028-01-31', 1, '2028-02-29'], ['2026-03-31', -1, '2026-02-28'],
+          ['2026-05-15', 12, '2027-05-15'], ['2031-06-10', -3, '2031-03-10']] as [$von, $monate, $soll]) {
+    $got = $r->plusMonate($von, $monate);
+    $ok = $got === $soll;
+    $fail += $ok ? 0 : 1;
+    printf("%s plusMonate(%s, %d): %s%s\n", $ok ? '✓' : '✗', $von, $monate, $got, $ok ? '' : " (erwartet $soll)");
+}
+
 echo $fail ? "\n$fail Fehler\n" : "\nAlle Tests bestanden.\n";
 exit($fail ? 1 : 0);
