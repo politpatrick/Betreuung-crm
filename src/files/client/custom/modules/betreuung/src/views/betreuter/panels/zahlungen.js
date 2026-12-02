@@ -17,10 +17,12 @@ define('betreuung:views/betreuter/panels/zahlungen', ['views/record/panels/botto
     return class extends BottomPanel {
 
         templateContent = `
-            <div class="bt-zahl-kopf" style="margin-bottom: 8px">
-                <label class="small" style="font-weight: normal">Stichtag
+            <div class="bt-zahl-kopf" style="margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+                <button type="button" class="btn btn-default btn-sm hidden" data-name="neu">
+                    <span class="fas fa-plus"></span> Zahlung anlegen</button>
+                <label class="small" style="font-weight: normal; margin: 0">Stichtag
                     <input type="date" class="form-control input-sm" name="stichtag" style="display: inline-block; width: auto"></label>
-                <label class="small" style="font-weight: normal; margin-left: 12px"><input type="checkbox" name="alle"> alle Zahlungen</label>
+                <label class="small" style="font-weight: normal; margin: 0"><input type="checkbox" name="alle"> alle Zahlungen</label>
             </div>
             <div class="bt-zahl"><span class="text-muted">Lade …</span></div>
             <style>.bt-zahl table { margin-bottom: 8px; } .bt-zahl .bt-betrag { text-align: right; white-space: nowrap; }
@@ -33,13 +35,11 @@ define('betreuung:views/betreuter/panels/zahlungen', ['views/record/panels/botto
             this.buttonList = [
                 {action: 'refresh', title: 'Aktualisieren', iconHtml: '<span class="fas fa-sync-alt"></span>'},
             ];
-
-            if (this.getAcl().check('BetreuungZahlung', 'create')) {
-                this.buttonList.unshift({action: 'neu', title: 'Zahlung anlegen', iconHtml: '<span class="fas fa-plus"></span>'});
-            }
         }
 
         afterRender() {
+            this.$el.find('[data-name="neu"]').toggleClass('hidden', !this.getAcl().check('BetreuungZahlung', 'create'))
+                .on('click', () => this.actionNeu());
             this.$el.find('[name="stichtag"]').val(this.stichtag).on('change', e => { this.stichtag = e.currentTarget.value || heute(); this.laden(); });
             this.$el.find('[name="alle"]').prop('checked', this.alle).on('change', e => { this.alle = e.currentTarget.checked; this.laden(); });
             this.laden();
