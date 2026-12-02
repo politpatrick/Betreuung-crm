@@ -386,6 +386,7 @@ class AfterInstall
         $neu = [
             ['Case', 'vorgangsart', 'Rechtliche Betreuung'],
             ['Task', 'fristart', 'Vergütungsantrag'],
+            ['Task', 'fristart', 'Zahlungseingang prüfen'],
         ];
 
         foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung Betreuungsgericht', 'Schriftverkehr'] as $art) {

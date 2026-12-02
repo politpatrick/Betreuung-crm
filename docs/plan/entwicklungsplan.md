@@ -107,7 +107,7 @@ Fristen-Regeln PHP-Hooks.
    *Prüfkriterium:* Liste stimmt mit „aktiv“ geführten Personen überein.
 
 9a. **Vergütung: Zahlung nachhalten** (S): nach „Festgesetzt“ Aufgabe „Zahlungseingang prüfen“ (z. B. +6 Wochen),
-    Status „Bezahlt“ erledigt sie.
+    Status „Bezahlt“ erledigt sie. **Erledigt in 1.9.1.**
 
 ### Phase 4 – Vermögenssorge
 

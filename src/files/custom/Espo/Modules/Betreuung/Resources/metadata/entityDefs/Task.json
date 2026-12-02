@@ -24,6 +24,7 @@
                 "Widerspruchsfrist",
                 "Klagefrist",
                 "Vergütungsantrag",
+                "Zahlungseingang prüfen",
                 "Sonstiges"
             ],
             "maxLength": 100

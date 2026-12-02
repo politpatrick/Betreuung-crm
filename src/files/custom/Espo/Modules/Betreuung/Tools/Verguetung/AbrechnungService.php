@@ -25,6 +25,9 @@ class AbrechnungService
     public const ENTITY = 'BetreuungAbrechnung';
     public const VORLAGE = 'BetreuungAbrechnungsvorlage';
     public const FRISTART = 'Vergütungsantrag';
+    public const FRISTART_ZAHLUNG = 'Zahlungseingang prüfen';
+    /** Wochen nach der Festsetzung, bis der Zahlungseingang geprüft wird */
+    public const ZAHLUNG_WOCHEN = 6;
 
     /** Vorlagenfeld → Schlüssel im Rechner */
     public const PAUSCHALEN_FELDER = [
@@ -329,6 +332,36 @@ class AbrechnungService
     /**
      * @return ?array{monatVon: int, monatBis: int, von: string, bis: string}
      */
+    /**
+     * Festgesetzt → Aufgabe „Zahlungseingang prüfen“ (einmal je Abrechnung); bezahlt oder abgelehnt → erledigt.
+     */
+    public function zahlungNachhalten(Entity $abrechnung): void
+    {
+        $name = self::FRISTART_ZAHLUNG . ' – ' . $abrechnung->get('name');
+        $repo = $this->entityManager->getRDBRepository('Task');
+        $bezug = ['parentType' => 'Case', 'parentId' => $abrechnung->get('vorgangId'), 'fristart' => self::FRISTART_ZAHLUNG, 'name' => $name];
+        $status = $abrechnung->get('status');
+
+        if ($status === 'Festgesetzt' && !$repo->where($bezug)->findOne()) {
+            $ab = $abrechnung->get('festgesetztAm') ?: date('Y-m-d');
+            $this->entityManager->createEntity('Task', $bezug + [
+                'status' => 'Not Started',
+                'dateEndDate' => date('Y-m-d', strtotime($ab . ' +' . self::ZAHLUNG_WOCHEN . ' weeks')),
+                'assignedUserId' => $abrechnung->get('assignedUserId'),
+                'teamsIds' => $abrechnung->getLinkMultipleIdList('teams'),
+                'description' => 'Festgesetzt am ' . $this->fmt($ab) . ': ' . number_format((float) $abrechnung->get('summe'), 2, ',', '.')
+                    . ' €. Zahlungseingang auf dem Konto prüfen; bei Eingang die Abrechnung auf „Bezahlt“ setzen.',
+            ]);
+        }
+
+        if (in_array($status, ['Bezahlt', 'Abgelehnt'], true)) {
+            foreach ($repo->where($bezug + ['status!=' => ['Completed', 'Canceled']])->find() as $task) {
+                $task->set('status', 'Completed');
+                $this->entityManager->saveEntity($task);
+            }
+        }
+    }
+
     public function naechsterZeitraum(Entity $case, Entity $vorlage): ?array
     {
         return $this->offeneZeitraeume($case, $vorlage, '9999-12-31')[0] ?? null;

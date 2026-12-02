@@ -44,6 +44,7 @@ class Berechnen implements BeforeSave, AfterSave
     {
         if ($entity->isAttributeChanged('status')) {
             $this->service->erledigeAufgaben($entity);
+            $this->service->zahlungNachhalten($entity);
         }
     }
 }

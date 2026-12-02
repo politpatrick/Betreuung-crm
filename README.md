@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.0.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.1.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.0.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.1.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -221,6 +221,9 @@ nicht berechnet.
 *Vergütung abrechnen …* (Aufgabenart *Vergütungsantrag*) am Vorgang an. Die Aufgabe nennt das Datum, an dem der
 Anspruch erlischt (15 Monate nach Monatsende, § 15 Abs. 3 VBVG; bei Ehrenamtlichen 30.06. des Folgejahres,
 § 1878 Abs. 4 BGB). Zwei Monate vorher wird sie dringend. Wird die Abrechnung beantragt, ist die Aufgabe erledigt.
+
+**Zahlung.** Mit Status *Festgesetzt* (Datum unter *Festgesetzt am*) entsteht am Vorgang die Aufgabe
+*Zahlungseingang prüfen* sechs Wochen später. Setzt du die Abrechnung auf *Bezahlt* oder *Abgelehnt*, ist sie erledigt.
 
 **Ändert sich das Gesetz:** neue Vorlage mit neuen Beträgen und *Gültig ab* anlegen, bei der alten *Gültig bis*
 setzen und am Vorgang die neue Vorlage wählen. Bereits beantragte Abrechnungen bleiben unverändert.

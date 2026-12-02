@@ -43,6 +43,12 @@ class EspoTest
 
         $app = new Application();
         $app->setupSystemUser();
+
+        // EspoCRM fängt Fehler ab und schreibt sie nur ins Log – im Test sichtbar machen
+        set_exception_handler(function (Throwable $e) {
+            fwrite(STDERR, '✗ Abbruch: ' . get_class($e) . ': ' . $e->getMessage() . "\n");
+            exit(1);
+        });
         $t = new self($app);
 
         $pdo = $t->em()->getPDO();
