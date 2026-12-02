@@ -110,5 +110,10 @@
         "route": "/Betreuung/bestandsliste",
         "method": "get",
         "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetBestandsliste"
+    },
+    {
+        "route": "/Betreuung/person/:id/zahlungen",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\Betreuung\\Api\\GetZahlungen"
     }
 ]

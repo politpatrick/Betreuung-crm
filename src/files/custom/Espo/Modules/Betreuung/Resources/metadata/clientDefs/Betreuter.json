@@ -33,6 +33,11 @@
                 "view": "betreuung:views/betreuter/panels/schriftstuecke"
             },
             {
+                "name": "zahlungen",
+                "label": "Zahlungen",
+                "view": "betreuung:views/betreuter/panels/zahlungen"
+            },
+            {
                 "name": "activities",
                 "reference": "activities",
                 "disabled": true

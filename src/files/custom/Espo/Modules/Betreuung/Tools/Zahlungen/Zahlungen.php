@@ -48,6 +48,18 @@ class Zahlungen
             'summeAusgaben' => $aus, 'saldo' => round($ein - $aus, 2)];
     }
 
+    /**
+     * Alle Zahlungen der Person (auch beendete und künftige), neueste zuerst.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function alle(string $personId): array
+    {
+        return array_map(fn ($z) => $this->zeile($z) + ['richtung' => $z->get('richtung')], iterator_to_array(
+            $this->entityManager->getRDBRepository('BetreuungZahlung')->where(['betreuterId' => $personId])
+                ->order('beginn', 'DESC')->find()));
+    }
+
     public function monatlich(Entity $z): float
     {
         return round((float) $z->get('betrag') / (self::TEILER[$z->get('turnus')] ?? 1), 2);

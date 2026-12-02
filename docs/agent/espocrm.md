@@ -47,8 +47,9 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
 
 - paperless-ngx 3.x: Tasks-Endpunkt paginiert, Status klein geschrieben, `related_document_ids`; Tags beim Upload als
   wiederholte Multipart-Felder; Tag- und Korrespondentennamen müssen eindeutig sein.
-- Berichtsvorlagen neu erzeugt (`tools/berichtsvorlagen-erzeugen.py`): MD5 der zuletzt ausgelieferten Fassung in
-  `AfterInstall::createBerichtsvorlagen` eintragen, sonst bleibt beim Nutzer die alte Vorlage.
+- Berichtsvorlagen neu erzeugt (`tools/berichtsvorlagen-erzeugen.py`, reproduzierbar): MD5 **jeder** zuvor installierten
+  Fassung in `AfterInstall::createBerichtsvorlagen` (`$frueher`) eintragen, auch von Zwischenständen der lokalen
+  Instanz – sonst bleibt beim Nutzer die alte Vorlage. Listen in Vorlagen: Tabellenzeile mit `{{liste.feld}}` (DocxMerge).
 - ONLYOFFICE ruft EspoCRM über `host.docker.internal` (Colima) zurück; JWT-Geheimnis in `dienste.env`.
 - ONLYOFFICE-PDF (`zuPdf`): Ankreuzfelder als Inhaltssteuerelement (`w14:checkbox`) fehlen im PDF – unabhängig von der
   Schrift; ausgeblendeter Text (`w:vanish`) wird mitgedruckt. VBA-Makros laufen nicht (werden beim Brief entfernt).

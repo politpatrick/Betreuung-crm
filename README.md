@@ -12,9 +12,9 @@ Noch kein EspoCRM? Testinstallation auf dem Mac (Homebrew, ohne Docker):
 `bash tools/install-espocrm-macos.sh`, danach den Web-Installer unter http://localhost:8090 durchlaufen.
 
 1. Datenbank sichern: `mariadb-dump espocrm > espocrm-backup.sql`
-2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.6.zip` auswählen und auf **Installieren** klicken.
+2. In EspoCRM: **Administration → Erweiterungen → Hochladen**, dann `dist/betreuung-1.9.7.zip` auswählen und auf **Installieren** klicken.
    Alternativ über die Kommandozeile im EspoCRM-Ordner:
-   `php command.php extension --file=/pfad/zu/betreuung-1.9.6.zip`
+   `php command.php extension --file=/pfad/zu/betreuung-1.9.7.zip`
 3. Den Browser mit Cmd+Shift+R neu laden.
 
 **Wer vorher `espocrm-betreuung.php` benutzt hat:** Dieses Skript legt die Entität `CBetreuter` mit `c`-Feldern
@@ -87,6 +87,23 @@ Rollen, Team und die Bezeichnungen „Institution“ und „Vorgang“ bleiben d
 
 Die Zeiträume sind Vorschläge. Maßgeblich ist, was das Gericht festlegt; die einzelne Aufgabe lässt sich jederzeit
 umdatieren. Die Standardzeiträume stehen in `Tools/Fristen/Berichtsfristen.php` (bis 1.8 als Formel im Entity Manager).
+
+### Regelmäßige Zahlungen
+
+Im Panel **Zahlungen** an der betreuten Person erfasst du laufende Einnahmen und Ausgaben: Bezeichnung, von wem bzw. an
+wen (Adressbuch), Betrag, Turnus, Beginn und Ende. Das Panel zeigt die zum **Stichtag** laufenden Zahlungen mit
+Monatsbetrag (vierteljährlich, halbjährlich, jährlich umgerechnet), Summen und Überschuss bzw. Fehlbetrag; „alle
+Zahlungen“ zeigt auch beendete und künftige.
+
+- **Folgezahlung** (Knopf an der Zahlung, z. B. Rentenerhöhung, neue Miete): übernimmt alle Angaben, du änderst Betrag
+  und Beginn; die bisherige Zahlung endet am Vortag.
+- **Weiterbewilligung beantragen:** bei befristeten Leistungen ankreuzen – sechs Wochen vor dem Ende entsteht die Aufgabe.
+- **In Dokumenten:** Die Monatstabelle in Anfangs-, Jahres- und Schlussbericht füllt sich aus den Zahlungen (Summen als
+  Formel). Die Briefvorlage **Übersicht laufende Zahlungen** erzeugt alle laufenden Zahlungen mit Summen als Dokument,
+  z. B. als Anlage zu Bericht oder Antrag. Platzhalter für eigene Vorlagen: eine Tabellenzeile mit
+  `{{einnahmen.bezeichnung}}`, `{{einnahmen.partner}}`, `{{einnahmen.betrag}}`, `{{einnahmen.turnus}}`,
+  `{{einnahmen.monatlich}}`, `{{einnahmen.beginn}}`, `{{einnahmen.ende}}` wird je Zahlung wiederholt (ebenso
+  `ausgaben.…`); dazu `{{einnahmen.summe}}`, `{{ausgaben.summe}}`, `{{zahlungen.saldo}}`, `{{stichtag}}`.
 
 ### Betreuungsende
 

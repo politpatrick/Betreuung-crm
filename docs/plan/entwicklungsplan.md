@@ -137,6 +137,7 @@ Fristen-Regeln PHP-Hooks.
     Kontenstände bleiben getrennt (Punkt 10, Momentaufnahmen fürs Vermögensverzeichnis); beides erscheint im Bericht.
     *Prüfkriterium:* Zahlungsübersicht zum Stichtag stimmt mit den laufenden Zahlungen überein; eine Rentenerhöhung als
     Folgezahlung ändert die Monatssumme ab dem neuen Beginn.
+    **Erledigt in 1.9.7.**
 
 **Banking extern:** Kontoumsätze und Überweisungen (FinTS/HBCI, SEPA, TAN) mit **Hibiscus** (Jameica, Open Source)
 statt Eigenbau; Kategorien/Kontierung dort, Übergabe als CSV/CAMT. Vorher prüfen: Kategorie-Regeln und Exportformat.
