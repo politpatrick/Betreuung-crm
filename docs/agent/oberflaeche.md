@@ -41,7 +41,8 @@ Gesammelt aus der Zusammenarbeit; beim Bauen neuer Masken gilt alles hier. Neue 
 - **Kontakt**: Betreute Personen, Vorgänge, Aufgaben, Dokumente.
 - **Anschriften der Institution**: Postanschrift (Feld `billingAddress`, maßgeblich für Briefe, sonst Hausanschrift) und
   Hausanschrift (`shippingAddress`). Neue Einheit über „Gehört zu“: beide Anschriften der Organisation als Vorschlag, nur
-  in noch leere Anschriften. Für Briefe immer `Organisation::anschriftFeld()` nutzen.
+  in noch leere Anschriften. Anschriften für Briefe und Anträge immer über `Tools/Adressbuch/Anschrift` (`block()`,
+  `teile()`), damit Brief und Vergütungsantrag gleich aussehen.
 - **Dokument**: „In ONLYOFFICE bearbeiten“, „In paperless ablegen“, „In paperless öffnen“ als eigene Knöpfe neben
   „Bearbeiten“. „Neues Dokument“ (leer oder aus Vorlage) an Person, Vorgang und in der Dokumentliste.
 - **Dashboard**: zwei Spalten (Aufgaben, Kalender | offene Vorgänge, E-Mails).

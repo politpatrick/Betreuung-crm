@@ -183,6 +183,16 @@ class AfterInstall
         }
 
         $this->createBerichtsvorlagen($entityManager);
+
+        // Abrechnungsentwürfe neu berechnen (Anschriften wie im Brief, siehe Adressbuch/Anschrift)
+        try {
+            $container->getByClass(InjectableFactory::class)
+                ->create(\Espo\Modules\Betreuung\Tools\Verguetung\AbrechnungService::class)
+                ->aktualisiereEntwuerfe([]);
+        } catch (\Throwable $e) {
+            $container->getByClass(\Espo\Core\Utils\Log::class)
+                ->warning('Betreuung: Abrechnungsentwürfe nicht neu berechnet: ' . $e->getMessage());
+        }
         $this->ensureAuswahlwerte($container);
 
         // Beteiligte vorhandener Dokumente und Vorgänge an den betreuten Personen aufführen

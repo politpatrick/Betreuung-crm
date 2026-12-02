@@ -6,10 +6,10 @@
     "semantic_hash": "efa8f7e546bac21e784bb574f3c2dc68"
   },
   "src/files/client/custom/modules/betreuung/src/auswahl-zusatz.js": {
-    "mtime": 1796148351.7749462,
-    "seen": 1796152530.924295,
-    "ast_hash": "752900ef616cad82d55c06940a48756a",
-    "semantic_hash": "752900ef616cad82d55c06940a48756a"
+    "mtime": 1796157694.8606257,
+    "seen": 1796199117.4112608,
+    "ast_hash": "a4b3b23ebe516d7618951e4e43dec8c0",
+    "semantic_hash": "a4b3b23ebe516d7618951e4e43dec8c0"
   },
   "src/files/client/custom/modules/betreuung/src/controllers/editor.js": {
     "mtime": 1795958366.6051083,
@@ -60,10 +60,10 @@
     "semantic_hash": "6a3be8c012115c4ff2a62ddb50bdb0e1"
   },
   "src/files/client/custom/modules/betreuung/src/suchauswahl.js": {
-    "mtime": 1796149137.9756732,
-    "seen": 1796152530.924308,
-    "ast_hash": "8e5f6359e25358a68207bde66f36e3c3",
-    "semantic_hash": "8e5f6359e25358a68207bde66f36e3c3"
+    "mtime": 1796159061.6055152,
+    "seen": 1796199117.411277,
+    "ast_hash": "246cb8fdc0034be7eb37cb95d8e4ba2e",
+    "semantic_hash": "246cb8fdc0034be7eb37cb95d8e4ba2e"
   },
   "src/files/client/custom/modules/betreuung/src/views/account/panels/ansprechpartner.js": {
     "mtime": 1796071512.3299692,
@@ -108,10 +108,10 @@
     "semantic_hash": "544b0267a03a7fe47402417517e238fd"
   },
   "src/files/client/custom/modules/betreuung/src/views/brief/modal.js": {
-    "mtime": 1796149039.9454691,
-    "seen": 1796152530.924317,
-    "ast_hash": "cf0bebd56a792fec3ec15df37e3d3c1b",
-    "semantic_hash": "cf0bebd56a792fec3ec15df37e3d3c1b"
+    "mtime": 1796159455.313726,
+    "seen": 1796199117.411288,
+    "ast_hash": "8a46f1d69f486ed761ec62e9c6f37449",
+    "semantic_hash": "8a46f1d69f486ed761ec62e9c6f37449"
   },
   "src/files/client/custom/modules/betreuung/src/views/case/panels/abrechnungen.js": {
     "mtime": 1795954734.755514,
@@ -144,22 +144,22 @@
     "semantic_hash": "98749bb0714e61c6d46808349c5ff3de"
   },
   "src/files/client/custom/modules/betreuung/src/views/fields/link-multiple.js": {
-    "mtime": 1796148371.1276839,
-    "seen": 1796152530.924323,
-    "ast_hash": "b8f4293fc46cea2a73f27d345728dc03",
-    "semantic_hash": "b8f4293fc46cea2a73f27d345728dc03"
+    "mtime": 1796159373.2853894,
+    "seen": 1796199117.4113002,
+    "ast_hash": "518de7e46aa176c025c4afeae94aaea3",
+    "semantic_hash": "518de7e46aa176c025c4afeae94aaea3"
   },
   "src/files/client/custom/modules/betreuung/src/views/fields/link-parent.js": {
-    "mtime": 1796148361.4118311,
-    "seen": 1796152530.924324,
-    "ast_hash": "cadc643ce54423100aa27961d958ca20",
-    "semantic_hash": "cadc643ce54423100aa27961d958ca20"
+    "mtime": 1796159423.054849,
+    "seen": 1796199117.4113011,
+    "ast_hash": "1f42364bd6aad81518d22b31e955a01f",
+    "semantic_hash": "1f42364bd6aad81518d22b31e955a01f"
   },
   "src/files/client/custom/modules/betreuung/src/views/fields/link.js": {
-    "mtime": 1796148361.1461418,
-    "seen": 1796152530.9243252,
-    "ast_hash": "bdf9fc9dbdbc953996271b04e57d357f",
-    "semantic_hash": "bdf9fc9dbdbc953996271b04e57d357f"
+    "mtime": 1796159373.2852776,
+    "seen": 1796199117.4113019,
+    "ast_hash": "e237e8eb093b37062a54aeee0495bd6c",
+    "semantic_hash": "e237e8eb093b37062a54aeee0495bd6c"
   },
   "src/files/client/custom/modules/betreuung/src/views/modals/panels-anordnen.js": {
     "mtime": 1796069855.4263742,
@@ -180,10 +180,10 @@
     "semantic_hash": "3461677c88396a452f56705ea0893549"
   },
   "src/files/client/custom/modules/betreuung/src/views/posteingang.js": {
-    "mtime": 1796149051.310549,
-    "seen": 1796152530.924329,
-    "ast_hash": "b238688b33cad16d3f01a465e899341b",
-    "semantic_hash": "b238688b33cad16d3f01a465e899341b"
+    "mtime": 1796159034.5214758,
+    "seen": 1796199117.411308,
+    "ast_hash": "c08af12ad31e40cbbe9ebe505163ee09",
+    "semantic_hash": "c08af12ad31e40cbbe9ebe505163ee09"
   },
   "src/files/client/custom/modules/betreuung/src/views/record/detail-bottom-persoenlich.js": {
     "mtime": 1796069823.3828032,
@@ -216,10 +216,10 @@
     "semantic_hash": "417a67ef88fb7a266557a02fb0c75d2d"
   },
   "src/files/custom/Espo/Modules/Betreuung/Api/GetBriefOptionen.php": {
-    "mtime": 1796065737.4522607,
-    "seen": 1796152530.9243362,
-    "ast_hash": "c87fab4f4c25a71522466f9f21fa6e25",
-    "semantic_hash": "c87fab4f4c25a71522466f9f21fa6e25"
+    "mtime": 1796202945.4461107,
+    "seen": 1796203281.13109,
+    "ast_hash": "15aec035e3139e5621fae0db46e6f1ce",
+    "semantic_hash": "15aec035e3139e5621fae0db46e6f1ce"
   },
   "src/files/custom/Espo/Modules/Betreuung/Api/GetOnlyofficeEditor.php": {
     "mtime": 1795958272.0745122,
@@ -264,16 +264,16 @@
     "semantic_hash": "40e56907a3f9b064efddaffa61098e0e"
   },
   "src/files/custom/Espo/Modules/Betreuung/Api/PostAuswahlwert.php": {
-    "mtime": 1795950761.1479974,
-    "seen": 1796152530.924344,
-    "ast_hash": "cb4816c717026aaa561f039ab01a0104",
-    "semantic_hash": "cb4816c717026aaa561f039ab01a0104"
+    "mtime": 1796159024.6269372,
+    "seen": 1796199117.4113238,
+    "ast_hash": "d0b2114443b591964c24f3afba84c63f",
+    "semantic_hash": "d0b2114443b591964c24f3afba84c63f"
   },
   "src/files/custom/Espo/Modules/Betreuung/Api/PostBrief.php": {
-    "mtime": 1795958272.0826735,
-    "seen": 1796152530.924345,
-    "ast_hash": "f3eefd3715bbbafa03264f62d777f069",
-    "semantic_hash": "f3eefd3715bbbafa03264f62d777f069"
+    "mtime": 1796202945.4456918,
+    "seen": 1796203281.131145,
+    "ast_hash": "93620e89e906f51c253e5d0d5f5a4a7f",
+    "semantic_hash": "93620e89e906f51c253e5d0d5f5a4a7f"
   },
   "src/files/custom/Espo/Modules/Betreuung/Api/PostDokumentAblegen.php": {
     "mtime": 1796065737.4552915,
@@ -408,10 +408,10 @@
     "semantic_hash": "3eefdbfd7d9fba8bfe3e0e4c446ed745"
   },
   "src/files/custom/Espo/Modules/Betreuung/Hooks/Account/AbrechnungenAktualisieren.php": {
-    "mtime": 1795957417.9502172,
-    "seen": 1796152530.924368,
-    "ast_hash": "ef63b4f48f47685714c933daf49da964",
-    "semantic_hash": "ef63b4f48f47685714c933daf49da964"
+    "mtime": 1796158200.5973108,
+    "seen": 1796199117.411353,
+    "ast_hash": "489ce39bc3f803310a9cc6738ee6aa6d",
+    "semantic_hash": "489ce39bc3f803310a9cc6738ee6aa6d"
   },
   "src/files/custom/Espo/Modules/Betreuung/Hooks/Account/EinheitName.php": {
     "mtime": 1796136658.0534368,
@@ -552,10 +552,10 @@
     "semantic_hash": "e0d9735d73cb09fe71bd3b4be1a7ddf9"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/de_DE/Account.json": {
-    "mtime": 1796136440.6727874,
-    "seen": 1796152530.924392,
-    "ast_hash": "aef38dc2875b017d7ad43cb04b5c8785",
-    "semantic_hash": "aef38dc2875b017d7ad43cb04b5c8785"
+    "mtime": 1796157651.7126558,
+    "seen": 1796199117.411382,
+    "ast_hash": "1b76e41aa44396ba9a4bf7b881193b66",
+    "semantic_hash": "1b76e41aa44396ba9a4bf7b881193b66"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/de_DE/Betreuter.json": {
     "mtime": 1796134739.6755552,
@@ -576,10 +576,10 @@
     "semantic_hash": "1508260e77fe0a4aa351d07292668349"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/de_DE/BetreuungBriefvorlage.json": {
-    "mtime": 1795959561.8162901,
-    "seen": 1796152530.924396,
-    "ast_hash": "8d715fb2b0e697e0789c46202107811b",
-    "semantic_hash": "8d715fb2b0e697e0789c46202107811b"
+    "mtime": 1796156468.7383635,
+    "seen": 1796199117.411387,
+    "ast_hash": "139427d8ebd7cc85e73042d94ba7052e",
+    "semantic_hash": "139427d8ebd7cc85e73042d94ba7052e"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/de_DE/Case.json": {
     "mtime": 1796134271.9793603,
@@ -666,10 +666,10 @@
     "semantic_hash": "1508260e77fe0a4aa351d07292668349"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/en_US/BetreuungBriefvorlage.json": {
-    "mtime": 1795959561.8166733,
-    "seen": 1796152530.9244108,
-    "ast_hash": "8d715fb2b0e697e0789c46202107811b",
-    "semantic_hash": "8d715fb2b0e697e0789c46202107811b"
+    "mtime": 1796156468.7386174,
+    "seen": 1796199117.411405,
+    "ast_hash": "139427d8ebd7cc85e73042d94ba7052e",
+    "semantic_hash": "139427d8ebd7cc85e73042d94ba7052e"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/i18n/en_US/Case.json": {
     "mtime": 1796134271.979595,
@@ -1080,16 +1080,16 @@
     "semantic_hash": "e22bbdbd6f74dc4b2051cdbbe4ea348e"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Account.json": {
-    "mtime": 1796137373.6936064,
-    "seen": 1796152530.924484,
-    "ast_hash": "0434ef0680e3cece6f9941ab9446c698",
-    "semantic_hash": "0434ef0680e3cece6f9941ab9446c698"
+    "mtime": 1796159024.6280553,
+    "seen": 1796199117.411485,
+    "ast_hash": "4044690e4ab80ef72324c6729b36e15d",
+    "semantic_hash": "4044690e4ab80ef72324c6729b36e15d"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Betreuter.json": {
-    "mtime": 1796134739.6746109,
-    "seen": 1796152530.9244852,
-    "ast_hash": "d27c7048d84b9265e45daca0b5c4a6ce",
-    "semantic_hash": "d27c7048d84b9265e45daca0b5c4a6ce"
+    "mtime": 1796159024.6289065,
+    "seen": 1796199117.411486,
+    "ast_hash": "44e702cb475a676a1c72c369d9f1f18c",
+    "semantic_hash": "44e702cb475a676a1c72c369d9f1f18c"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/BetreuungAbrechnung.json": {
     "mtime": 1796148371.2911856,
@@ -1104,10 +1104,10 @@
     "semantic_hash": "4505a7acab51222fe0317a5197ffe409"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/BetreuungBriefvorlage.json": {
-    "mtime": 1795958328.5713148,
-    "seen": 1796152530.9244878,
-    "ast_hash": "3fb226eeae6dfc6138a03fcd62061911",
-    "semantic_hash": "3fb226eeae6dfc6138a03fcd62061911"
+    "mtime": 1796156326.2772644,
+    "seen": 1796199117.411489,
+    "ast_hash": "29dc2a192aae4ba2672e9c3a51c36a3f",
+    "semantic_hash": "29dc2a192aae4ba2672e9c3a51c36a3f"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Call.json": {
     "mtime": 1796148371.2920854,
@@ -1116,16 +1116,16 @@
     "semantic_hash": "434dde59f3aab90c9f897a54b4d77c9f"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Case.json": {
-    "mtime": 1796135248.9275033,
-    "seen": 1796152530.92449,
-    "ast_hash": "b4b60656834283285936d66a56527286",
-    "semantic_hash": "b4b60656834283285936d66a56527286"
+    "mtime": 1796159379.9230618,
+    "seen": 1796199117.411492,
+    "ast_hash": "82c6baa1af6c03685db945ac48e7a3bf",
+    "semantic_hash": "82c6baa1af6c03685db945ac48e7a3bf"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Contact.json": {
-    "mtime": 1796065515.7831051,
-    "seen": 1796152530.924491,
-    "ast_hash": "a14060e2b6e66adf38491a384dcfb6dc",
-    "semantic_hash": "a14060e2b6e66adf38491a384dcfb6dc"
+    "mtime": 1796159379.9228058,
+    "seen": 1796199117.411493,
+    "ast_hash": "493011624a7b8558c9ff7eedbde30227",
+    "semantic_hash": "493011624a7b8558c9ff7eedbde30227"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Document.json": {
     "mtime": 1796148371.2905693,
@@ -1152,10 +1152,10 @@
     "semantic_hash": "ec3b748646fb2520806501380773201a"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/entityDefs/Task.json": {
-    "mtime": 1796148371.2915695,
-    "seen": 1796152530.924496,
-    "ast_hash": "2bb375888a2eed74e2d362e03971c9b1",
-    "semantic_hash": "2bb375888a2eed74e2d362e03971c9b1"
+    "mtime": 1796159024.6278017,
+    "seen": 1796199117.411498,
+    "ast_hash": "aa67f5e51372d4b1622af04c085864e9",
+    "semantic_hash": "aa67f5e51372d4b1622af04c085864e9"
   },
   "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/fields/link.json": {
     "mtime": 1796148371.289661,
@@ -1344,10 +1344,10 @@
     "semantic_hash": "807c97eee6501534eb802c4b0ec275b3"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Adressbuch/Organisation.php": {
-    "mtime": 1796136658.053287,
-    "seen": 1796152530.9245281,
-    "ast_hash": "1aaa67a8f4728b7634ade637410e823d",
-    "semantic_hash": "1aaa67a8f4728b7634ade637410e823d"
+    "mtime": 1796158192.8663986,
+    "seen": 1796199117.4115462,
+    "ast_hash": "996e724da2d98445469fa3ee0fdbb4a7",
+    "semantic_hash": "996e724da2d98445469fa3ee0fdbb4a7"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Adressbuch/PersonVerknuepfung.php": {
     "mtime": 1796137373.692111,
@@ -1392,10 +1392,10 @@
     "semantic_hash": "3ad722dc231610f05df45461d069c4f3"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Onlyoffice/DocxMerge.php": {
-    "mtime": 1795958120.104919,
-    "seen": 1796152530.924535,
-    "ast_hash": "4169f01022f76fbc4d7b05dcb81ab348",
-    "semantic_hash": "4169f01022f76fbc4d7b05dcb81ab348"
+    "mtime": 1796156326.2765422,
+    "seen": 1796199117.4115572,
+    "ast_hash": "f3f21a69a5a34b0a97df58994ceda530",
+    "semantic_hash": "f3f21a69a5a34b0a97df58994ceda530"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Onlyoffice/Jwt.php": {
     "mtime": 1795958120.1081398,
@@ -1404,10 +1404,10 @@
     "semantic_hash": "e0d27d12818240031cda3622398f7f47"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Onlyoffice/OnlyofficeService.php": {
-    "mtime": 1796136665.987908,
-    "seen": 1796152530.9245372,
-    "ast_hash": "90877eb0374e524b1dfd239090c1fab2",
-    "semantic_hash": "90877eb0374e524b1dfd239090c1fab2"
+    "mtime": 1796202935.0309641,
+    "seen": 1796203281.1315231,
+    "ast_hash": "7be9d1b0c56e72590a6669612d04bfa6",
+    "semantic_hash": "7be9d1b0c56e72590a6669612d04bfa6"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Paperless/Client.php": {
     "mtime": 1796066435.5342934,
@@ -1446,10 +1446,10 @@
     "semantic_hash": "dc53d56226ceb694223e9872528cbf16"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Posteingang/Service.php": {
-    "mtime": 1796149051.3108344,
-    "seen": 1796152530.924544,
-    "ast_hash": "9c8fc2b7959826ea1456b55125e3af2d",
-    "semantic_hash": "9c8fc2b7959826ea1456b55125e3af2d"
+    "mtime": 1796159031.0903025,
+    "seen": 1796199117.4115682,
+    "ast_hash": "21daa2161d772264f6ee8bf966c6deb2",
+    "semantic_hash": "21daa2161d772264f6ee8bf966c6deb2"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Posteingang/VorgangVorschlag.php": {
     "mtime": 1796134540.1528466,
@@ -1458,10 +1458,10 @@
     "semantic_hash": "c9ae1703e31366d2a384e6ebbf676a14"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Verguetung/AbrechnungService.php": {
-    "mtime": 1795957417.8666916,
-    "seen": 1796152530.924546,
-    "ast_hash": "b7f7d73096227ff56892a82969cf49f8",
-    "semantic_hash": "b7f7d73096227ff56892a82969cf49f8"
+    "mtime": 1796202945.447022,
+    "seen": 1796203281.1315389,
+    "ast_hash": "0c57ed4c225f180b0bf7a3b126298d4d",
+    "semantic_hash": "0c57ed4c225f180b0bf7a3b126298d4d"
   },
   "src/files/custom/Espo/Modules/Betreuung/Tools/Verguetung/VerguetungsRechner.php": {
     "mtime": 1795954401.6296587,
@@ -1470,16 +1470,16 @@
     "semantic_hash": "2d2304fb664b886247cd6da9b60b5d50"
   },
   "src/manifest.json": {
-    "mtime": 1796149881.7921312,
-    "seen": 1796152530.9245481,
-    "ast_hash": "2661b3f73f32fa2980af76a9e75e2b44",
-    "semantic_hash": "2661b3f73f32fa2980af76a9e75e2b44"
+    "mtime": 1796159519.4898412,
+    "seen": 1796199117.411572,
+    "ast_hash": "2712eabaaffe440a6499e75bf8ba2dd5",
+    "semantic_hash": "2712eabaaffe440a6499e75bf8ba2dd5"
   },
   "src/scripts/AfterInstall.php": {
-    "mtime": 1796151860.6570437,
-    "seen": 1796152530.924549,
-    "ast_hash": "d29dc7481533d143a1e2fa7d2126ba53",
-    "semantic_hash": "d29dc7481533d143a1e2fa7d2126ba53"
+    "mtime": 1796202967.3777957,
+    "seen": 1796203281.131545,
+    "ast_hash": "36fd89713570117608444956c107b811",
+    "semantic_hash": "36fd89713570117608444956c107b811"
   },
   "src/scripts/AfterUninstall.php": {
     "mtime": 1795947736.3554337,
@@ -1488,10 +1488,10 @@
     "semantic_hash": "f7527eb835eb9424a77c5baaf331b3a6"
   },
   "tests/docxmerge-test.php": {
-    "mtime": 1795958159.4202654,
-    "seen": 1796152530.924551,
-    "ast_hash": "e850db096586def7abf971eef8cdbc85",
-    "semantic_hash": "e850db096586def7abf971eef8cdbc85"
+    "mtime": 1796156336.8248062,
+    "seen": 1796199117.411575,
+    "ast_hash": "8e106542297a5ddcd3788062a9c17b10",
+    "semantic_hash": "8e106542297a5ddcd3788062a9c17b10"
   },
   "tests/dokumentdatum-test.php": {
     "mtime": 1795950761.15046,
@@ -1518,10 +1518,10 @@
     "semantic_hash": "7a8096b36c59cd73cd604aa32f18a035"
   },
   "tools/demodaten.php": {
-    "mtime": 1796134210.6261442,
-    "seen": 1796152530.924556,
-    "ast_hash": "c6c1e948b9ae0b52ccdd274ffdf8f864",
-    "semantic_hash": "c6c1e948b9ae0b52ccdd274ffdf8f864"
+    "mtime": 1796202967.3773687,
+    "seen": 1796203281.1315598,
+    "ast_hash": "a57c41052ae30f64da2a60e8062e00fd",
+    "semantic_hash": "a57c41052ae30f64da2a60e8062e00fd"
   },
   "tools/dienste/compose.yaml": {
     "mtime": 1796066102.6402636,
@@ -1542,22 +1542,22 @@
     "semantic_hash": "d4d7eeeeeab1453471741e495a8ab940"
   },
   "CLAUDE.md": {
-    "mtime": 1796152215.6533206,
-    "seen": 1796152530.9245598,
-    "ast_hash": "94c92fbdf43a67ae591c0e0a68e0b773",
-    "semantic_hash": "94c92fbdf43a67ae591c0e0a68e0b773"
+    "mtime": 1796152540.7233832,
+    "seen": 1796199117.411587,
+    "ast_hash": "22a0408082300f84a9533a0c766ba7bd",
+    "semantic_hash": "22a0408082300f84a9533a0c766ba7bd"
   },
   "GLOSSARY.md": {
-    "mtime": 1796152121.5316873,
-    "seen": 1796152530.9245608,
-    "ast_hash": "2d577fc79c5574f30cb148fc14c5138b",
-    "semantic_hash": "2d577fc79c5574f30cb148fc14c5138b"
+    "mtime": 1796157715.1577108,
+    "seen": 1796199117.4115891,
+    "ast_hash": "b07cad3d6233405525006dc83e33aad1",
+    "semantic_hash": "b07cad3d6233405525006dc83e33aad1"
   },
   "README.md": {
-    "mtime": 1796149881.8076878,
-    "seen": 1796152530.924562,
-    "ast_hash": "3de647409a4b19e3c1cfc7050e192a5d",
-    "semantic_hash": "3de647409a4b19e3c1cfc7050e192a5d"
+    "mtime": 1796159519.4941177,
+    "seen": 1796199117.4115899,
+    "ast_hash": "4b464258a4d525402abc8be7ca1ffcc8",
+    "semantic_hash": "4b464258a4d525402abc8be7ca1ffcc8"
   },
   "docs/adr/0001-vorgaenge-als-aktenregister.md": {
     "mtime": 1796152153.909043,
@@ -1608,16 +1608,16 @@
     "semantic_hash": "4ee484abc38fb042b8a116001b369f82"
   },
   "docs/agent/espocrm.md": {
-    "mtime": 1796152216.5072126,
-    "seen": 1796152530.9245708,
-    "ast_hash": "779560f84ed6b934c82309fc63317e51",
-    "semantic_hash": "779560f84ed6b934c82309fc63317e51"
+    "mtime": 1796159171.6288025,
+    "seen": 1796199117.4115908,
+    "ast_hash": "51fd9130c8e2c49104afeb59364ff323",
+    "semantic_hash": "51fd9130c8e2c49104afeb59364ff323"
   },
   "docs/agent/oberflaeche.md": {
-    "mtime": 1796152216.0794334,
-    "seen": 1796152530.924572,
-    "ast_hash": "1f566cccb0cfbcc96ddc3c28bbd8d55c",
-    "semantic_hash": "1f566cccb0cfbcc96ddc3c28bbd8d55c"
+    "mtime": 1796159483.0442357,
+    "seen": 1796199117.411592,
+    "ast_hash": "d3f6eb67964f374985ae2743eb17b6b4",
+    "semantic_hash": "d3f6eb67964f374985ae2743eb17b6b4"
   },
   "src/scripts/verguetungsantrag-fuss.html": {
     "mtime": 1795955830.3183112,
@@ -1630,5 +1630,125 @@
     "seen": 1796152530.924574,
     "ast_hash": "57287d406b12423039a5a600b3ce0f88",
     "semantic_hash": "57287d406b12423039a5a600b3ce0f88"
+  },
+  "src/files/client/custom/modules/betreuung/src/anlegen.js": {
+    "mtime": 1796159403.8248217,
+    "seen": 1796199117.4112582,
+    "ast_hash": "33e2391295110934d75d3b18ce56445f",
+    "semantic_hash": "33e2391295110934d75d3b18ce56445f"
+  },
+  "src/files/client/custom/modules/betreuung/src/link-erweiterung.js": {
+    "mtime": 1796159373.2850957,
+    "seen": 1796199117.411274,
+    "ast_hash": "2b5eb6143e70182f51233d42a07b46e9",
+    "semantic_hash": "2b5eb6143e70182f51233d42a07b46e9"
+  },
+  "src/files/client/custom/modules/betreuung/src/views/account/fields/uebergeordnet.js": {
+    "mtime": 1796157694.8312328,
+    "seen": 1796199117.411278,
+    "ast_hash": "672b87372ec11f0c3010f4f6d5fffc92",
+    "semantic_hash": "672b87372ec11f0c3010f4f6d5fffc92"
+  },
+  "src/files/client/custom/modules/betreuung/src/views/contact/fields/accounts.js": {
+    "mtime": 1796159373.285577,
+    "seen": 1796199117.411293,
+    "ast_hash": "45b87849e9c6dd5cfafddde06fb6178b",
+    "semantic_hash": "45b87849e9c6dd5cfafddde06fb6178b"
+  },
+  "src/files/client/custom/modules/betreuung/src/views/fields/enum.js": {
+    "mtime": 1796159123.072905,
+    "seen": 1796199117.411297,
+    "ast_hash": "012f1b8a0d8617188e858c16b18e535b",
+    "semantic_hash": "012f1b8a0d8617188e858c16b18e535b"
+  },
+  "src/files/client/custom/modules/betreuung/src/views/fields/link-multiple-with-primary.js": {
+    "mtime": 1796159373.2856941,
+    "seen": 1796199117.411298,
+    "ast_hash": "f683b06984628435dabd9fb52330e793",
+    "semantic_hash": "f683b06984628435dabd9fb52330e793"
+  },
+  "src/files/client/custom/modules/betreuung/src/views/fields/person-name.js": {
+    "mtime": 1796158751.7544885,
+    "seen": 1796199117.4113028,
+    "ast_hash": "642cb7ae846c3c7849acaadbae53a396",
+    "semantic_hash": "642cb7ae846c3c7849acaadbae53a396"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/fields/enum.json": {
+    "mtime": 1796158730.3587773,
+    "seen": 1796199117.411499,
+    "ast_hash": "da2cd4131c642db52aee7cc0fb670887",
+    "semantic_hash": "da2cd4131c642db52aee7cc0fb670887"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/fields/personName.json": {
+    "mtime": 1796158751.7549,
+    "seen": 1796199117.411504,
+    "ast_hash": "91ac65d9af509f880c62aca9b612a7e1",
+    "semantic_hash": "91ac65d9af509f880c62aca9b612a7e1"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Dark.json": {
+    "mtime": 1796152676.6696556,
+    "seen": 1796199117.411532,
+    "ast_hash": "538cc2af6454b99e4424f4f1ebdfa364",
+    "semantic_hash": "538cc2af6454b99e4424f4f1ebdfa364"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Espo.json": {
+    "mtime": 1796152676.6691206,
+    "seen": 1796199117.411533,
+    "ast_hash": "ae40d19ec70f449fb77d52c919aa1d7f",
+    "semantic_hash": "ae40d19ec70f449fb77d52c919aa1d7f"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Glass.json": {
+    "mtime": 1796152676.66973,
+    "seen": 1796199117.411534,
+    "ast_hash": "538cc2af6454b99e4424f4f1ebdfa364",
+    "semantic_hash": "538cc2af6454b99e4424f4f1ebdfa364"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Hazyblue.json": {
+    "mtime": 1796152676.6692872,
+    "seen": 1796199117.411536,
+    "ast_hash": "ae40d19ec70f449fb77d52c919aa1d7f",
+    "semantic_hash": "ae40d19ec70f449fb77d52c919aa1d7f"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Light.json": {
+    "mtime": 1796152676.6693811,
+    "seen": 1796199117.411537,
+    "ast_hash": "ae40d19ec70f449fb77d52c919aa1d7f",
+    "semantic_hash": "ae40d19ec70f449fb77d52c919aa1d7f"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Sakura.json": {
+    "mtime": 1796152676.6694758,
+    "seen": 1796199117.411538,
+    "ast_hash": "ae40d19ec70f449fb77d52c919aa1d7f",
+    "semantic_hash": "ae40d19ec70f449fb77d52c919aa1d7f"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Resources/metadata/themes/Violet.json": {
+    "mtime": 1796152676.6695678,
+    "seen": 1796199117.4115388,
+    "ast_hash": "ae40d19ec70f449fb77d52c919aa1d7f",
+    "semantic_hash": "ae40d19ec70f449fb77d52c919aa1d7f"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Tools/Auswahl/Auswahlwerte.php": {
+    "mtime": 1796159031.0905066,
+    "seen": 1796199117.4115489,
+    "ast_hash": "e9822012ba1db7f33a50851b8fcedd5c",
+    "semantic_hash": "e9822012ba1db7f33a50851b8fcedd5c"
+  },
+  "tools/berichtsvorlagen-erzeugen.py": {
+    "mtime": 1796157119.2881265,
+    "seen": 1796199117.4115798,
+    "ast_hash": "cc592ea9acbd2543211935585789915c",
+    "semantic_hash": "cc592ea9acbd2543211935585789915c"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Tools/Adressbuch/Anschrift.php": {
+    "mtime": 1796202935.031585,
+    "seen": 1796203281.131493,
+    "ast_hash": "1e166abfb1bddb6df6b41977ccab08c8",
+    "semantic_hash": "1e166abfb1bddb6df6b41977ccab08c8"
+  },
+  "src/files/custom/Espo/Modules/Betreuung/Tools/Brief/BriefService.php": {
+    "mtime": 1796202935.0314643,
+    "seen": 1796203281.131506,
+    "ast_hash": "16c01f42989535f8462af4f61dee0158",
+    "semantic_hash": "16c01f42989535f8462af4f61dee0158"
   }
 }

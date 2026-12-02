@@ -309,7 +309,7 @@ foreach ($scans as $datei => [, $zuordnung]) {
 
 // ---- Eigene Dokumente: Brief (abgelegt) und Aktennotiz
 out('Brief und Aktennotiz …');
-$oo = $f->create(Tools\Onlyoffice\OnlyofficeService::class);
+$oo = $f->create(Tools\Brief\BriefService::class);
 $standardbrief = $em->getRDBRepository('BetreuungBriefvorlage')->where(['aktiv' => true])->order('name')->findOne();
 
 try {

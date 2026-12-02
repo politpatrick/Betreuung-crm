@@ -12,11 +12,11 @@ use Espo\Core\Api\Request;
 use Espo\Core\Api\Response;
 use Espo\Core\Api\ResponseComposer;
 use Espo\Core\Exceptions\BadRequest;
-use Espo\Modules\Betreuung\Tools\Onlyoffice\OnlyofficeService;
+use Espo\Modules\Betreuung\Tools\Brief\BriefService;
 
 class GetBriefOptionen implements Action
 {
-    public function __construct(private OnlyofficeService $service) {}
+    public function __construct(private BriefService $service) {}
 
     public function process(Request $request): Response
     {

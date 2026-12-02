@@ -11,7 +11,7 @@ use Espo\Core\Acl;
 use Espo\Core\Exceptions\BadRequest;
 use Espo\Core\Exceptions\Forbidden;
 use Espo\Core\Exceptions\NotFound;
-use Espo\Modules\Betreuung\Tools\Adressbuch\Organisation;
+use Espo\Modules\Betreuung\Tools\Adressbuch\Anschrift;
 use Espo\ORM\Entity;
 use Espo\ORM\EntityManager;
 
@@ -41,7 +41,7 @@ class AbrechnungService
         private EntityManager $entityManager,
         private VerguetungsRechner $rechner,
         private Acl $acl,
-        private Organisation $organisation,
+        private Anschrift $anschrift,
     ) {}
 
     /**
@@ -229,8 +229,8 @@ class AbrechnungService
             'ausschlussfrist' => $ausschluss,
             'hinweise' => $hinweise ? implode("\n", array_unique($hinweise)) : null,
             'aktenzeichen' => $betreuter->get('aktenzeichen'),
-            'gerichtAnschrift' => $gericht ? $this->anschrift($gericht, ...$this->organisation->anschriftQuelle($gericht)) : null,
-            'empfaengerAnschrift' => $this->anschrift($betreuter),
+            'gerichtAnschrift' => $gericht ? $this->anschrift->block($gericht) : null,
+            'empfaengerAnschrift' => $this->anschrift->block($betreuter),
             'name' => ($ehrenamt ? 'Aufwandspauschale ' : 'Vergütung ') . $this->fmt($zeitVon) . '–' . $this->fmt($zeitBis)
                 . ' – ' . $betreuter->get('name'),
         ]);
@@ -420,18 +420,6 @@ class AbrechnungService
             'Nicht mittellos (Betreute Person)' => false,
             default => null,
         };
-    }
-
-    private function anschrift(Entity $entity, ?Entity $quelle = null, string $feld = 'address'): string
-    {
-        $quelle ??= $entity;
-        $zeilen = [
-            $entity->get('name'),
-            $quelle->get($feld . 'Street'),
-            trim($quelle->get($feld . 'PostalCode') . ' ' . $quelle->get($feld . 'City')),
-        ];
-
-        return implode("\n", array_filter(array_map('trim', array_map('strval', $zeilen))));
     }
 
     private function fmt(?string $date): string

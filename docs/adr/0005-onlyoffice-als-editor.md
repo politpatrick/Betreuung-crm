@@ -2,7 +2,8 @@
 
 Dokumente werden im eingebetteten ONLYOFFICE Document Server bearbeitet (JWT, Rückruf speichert jede Fassung nach
 paperless); derselbe Dienst wandelt Office-Dateien beim Ablegen in PDF. Briefe aus Word-Vorlagen erzeugt die
-Erweiterung selbst (DOCX-Merge in PHP), unabhängig vom Editor.
+Erweiterung selbst (DOCX-Merge in PHP, `Tools/Brief/BriefService`), unabhängig vom Editor (`OnlyofficeService`: Editor,
+Speichern, PDF).
 
 ## Considered Options
 

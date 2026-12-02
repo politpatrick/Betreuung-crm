@@ -51,5 +51,7 @@ Jeder Punkt hat schon einmal Zeit gekostet. Neue Erkenntnisse hier ergänzen, ü
   als Word-Kommentare (nicht gedruckt). Formelfelder (`=SUM`) rechnet weder die PDF-Umwandlung noch
   `UpdateAllFields()` im docbuilder neu; nur Word (F9) bzw. „Feld aktualisieren“ im Editor (im ONLYOFFICE-Editor mit
   deutschen Beträgen und Textmarken-Formeln vom Nutzer bestätigt, 1.8.6).
+- Testdaten: Institutionen/Kontakte legen per Hook einen paperless-Korrespondenten an. Testskripte mit `removeEntity`
+  bzw. SQL-DELETE entfernen ihn nicht – danach paperless-Korrespondenten ohne Gegenstück prüfen und löschen.
 - Testseiten außerhalb EspoCRM: jQuery steckt in `client/lib/espo.js`; Headless-Chromium unter
   `~/Library/Caches/ms-playwright/chromium_headless_shell-*`.
