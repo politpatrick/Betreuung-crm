@@ -4,7 +4,7 @@
 
 Akten und Fristen für die rechtliche Betreuung, für Büros mit mehreren Mitarbeitenden.
 
-Getestet mit EspoCRM 9.3.11. Die genutzten APIs sind mit dem Quellcode von 10.1.4 abgeglichen.
+Im Einsatz und getestet mit EspoCRM 10.1.4 (installierbar ab 9.0), paperless-ngx 3.5.1 und ONLYOFFICE Docs 10.0.0.
 
 ## Installieren
 
