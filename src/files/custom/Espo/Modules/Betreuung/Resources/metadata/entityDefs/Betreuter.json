@@ -102,16 +102,20 @@
             "type": "enum",
             "options": [
                 "Aktiv",
-                "Beendet",
+                "Ruhend",
+                "Aufgehoben",
                 "Abgegeben",
-                "Verstorben"
+                "Verstorben",
+                "Archiviert"
             ],
             "default": "Aktiv",
             "style": {
                 "Aktiv": "success",
-                "Beendet": "default",
+                "Ruhend": "warning",
+                "Aufgehoben": "default",
                 "Abgegeben": "default",
-                "Verstorben": "default"
+                "Verstorben": "default",
+                "Archiviert": "default"
             },
             "audited": true,
             "maxLength": 100
@@ -186,6 +190,86 @@
             "readOnly": true,
             "layoutAvailabilityList": [],
             "customizationDisabled": true
+        },
+        "aktennummer": {
+            "type": "autoincrement",
+            "index": true
+        },
+        "staatsangehoerigkeit": {
+            "type": "varchar",
+            "maxLength": 100
+        },
+        "familienstand": {
+            "type": "enum",
+            "options": [
+                "",
+                "Ledig",
+                "Verheiratet",
+                "Eingetragene Lebenspartnerschaft",
+                "Getrennt lebend",
+                "Geschieden",
+                "Verwitwet"
+            ],
+            "maxLength": 50
+        },
+        "sterbedatum": {
+            "type": "date",
+            "audited": true
+        },
+        "betreuungsart": {
+            "type": "enum",
+            "options": [
+                "",
+                "Vorläufig",
+                "Endgültig",
+                "Verhinderungsbetreuung"
+            ],
+            "audited": true,
+            "maxLength": 50,
+            "tooltip": true
+        },
+        "biografie": {
+            "type": "text"
+        },
+        "pflegegrad": {
+            "type": "enum",
+            "options": [
+                "",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "audited": true,
+            "maxLength": 2
+        },
+        "gdb": {
+            "type": "int",
+            "min": 0,
+            "max": 100
+        },
+        "merkzeichen": {
+            "type": "multiEnum",
+            "storeArrayValues": true,
+            "options": [
+                "G",
+                "aG",
+                "H",
+                "Bl",
+                "Gl",
+                "TBl",
+                "B",
+                "RF",
+                "1. Kl."
+            ]
+        },
+        "hilfsmittel": {
+            "type": "text"
+        },
+        "diagnosen": {
+            "type": "text",
+            "tooltip": true
         }
     },
     "links": {

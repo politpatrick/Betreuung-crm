@@ -451,6 +451,9 @@ class AfterInstall
             ->create(\Espo\Modules\Betreuung\Tools\Adressbuch\Betreuungsgericht::class)
             ->alle();
 
+        // Status der Person: „Beendet“ heißt seit 1.9 „Aufgehoben“ (Glossar: Betreuungsende)
+        $em->getPDO()->exec("UPDATE betreuter SET status = 'Aufgehoben' WHERE status = 'Beendet'");
+
         // Status der Vorgänge: Offen / Ruhend / Abgeschlossen
         $em->getPDO()->exec("UPDATE `case` SET status = CASE
             WHEN status IN ('New', 'Assigned') THEN 'Offen'

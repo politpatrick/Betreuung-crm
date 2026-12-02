@@ -77,6 +77,17 @@ _Avoid_: Genehmigung Betreuungsgericht (für die Aufgabe)
 **Aktenzeichen**:
 Das gerichtliche Aktenzeichen des Betreuungsverfahrens; unterscheidet gleichnamige betreute Personen.
 
+**Aktennummer**:
+Die fortlaufende Nummer, unter der das Büro die Akte einer betreuten Person führt.
+_Avoid_: Aktenzeichen (das ist das des Gerichts)
+
+**Aktenstatus**:
+Stand der Akte einer betreuten Person: aktiv, ruhend (vorübergehend nichts zu tun), aufgehoben, abgegeben,
+verstorben oder archiviert (abgeschlossen und nur noch aufbewahrt).
+
+**Betreuungsart**:
+Vorläufig (per einstweiliger Anordnung), endgültig oder als Verhinderungsbetreuung bestellt.
+
 ## Adressbuch
 
 **Adressbuch**:

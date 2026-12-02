@@ -19,7 +19,18 @@
         "dokumente": "Dokumente",
         "paperlessTagId": "paperless-Tag (ID)",
         "abrechnungen": "Vergütungsabrechnungen",
-        "aufgaben": "Aufgaben"
+        "aufgaben": "Aufgaben",
+        "aktennummer": "Aktennummer",
+        "staatsangehoerigkeit": "Staatsangehörigkeit",
+        "familienstand": "Familienstand",
+        "sterbedatum": "Sterbedatum",
+        "betreuungsart": "Betreuungsart",
+        "biografie": "Biografie",
+        "pflegegrad": "Pflegegrad",
+        "gdb": "GdB",
+        "merkzeichen": "Merkzeichen",
+        "hilfsmittel": "Hilfsmittel",
+        "diagnosen": "Diagnosen"
     },
     "links": {
         "meetings": "Meetings",
@@ -37,15 +48,17 @@
         "Create Betreuter": "Erstellen Betreute Person",
         "Schriftstücke": "Schriftstücke",
         "Offene Fristen": "Offene Fristen",
-        "Offene Aufgaben": "Offene Aufgaben"
+        "Offene Aufgaben": "Offene Aufgaben",
+        "Gesundheit und Soziales": "Gesundheit und Soziales"
     },
     "options": {
         "status": {
             "Aktiv": "Aktiv",
-            "Beendet": "Beendet",
+            "Ruhend": "Ruhend",
+            "Aufgehoben": "Aufgehoben",
             "Abgegeben": "Abgegeben",
             "Verstorben": "Verstorben",
-            "": ""
+            "Archiviert": "Archiviert"
         },
         "aufgabenkreise": {
             "Vermögenssorge": "Vermögenssorge",
@@ -71,12 +84,37 @@
             "": "",
             "Mittellos (Staatskasse)": "Mittellos (Staatskasse)",
             "Nicht mittellos (Betreute Person)": "Nicht mittellos (Betreute Person)"
+        },
+        "familienstand": {
+            "": "",
+            "Ledig": "Ledig",
+            "Verheiratet": "Verheiratet",
+            "Eingetragene Lebenspartnerschaft": "Eingetragene Lebenspartnerschaft",
+            "Getrennt lebend": "Getrennt lebend",
+            "Geschieden": "Geschieden",
+            "Verwitwet": "Verwitwet"
+        },
+        "betreuungsart": {
+            "": "",
+            "Vorläufig": "Vorläufig (einstweilige Anordnung)",
+            "Endgültig": "Endgültig",
+            "Verhinderungsbetreuung": "Verhinderungsbetreuung"
+        },
+        "pflegegrad": {
+            "": "",
+            "1": "Pflegegrad 1",
+            "2": "Pflegegrad 2",
+            "3": "Pflegegrad 3",
+            "4": "Pflegegrad 4",
+            "5": "Pflegegrad 5"
         }
     },
     "tooltips": {
         "bestellungsdatum": "Beim ersten Eintragen werden die Fristen als Aufgaben angelegt.",
         "ueberpruefungBis": "Laut Beschluss. Eine Aufgabe wird 3 Monate vorher angelegt.",
         "institutionen": "Organisationen, mit denen die Person zu tun hat. Einheiten und Ansprechpartner stehen in der Institution.",
-        "kontakte": "Privatpersonen (Angehörige, Vermieter …). Ansprechpartner von Institutionen stehen dort."
+        "kontakte": "Privatpersonen (Angehörige, Vermieter …). Ansprechpartner von Institutionen stehen dort.",
+        "betreuungsart": "Vorläufig: Bestellung per einstweiliger Anordnung (höchstens 6 Monate, verlängerbar bis 1 Jahr, § 302 FamFG).",
+        "diagnosen": "Maßgebliche Diagnosen mit ICD-10-Kode, z. B. „F01.3 Gemischte Demenz“. Nur für das Team der Person sichtbar."
     }
 }

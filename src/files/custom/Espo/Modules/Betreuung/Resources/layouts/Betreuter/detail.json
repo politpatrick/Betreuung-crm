@@ -14,6 +14,22 @@
                 {
                     "name": "status"
                 },
+                {
+                    "name": "aktennummer"
+                }
+            ],
+            [
+                {
+                    "name": "staatsangehoerigkeit"
+                },
+                {
+                    "name": "familienstand"
+                }
+            ],
+            [
+                {
+                    "name": "sterbedatum"
+                },
                 false
             ],
             [
@@ -42,6 +58,12 @@
                 {
                     "name": "betreuungsgericht"
                 }
+            ],
+            [
+                {
+                    "name": "betreuungsart"
+                },
+                false
             ],
             [
                 {
@@ -76,12 +98,47 @@
         ]
     },
     {
+        "label": "Gesundheit und Soziales",
+        "rows": [
+            [
+                {
+                    "name": "pflegegrad"
+                },
+                {
+                    "name": "gdb"
+                }
+            ],
+            [
+                {
+                    "name": "merkzeichen"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "hilfsmittel"
+                },
+                false
+            ],
+            [
+                {
+                    "name": "diagnosen"
+                },
+                false
+            ]
+        ]
+    },
+    {
         "label": "Notizen",
         "rows": [
             [
                 {
-                    "name": "description",
-                    "fullWidth": true
+                    "name": "biografie"
+                }
+            ],
+            [
+                {
+                    "name": "description"
                 }
             ]
         ]

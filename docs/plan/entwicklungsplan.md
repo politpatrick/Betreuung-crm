@@ -83,6 +83,8 @@ Fristen-Regeln PHP-Hooks.
     (vorläufig, endgültig, Verhinderung), Biografie; Panel Gesundheit/Soziales: Pflegegrad, GdB, Merkzeichen,
     Hilfsmittel, Diagnosen mit ICD-10-Kode – nur für das Team der Person sichtbar.
     *Prüfkriterium:* Personenmaske enthält alle Felder, Rolle „Nur lesen“ fremder Teams sieht Gesundheitsdaten nicht.
+    **Erledigt in 1.9.2** (Status „Beendet“ → „Aufgehoben“ gleich mit umgestellt; Sichtbarkeit über die Team-Rechte der
+    Person). Frist zur vorläufigen Bestellung folgt mit Punkt 7.
 6b. **Rollen in der Akte** (M): Rolle an der Verknüpfung Person↔Institution/Kontakt („Hausarzt“, „Heimverwaltung“,
     „zuständiges Jobcenter“), Liste mit Telefon und E-Mail an der Person. Begriff vorher klären: das vorhandene
     Kontaktfeld *Rolle* ist die allgemeine Rolle des Kontakts, nicht die Rolle in einer bestimmten Akte.

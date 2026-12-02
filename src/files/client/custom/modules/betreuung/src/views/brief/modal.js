@@ -43,7 +43,7 @@ define('betreuung:views/brief/modal', ['views/modal', 'betreuung:suchauswahl', '
             if (!this.betreuterId) {
                 this.wait(Espo.Ajax.getRequest('Betreuter', {
                     select: 'id,name,aktenzeichen', orderBy: 'lastName', order: 'asc', maxSize: 200,
-                    where: [{type: 'notEquals', attribute: 'status', value: 'Beendet'}],
+                    where: [{type: 'notIn', attribute: 'status', value: ['Aufgehoben', 'Archiviert']}],
                 }).then(r => this.personen = r.list));
             }
         }

@@ -137,7 +137,7 @@ define('betreuung:views/posteingang', ['view', 'betreuung:suchauswahl'], functio
                 orderBy: 'lastName',
                 order: 'asc',
                 maxSize: 200,
-                where: [{type: 'notEquals', attribute: 'status', value: 'Beendet'}],
+                where: [{type: 'notIn', attribute: 'status', value: ['Aufgehoben', 'Archiviert']}],
             }).then(r => this.persons = r.list);
         }
 
