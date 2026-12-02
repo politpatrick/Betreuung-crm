@@ -31,6 +31,21 @@ check('Zeilenumbruch wird <w:br/>', $m->ersetze('<w:t>{{a}}</w:t>', ['a' => "Zei
 check('Unbekannter Platzhalter bleibt stehen', $m->ersetze('<w:t>{{unbekannt}}</w:t>', []), '<w:t>{{unbekannt}}</w:t>');
 check('Leerer Wert ergibt leeren Text', $m->ersetze('<w:t>[{{x}}]</w:t>', ['x' => null]), '<w:t>[]</w:t>');
 
+// Tabellenzeilen wiederholen: eine Zeile mit {{liste.feld}} je Eintrag, Formeln und Summen über Platzhalter
+$zeile = '<w:tr><w:tc><w:p><w:r><w:t>{{ein.name}}</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>{{ein.</w:t></w:r><w:r><w:t>betrag}}</w:t></w:r></w:p></w:tc></w:tr>';
+$tabelle = '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Kopf</w:t></w:r></w:p></w:tc></w:tr>' . $zeile
+    . '<w:tr><w:tc><w:p><w:r><w:instrText> =SUM(B2:B{{ein.letzteZeile}}) </w:instrText></w:r><w:r><w:t>{{ein.summe}}</w:t></w:r></w:p></w:tc></w:tr></w:tbl>';
+$werte = ['ein' => [['name' => 'Rente', 'betrag' => '1.234,56'], ['name' => 'Wohngeld & Co.', 'betrag' => '100,00']],
+    'ein.letzteZeile' => 3, 'ein.summe' => '1.334,56'];
+$neu = $m->ersetze($tabelle, $werte);
+check('Zeile je Eintrag', substr_count($neu, '<w:tr>'), 4);
+check('Werte der Einträge', preg_match('#Rente.*1\.234,56.*Wohngeld &amp; Co\..*100,00#s', $neu), 1);
+check('Formelbereich angepasst', str_contains($neu, '=SUM(B2:B3)'), true);
+check('Summe eingesetzt', str_contains($neu, '1.334,56'), true);
+check('Leere Liste: Zeile entfällt', substr_count($m->ersetze($tabelle, ['ein' => [], 'ein.letzteZeile' => 1, 'ein.summe' => '0,00']), '<w:tr>'), 2);
+check('Zeile ohne Listen-Platzhalter bleibt', $m->ersetze('<w:tr><w:tc><w:p><w:r><w:t>{{x}}</w:t></w:r></w:p></w:tc></w:tr>', ['x' => 'a']),
+    '<w:tr><w:tc><w:p><w:r><w:t>a</w:t></w:r></w:p></w:tc></w:tr>');
+
 // Ganze Vorlage
 $docx = file_get_contents(__DIR__ . '/../src/scripts/briefvorlage-standard.docx');
 $werte = ['absender.name' => 'Max Mustermann', 'empfaenger.anschrift' => "Amtsgericht Rheine\nSalzbergener Straße 29\n48431 Rheine",
