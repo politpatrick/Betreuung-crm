@@ -79,6 +79,8 @@ Fristen-Regeln PHP-Hooks.
    offene/abgeschlossene Vorgänge, erledigte Aufgaben, Ziele aus dem letzten Bericht); Berichtszeitraum aus letzter
    erledigter Berichtsaufgabe.
    *Prüfkriterium:* Ein Jahresbericht enthält ohne Abtippen Kopfdaten, Kontaktliste und Vorgangsübersicht.
+   **Erledigt in 1.9.4** (Platzhalter in `Tools/Brief/Berichtsdaten`; unveränderte Berichtsvorlagen werden bei der
+   Installation ersetzt). Offen: „Ziele aus dem letzten Bericht“ – setzt voraus, dass Berichte strukturiert vorliegen.
 
 6a. **Stammdaten ergänzen** (S–M): Status „Ruhend“ und „Archiviert“ (neben Aufgehoben/Abgegeben/Verstorben),
     interne Aktennummer (EspoCRM-Autonummer), Staatsangehörigkeit, Familienstand, Sterbedatum, Betreuungsart

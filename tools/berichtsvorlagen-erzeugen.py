@@ -4,6 +4,8 @@
 # Gliederung 0–7 nach dem Skill „betreuerbericht-vorlage“. Ausfüllhinweise stehen als Word-Kommentare an den
 # Überschriften – sie erscheinen nicht im Ausdruck/PDF (ausgeblendeter Text würde ONLYOFFICE mitdrucken).
 # Aufruf: python3 tools/berichtsvorlagen-erzeugen.py
+# Nach dem Neuerzeugen die MD5 der bisher ausgelieferten Fassung in AfterInstall::createBerichtsvorlagen ($frueher)
+# eintragen – nur dann ersetzt die Installation unveränderte Vorlagen beim Nutzer.
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import pathlib, zipfile
 from xml.sax.saxutils import escape
@@ -79,19 +81,20 @@ def zeile(*zellen, kopf=False):
 def daten_tabelle(art):
     l, r = 3000, 6638
     z = lambda k, v: zeile(zelle(run(k, bold=True, size=20), l, grau=True), zelle(v if v.startswith('<w:p>') else run(v), r))
-    zeitraum = {'anfang': ('Bestellung am', '__.__.____'),
-                'jahr': ('Berichtszeitraum', '__.__.____ bis __.__.____'),
-                'schluss': ('Berichtszeitraum', '__.__.____ (letzter Jahresbericht) bis __.__.____')}[art]
+    zeitraum = {'anfang': ('Bestellung am', '{{betreuter.bestelltAm}}'),
+                'jahr': ('Berichtszeitraum', '{{berichtszeitraum}}'),
+                'schluss': ('Berichtszeitraum', '{{berichtszeitraum}}')}[art]
     return tabelle([
         z('Name, Vorname', '{{betreuter.nachname}}, {{betreuter.vorname}}'),
         z('Geburtsdatum', '{{betreuter.geburtsdatum}}'),
         z('Wohnanschrift', '{{betreuter.strasse}}, {{betreuter.plzOrt}}'),
-        z('Aktenzeichen', '{{betreuter.aktenzeichen}}'),
+        z('Aktenzeichen', '{{betreuter.aktenzeichen}} (Aktennummer {{betreuter.aktennummer}})'),
         z('Betreuungsgericht', '{{gericht.name}}'),
         z('Betreuer:in', '{{absender.name}}'),
         z(*zeitraum),
-        z('Aufgabenbereiche', 'lt. Beschluss vom __.__.____: '),
-        z('Einwilligungsvorbehalt', para(KASTEN(), run(' nein      '), KASTEN(), run(' ja, für: '))),
+        z('Betreuungsart', '{{betreuter.betreuungsart}}'),
+        z('Aufgabenbereiche', '{{betreuter.aufgabenkreise}}'),
+        z('Einwilligungsvorbehalt', '{{betreuter.einwilligungsvorbehalt}}'),
     ], [l, r])
 
 def summen_tabelle(titel, posten, marke):
@@ -144,6 +147,11 @@ def herausgabe_tabelle():
 # □ statt ☐: Arial (bzw. Liberation Sans in ONLYOFFICE) hat kein ☐, im PDF fehlte das Kästchen. Ankreuzen: □ → ■
 KASTEN = lambda: run('□', size=28)
 
+def akte(titel, platzhalter):
+    """Vorbefüllte Liste aus der Akte (Platzhalter), mit kleinem Titel – zum Prüfen und Ausformulieren."""
+    return (para(run(titel, bold=True, size=18, color='6B6B6B'), keep=True, before=60, after=20)
+            + para(run(platzhalter, size=20), style='Berichtstext', align='left'))
+
 def kaestchen(optionen):
     return ''.join(para(KASTEN(), run(' ' + o), after=40) for o in optionen)
 
@@ -162,7 +170,8 @@ H = {
         'Bei jeder Tätigkeit die Eingriffsstufe nennen: Beratung/unterstützte Entscheidungsfindung – gemeinsames Handeln – '
         'stellvertretende Ausführung (mit/ohne Rücksprache). Unterstützung vor Vertretung (§ 1821 Abs. 2 BGB, UN-BRK).\n'
         'Kommentare vor dem Versand als Word-Datei löschen (Überprüfen → Alle Kommentare löschen).',
-    'daten': 'Wird aus der Akte gefüllt. Aufgabenbereiche, Datum des Beschlusses und Einwilligungsvorbehalt ergänzen.',
+    'daten': 'Wird aus der Akte gefüllt (Stammdaten der Person, Berichtszeitraum ab dem letzten erledigten Bericht). '
+        'Datum des Beschlusses zu den Aufgabenbereichen ggf. ergänzen.',
     '1.1': 'Kurzes Porträt der aktuellen Lebenslage. Psychisches und physisches Befinden im Alltag. Einschneidende '
         'Veränderungen (Umzug, Verlust von Bezugspersonen, Unfälle)? Längere Auslandsaufenthalte: Zeitraum und Auswirkungen.',
     '1.2': 'Fokus auf Selbstständigkeit: Was bewältigt die Person allein (Haushalt, Arztbesuche, Umgang mit Geld)? Vorhandene Kompetenzen.',
@@ -246,31 +255,44 @@ def gliederung(art):
         h1('5. Wünsche, Ziele und Maßnahmen der Betreuung')
         h2('5.1 Wünsche der betreuten Person hinsichtlich der Betreuung', '5.1'); text()
         h2('5.2 Ziele der Betreuung', '5.2'); text()
-        h2('5.3 Bereits durchgeführte und beabsichtigte Maßnahmen', '5.3'); text()
+        h2('5.3 Bereits durchgeführte und beabsichtigte Maßnahmen', '5.3')
+        g.append(('akte', ('Offene Vorgänge laut Akte:', '{{vorgaenge.offen}}'), None))
+        g.append(('akte', ('Im Berichtszeitraum abgeschlossen:', '{{vorgaenge.abgeschlossen}}'), None))
+        g.append(('akte', ('Erledigte Aufgaben im Berichtszeitraum:', '{{aufgaben.erledigt}}'), None))
+        text()
     elif art == 'jahr':
         h1('5. Ziele, Tätigkeiten und Maßnahmen der Betreuung')
         h2('5.1 Wünsche der betreuten Person', '5.1'); text()
         g.append(('h2', '5.2 Umsetzung der bisherigen Ziele und Ziele für den nächsten Zeitraum',
                   'Was wurde von den Zielen des letzten Berichts erreicht, was nicht und warum? ' + H['5.2'])); text()
-        h2('5.3 Durchgeführte und beabsichtigte Maßnahmen', '5.3'); text()
+        h2('5.3 Durchgeführte und beabsichtigte Maßnahmen', '5.3')
+        g.append(('akte', ('Offene Vorgänge laut Akte:', '{{vorgaenge.offen}}'), None))
+        g.append(('akte', ('Im Berichtszeitraum abgeschlossen:', '{{vorgaenge.abgeschlossen}}'), None))
+        g.append(('akte', ('Erledigte Aufgaben im Berichtszeitraum:', '{{aufgaben.erledigt}}'), None))
+        text()
     else:
         h1('5. Umsetzung der Betreuungsziele und Maßnahmen')
         g.append(('h2', '5.1 Umsetzung der bisherigen Ziele',
                   'Was wurde von den Zielen des letzten Jahresberichts erreicht, was nicht und warum?')); text()
         g.append(('h2', '5.2 Durchgeführte Maßnahmen, insbesondere gegen den Willen der betreuten Person',
-                  H['5.3'] + ' Maßnahmen gegen den Willen der Person zwingend begründen.')); text()
+                  H['5.3'] + ' Maßnahmen gegen den Willen der Person zwingend begründen.'))
+        g.append(('akte', ('Offene Vorgänge laut Akte:', '{{vorgaenge.offen}}'), None))
+        g.append(('akte', ('Im Berichtszeitraum abgeschlossen:', '{{vorgaenge.abgeschlossen}}'), None))
+        g.append(('akte', ('Erledigte Aufgaben im Berichtszeitraum:', '{{aufgaben.erledigt}}'), None))
+        text()
         g.append(('h2', '5.3 Offene Angelegenheiten zur Übergabe',
                   'Laufende Anträge, Verfahren, Fristen und Zusagen, die die Nachfolge kennen muss.')); text()
 
     h1('6. Art, Umfang und Anlass der persönlichen Kontakte')
+    kontaktliste = ('akte', ('Persönliche Kontakte im Berichtszeitraum laut Akte ({{kontakte.anzahl}}):', '{{kontakte}}'), None)
     if art == 'jahr':
         g.append(('h2', '6.1 Zusammenarbeit im Berichtszeitraum',
                   H['6.1'] + ' Wurde dieser Bericht mit der betreuten Person besprochen (§ 1863 Abs. 3 Satz 2 BGB)? Falls nicht: warum?'))
-        text()
+        g.append(kontaktliste); text()
         g.append(('kaestchen', ['Der Bericht wurde mit der betreuten Person besprochen am __.__.____.',
                                 'Der Bericht wurde nicht besprochen, weil: '], None))
     else:
-        h2('6.1 Zusammenarbeit im Berichtszeitraum', '6.1'); text()
+        h2('6.1 Zusammenarbeit im Berichtszeitraum', '6.1'); g.append(kontaktliste); text()
     h2('6.2 Kooperation mit Dritten', '6.2'); text()
 
     if art == 'schluss':
@@ -338,6 +360,8 @@ def dokument(art):
             teile.append(vermoegens_tabelle(*text))
         elif typ == 'herausgabe':
             teile.append(herausgabe_tabelle())
+        elif typ == 'akte':
+            teile.append(akte(*text))
         elif typ == 'kaestchen_titel':
             teile.append(para(run(text, bold=True), before=120, after=60, keep=True))
         elif typ == 'kaestchen':

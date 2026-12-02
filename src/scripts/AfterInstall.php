@@ -317,8 +317,35 @@ class AfterInstall
             'bericht-schluss.docx' => ['Schlussbericht (§ 1863 Abs. 4 BGB)', 'Bei Betreuerwechsel bzw. Ende der Betreuung; mit Angaben zur Herausgabe (§ 1872 BGB).'],
         ];
 
+        // Unverändert ausgelieferte Fassungen (MD5) werden durch die neue ersetzt; selbst bearbeitete bleiben.
+        $frueher = [
+            'bericht-anfang.docx' => ['f6c03e66f30700f3ee9ecfef6fc3cb0f', '287d01471f0c7cff0528102f07a0571b'],
+            'bericht-jahr.docx' => ['201b275c81b36e5a37093c6127f578f3', '3c07513e4bbfa63ac50f3b8c79a8086e'],
+            'bericht-schluss.docx' => ['b356bb8f4ee0f3737913f32e1582115b', '08147e0a1aca60a0fe260ee73047b1a6'],
+        ];
+
         foreach ($berichte as $datei => [$name, $hinweis]) {
-            if ($entityManager->getRDBRepository('BetreuungBriefvorlage')->where(['name' => $name])->findOne()) {
+            $vorhanden = $entityManager->getRDBRepository('BetreuungBriefvorlage')->where(['name' => $name])->findOne();
+
+            if ($vorhanden) {
+                $alt = $vorhanden->get('dateiId') ? $entityManager->getEntityById('Attachment', $vorhanden->get('dateiId')) : null;
+                $inhalt = $alt ? $entityManager->getRDBRepository('Attachment')->getContents($alt) : '';
+
+                if ($alt && in_array(md5($inhalt), $frueher[$datei] ?? [], true)) {
+                    $neu = $entityManager->createEntity('Attachment', [
+                        'name' => $alt->get('name'),
+                        'type' => $alt->get('type'),
+                        'role' => 'Attachment',
+                        'relatedType' => 'BetreuungBriefvorlage',
+                        'relatedId' => $vorhanden->getId(),
+                        'field' => 'datei',
+                        'contents' => file_get_contents(__DIR__ . '/' . $datei),
+                    ]);
+                    $vorhanden->set('dateiId', $neu->getId());
+                    $entityManager->saveEntity($vorhanden);
+                    $entityManager->removeEntity($alt);
+                }
+
                 continue;
             }
 

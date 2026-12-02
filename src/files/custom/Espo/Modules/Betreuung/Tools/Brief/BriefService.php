@@ -34,6 +34,7 @@ class BriefService
         private User $user,
         private DocxMerge $merge,
         private Anschrift $anschrift,
+        private Berichtsdaten $berichtsdaten,
     ) {}
 
     /**
@@ -173,7 +174,7 @@ class BriefService
 
             $docx = $this->merge->merge(
                 $this->entityManager->getRDBRepository('Attachment')->getContents($datei),
-                $this->werte($p, $absender, $empfaenger, $vorgang, $betreff)
+                $this->platzhalter($data)
             );
             $titel = $betreff !== '' ? $betreff : $vorlage->get('name');
         }
@@ -283,6 +284,25 @@ class BriefService
         }
 
         return $typ === 'User' && $id === $this->user->getId() ? $this->user : $this->lesbar($typ, $id);
+    }
+
+    /**
+     * Alle Platzhalter eines Briefs bzw. Berichts ({{…}} in der Vorlage). Felder wie bei briefErstellen; optional
+     * „stichtag“ (Y-m-d, Standard heute) für den Berichtszeitraum.
+     *
+     * @return array<string, string>
+     * @throws BadRequest
+     * @throws Forbidden
+     * @throws NotFound
+     */
+    public function platzhalter(stdClass $data): array
+    {
+        $p = $this->lesbar('Betreuter', (string) ($data->betreuterId ?? ''));
+        $vorgang = !empty($data->vorgangId) ? $this->lesbar('Case', (string) $data->vorgangId) : null;
+
+        return $this->werte($p, $this->beteiligter((string) ($data->absender ?? ''), 'Absender'),
+            $this->beteiligter((string) ($data->empfaenger ?? ''), 'Empfänger'), $vorgang, trim((string) ($data->betreff ?? '')))
+            + $this->berichtsdaten->werte($p, (string) ($data->stichtag ?? date('Y-m-d')));
     }
 
     /**
