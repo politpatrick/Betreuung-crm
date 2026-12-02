@@ -1,3 +1,5 @@
+<img src="assets/logo/betreuung-logo.png" alt="Betreuung – Akte · Fristen · Vergütung" width="400">
+
 # Betreuung – EspoCRM-Erweiterung
 
 Akten und Fristen für die rechtliche Betreuung, für Büros mit mehreren Mitarbeitenden.
