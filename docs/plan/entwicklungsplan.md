@@ -76,6 +76,16 @@ Fristen-Regeln PHP-Hooks.
    erledigter Berichtsaufgabe.
    *Prüfkriterium:* Ein Jahresbericht enthält ohne Abtippen Kopfdaten, Kontaktliste und Vorgangsübersicht.
 
+6a. **Stammdaten ergänzen** (S–M): Status „Ruhend“ und „Archiviert“ (neben Aufgehoben/Abgegeben/Verstorben),
+    interne Aktennummer (EspoCRM-Autonummer), Staatsangehörigkeit, Familienstand, Sterbedatum, Betreuungsart
+    (vorläufig, endgültig, Verhinderung), Biografie; Panel Gesundheit/Soziales: Pflegegrad, GdB, Merkzeichen,
+    Hilfsmittel, Diagnosen mit ICD-10-Kode – nur für das Team der Person sichtbar.
+    *Prüfkriterium:* Personenmaske enthält alle Felder, Rolle „Nur lesen“ fremder Teams sieht Gesundheitsdaten nicht.
+6b. **Rollen in der Akte** (M): Rolle an der Verknüpfung Person↔Institution/Kontakt („Hausarzt“, „Heimverwaltung“,
+    „zuständiges Jobcenter“), Liste mit Telefon und E-Mail an der Person. Begriff vorher klären: das vorhandene
+    Kontaktfeld *Rolle* ist die allgemeine Rolle des Kontakts, nicht die Rolle in einer bestimmten Akte.
+    *Prüfkriterium:* Derselbe Arzt kann bei zwei Personen unterschiedliche Rollen haben.
+
 ### Phase 3 – rechtliche Lücken schließen
 
 7. **Genehmigungen und Unterbringung** (M): Objekt „Genehmigung“ (Begriff im Glossar; Aufgabenart
@@ -83,6 +93,7 @@ Fristen-Regeln PHP-Hooks.
    freiheitsentziehende Maßnahme, Wohnungsaufgabe § 1833, Grundstück/Erbschaft §§ 1848 ff., ärztliche Maßnahme),
    beantragt/erteilt am, **gültig bis** (einstweilig max. 6 Wochen, endgültig in der Regel 1, höchstens 2 Jahre),
    Aktenzeichen; Aufgabe „Verlängerung prüfen“ vor Ablauf; Hinweis auf Mitteilung bei vorzeitiger Beendigung (§ 1831 Abs. 3).
+   Dazu Fristen für die Überprüfung des Einwilligungsvorbehalts und für die vorläufige Bestellung (Betreuungsart aus 6a).
    *Prüfkriterium:* Keine Genehmigung läuft ab, ohne dass vorher eine Aufgabe fällig war.
 8. **Betreuungsende** (M): Status „Beendet“ wird per Migration zu „Aufgehoben“ (Glossar: Aufhebung, Abgabe, Tod);
    Statuswechsel mit Datum startet je Weg passende Aufgaben Schlussbericht, Schlussrechnung,
@@ -93,7 +104,13 @@ Fristen-Regeln PHP-Hooks.
    Gericht, Export über die EspoCRM-Liste; halbjährliche Aufgabe.
    *Prüfkriterium:* Liste stimmt mit „aktiv“ geführten Personen überein.
 
+9a. **Vergütung: Zahlung nachhalten** (S): nach „Festgesetzt“ Aufgabe „Zahlungseingang prüfen“ (z. B. +6 Wochen),
+    Status „Bezahlt“ erledigt sie.
+
 ### Phase 4 – Vermögenssorge
+
+**Banking extern:** Kontoumsätze und Überweisungen (FinTS/HBCI, SEPA, TAN) mit **Hibiscus** (Jameica, Open Source)
+statt Eigenbau; Kategorien/Kontierung dort, Übergabe als CSV/CAMT. Vorher prüfen: Kategorie-Regeln und Exportformat.
 
 10. **Konten und Vermögenswerte** (M): je Person Konten, Depots, Versicherungen, Forderungen/Schulden mit Stand und
     Stichtag; daraus Vermögensverzeichnis (§ 1835) als Brief.
@@ -102,6 +119,8 @@ Fristen-Regeln PHP-Hooks.
     Anfangs-/Endbestand, Ausgabe als Anlage zur Rechnungslegung (§ 1865). Vorher klären: welches Format das Gericht
     erwartet und ob die Bank CAMT liefert.
     *Prüfkriterium:* Rechnungslegung eines Testjahrs ergibt Endbestand = Kontostand.
+11a. **Kassenbuch** (M): Barkasse/Taschengeld je Person mit Buchungen, Bestand und Quittung als PDF; fließt in die
+    Rechnungslegung. Nur wenn Barkassen geführt werden (bei Heimbewohnern oft das Heim).
 
 ### Phase 5 – Kommunikation
 
@@ -109,8 +128,22 @@ Fristen-Regeln PHP-Hooks.
     im vorhandenen Posteingang); Mailtext als Dokument nur bei Bedarf über das EspoCRM-Gruppenpostfach.
 13. **Termine und Hausbesuche** (S, Bordmittel): EspoCRM-Kalender und Termine mit Ort, mobil im Browser; nur Tagesliste
     prüfen. Fällt mit Punkt 4 zusammen.
+13a. **E-Mail-Client einrichten** (S): EspoCRM-Postfächer (IMAP/SMTP) für Büro und Mitarbeitende, Versand mit Anhängen
+    aus der Akte; Zuordnung zur Person über den Bezug bzw. eine kleine Regel (Bauen S).
+13b. **Kalender-Abo** (S–M): ICS-Link je Benutzer (nur lesen) für Handy/Outlook; Zwei-Wege-Abgleich bleibt außerhalb.
+13c. **Serienbrief** (M): eine Vorlage an viele Empfänger bzw. für viele Personen (z. B. Rundschreiben, Jahresanfragen).
+13d. **Office-Formate im Archiv** (S, Einstellen): paperless mit **Tika** und **Gotenberg** (Docker) für DOCX/XLSX/E-Mail.
 14. **Elektronischer Rechtsverkehr** (prüfen): ob und wie Schreiben an Gerichte elektronisch eingereicht werden (beBPo)
     und ob eine Übergabe aus der Akte sinnvoll ist – erst Bedarf klären, nicht bauen.
+
+### Phase 5b – Auswertung und Datenschutz
+
+14a. **Auswertungen** (M oder extern): Fallbelastung je Mitarbeitende:r, Fristeneinhaltung, Vergütungen, mittellos/
+    nicht mittellos – als Dashlets oder mit **Metabase** (Open Source, nur Lesezugriff auf die Datenbank).
+14b. **Löschkonzept** (M): Aufbewahrungsende je Akte, Job mit Freigabe, der abgelaufene Akten samt paperless-Dokumenten
+    löscht; Fristen rechtlich klären.
+14c. **Änderungsprotokoll** (S, Einstellen): weitere Felder auf „protokolliert“ (Gesundheitsdaten, Vermögen, Rollen).
+14d. **Vertretung** (S): befristete Teamzugehörigkeit für Urlaub/Krankheit.
 
 ### Phase 6 – Technik (begleitend, jeweils vor dem Umbau eines Bereichs)
 
@@ -150,6 +183,12 @@ wird zur gemeinsamen Grundlage. → Punkt 16.
 - Kleine, tiefe Module, die bereits gut sitzen: `Adressbuch\Anschrift`, `Brief\BriefService`, `Auswahl\Auswahlwerte`.
 
 ## 4. Nicht vorgesehen
+
+Außerhalb dieses Systems (Einschätzung: [`anforderungskatalog-bewertung.md`](anforderungskatalog-bewertung.md)):
+beBPo/EGVP/XJustiz (zugelassene Software; Pflicht beim Berufsverband klären), Fax, direkte Scanner-Ansteuerung
+(Scan in den Eingangsordner), Zwei-Wege-Abgleich mit Exchange/Outlook und Desktop-Word, Module der Betreuungsbehörde,
+harte Mandantentrennung (eigene Installationen), Überweisungen aus der Akte (Banking-Software).
+
 
 - Zeiterfassung für die Vergütung (Pauschalsystem nach VBVG braucht sie nicht).
 - Eigene Buchhaltung des Büros (Rechnungen an Dritte, Steuer) – gehört in ein Buchhaltungsprogramm.
