@@ -1,3 +1,0 @@
-{
-    "beforeSaveCustomScript": "// [betreuung-setup] Jahresbericht und Rechnungslegung: nach Erledigung Folgefrist +1 Jahr anlegen\nif (entity\\isAttributeChanged('status') && status == 'Completed' && dateEndDate &&\n    (fristart == 'Jahresbericht' || fristart == 'Rechnungslegung')) {\n    record\\create('Task', 'name', name, 'fristart', fristart, 'status', 'Not Started',\n        'dateEndDate', datetime\\addYears(dateEndDate, 1),\n        'parentType', parentType, 'parentId', parentId,\n        'assignedUserId', assignedUserId, 'teamsIds', teamsIds);\n}"
-}

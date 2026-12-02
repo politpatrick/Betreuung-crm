@@ -51,5 +51,41 @@ check('Überprüfung geleert: unverändert', $offen($p->getId())['Überprüfung/
 $alt = $t->person(['lastName' => 'Bestand', 'bestellungsdatum' => '2025-03-01', 'fristenAngelegt' => true]);
 check('fristenAngelegt: keine Erstfristen', $erst($offen($alt->getId())), []);
 
+// Folgefristen: Jahresbericht erledigt → einmal nächster Jahresbericht, gleicher Bezug
+$aufgabe = fn (string $art) => $em->getRDBRepository('Task')
+    ->where(['betreuterId' => $p->getId(), 'fristart' => $art])->order('dateEndDate')->findOne();
+$jb = $aufgabe('Jahresbericht');
+$jb->set('status', 'Completed');
+$em->saveEntity($jb);
+$folge = $offen($p->getId())['Jahresbericht'] ?? [];
+check('Folgefrist Jahresbericht', $folge, ['2028-01-31']);
+$neu = $em->getRDBRepository('Task')->where(['betreuterId' => $p->getId(), 'fristart' => 'Jahresbericht', 'dateEndDate' => '2028-01-31'])->findOne();
+check('Folgefrist am gleichen Bezug', [$neu?->get('parentType'), $neu?->get('parentId')], [$jb->get('parentType'), $jb->get('parentId')]);
+
+// Wieder geöffnet und erneut erledigt → keine zweite Folgefrist
+$jb->set('status', 'Not Started');
+$em->saveEntity($jb);
+$jb->set('status', 'Completed');
+$em->saveEntity($jb);
+check('erneut erledigt: eine Folgefrist', $offen($p->getId())['Jahresbericht'] ?? [], ['2028-01-31']);
+
+// Andere Aufgabenarten: keine Folgefrist
+$antrag = $em->createEntity('Task', ['name' => 'Antrag Test', 'fristart' => 'Antrag', 'status' => 'Not Started',
+    'dateEndDate' => '2026-06-01', 'parentType' => 'Betreuter', 'parentId' => $p->getId()]);
+$antrag->set('status', 'Completed');
+$em->saveEntity($antrag);
+check('Antrag erledigt: keine Folgefrist', $offen($p->getId())['Antrag'] ?? [], []);
+
+// Am Vorgang „Rechtliche Betreuung“: Folgefrist bleibt dort
+$q = $t->person(['lastName' => 'Vorgang', 'bestellungsdatum' => '2026-03-15']);
+$rb = $em->createEntity('Case', ['name' => 'Rechtliche Betreuung', 'vorgangsart' => 'Rechtliche Betreuung',
+    'betreuterId' => $q->getId(), 'status' => 'Offen']);
+$rl = $em->getRDBRepository('Task')->where(['betreuterId' => $q->getId(), 'fristart' => 'Rechnungslegung'])->findOne();
+check('Rechnungslegung am Vorgang', [$rl->get('parentType'), $rl->get('parentId')], ['Case', $rb->getId()]);
+$rl->set('status', 'Completed');
+$em->saveEntity($rl);
+$rl2 = $em->getRDBRepository('Task')->where(['betreuterId' => $q->getId(), 'fristart' => 'Rechnungslegung', 'dateEndDate' => '2028-03-15'])->findOne();
+check('Folgefrist am Vorgang', [$rl2?->get('parentType'), $rl2?->get('parentId')], ['Case', $rb->getId()]);
+
 $t->ende();
 fertig();

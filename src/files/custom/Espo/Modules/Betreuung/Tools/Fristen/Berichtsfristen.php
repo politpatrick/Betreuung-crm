@@ -22,6 +22,8 @@ class Berichtsfristen
     public const UEBERPRUEFUNG = 'Überprüfung/Verlängerung';
     /** Monate vor „Überprüfung spätestens bis“ */
     public const UEBERPRUEFUNG_VORLAUF = 3;
+    /** Aufgabenarten, die nach Erledigung im Folgejahr wiederkehren */
+    public const FOLGEFRISTEN = ['Jahresbericht', 'Rechnungslegung'];
     private const ERLEDIGT = ['Completed', 'Canceled'];
 
     public function __construct(
@@ -82,6 +84,42 @@ class Berichtsfristen
         }
 
         $this->anlegen($person, self::UEBERPRUEFUNG, 'Überprüfung/Verlängerung vorbereiten', $faellig);
+    }
+
+    /**
+     * Nach Erledigung eines Jahresberichts bzw. einer Rechnungslegung die Frist ein Jahr später – einmal je Zeitraum,
+     * am selben Bezug (Person oder Vorgang „Rechtliche Betreuung“).
+     */
+    public function folgefrist(Entity $aufgabe): ?Entity
+    {
+        if (!in_array($aufgabe->get('fristart'), self::FOLGEFRISTEN, true) || !$aufgabe->get('dateEndDate')) {
+            return null;
+        }
+
+        $faellig = $this->rechner->plusMonate($aufgabe->get('dateEndDate'), 12);
+        $schonDa = $this->entityManager->getRDBRepository('Task')
+            ->where([
+                'fristart' => $aufgabe->get('fristart'),
+                'dateEndDate' => $faellig,
+                'betreuterId' => $aufgabe->get('betreuterId'),
+                'id!=' => $aufgabe->getId(),
+            ])
+            ->findOne();
+
+        if ($schonDa) {
+            return null;
+        }
+
+        return $this->entityManager->createEntity('Task', [
+            'name' => $aufgabe->get('name'),
+            'fristart' => $aufgabe->get('fristart'),
+            'status' => 'Not Started',
+            'dateEndDate' => $faellig,
+            'parentType' => $aufgabe->get('parentType'),
+            'parentId' => $aufgabe->get('parentId'),
+            'assignedUserId' => $aufgabe->get('assignedUserId'),
+            'teamsIds' => $aufgabe->getLinkMultipleIdList('teams'),
+        ]);
     }
 
     private function anlegen(Entity $person, string $art, string $titel, string $faellig): Entity
