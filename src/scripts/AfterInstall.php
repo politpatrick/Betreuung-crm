@@ -416,6 +416,7 @@ class AfterInstall
             ['Task', 'fristart', 'Zahlungseingang prüfen'],
             ['Task', 'fristart', 'Überprüfung Einwilligungsvorbehalt'],
             ['Task', 'fristart', 'Ende vorläufige Bestellung'],
+            ['Task', 'fristart', 'Betreuungsende'],
         ];
 
         foreach (['Antrag', 'Widerspruch', 'Klage', 'Genehmigung beantragen', 'Schriftverkehr'] as $art) {

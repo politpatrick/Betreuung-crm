@@ -27,6 +27,7 @@
                 "Klagefrist",
                 "Vergütungsantrag",
                 "Zahlungseingang prüfen",
+                "Betreuungsende",
                 "Sonstiges"
             ],
             "maxLength": 100

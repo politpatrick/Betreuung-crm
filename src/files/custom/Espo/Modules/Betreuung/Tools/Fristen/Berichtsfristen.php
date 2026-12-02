@@ -113,6 +113,12 @@ class Berichtsfristen
             return null;
         }
 
+        $person = $aufgabe->get('betreuterId') ? $this->entityManager->getEntityById('Betreuter', $aufgabe->get('betreuterId')) : null;
+
+        if ($person && Betreuungsende::beendet($person->get('status'))) {
+            return null;
+        }
+
         $faellig = $this->rechner->plusMonate($datum, 12);
         $schonDa = $this->entityManager->getRDBRepository('Task')
             ->where([
